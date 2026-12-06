@@ -60,6 +60,14 @@ The runner tests a real snapshot, captures `browser-onboarding.png` and the read
 
 On this laptop, Minecraft 26.3 crashed in the Intel OpenGL driver before opening the world. Its Vulkan client passed. Use `-PgraphicsBackend=vulkan` with the 26.3 demo to select that backend explicitly. A crash can cause Minecraft to reset its saved graphics preference. This override affects only the development run.
 
+## First session
+
+```sh
+./gradlew :26.3:runDemo -Pdemo -Ponboarding
+```
+
+The onboarding runner clears the demo world's Family Tree records and captures `onboarding-empty.png`. It then adds three owned wolves with unknown parents to the server's history and captures `onboarding-near-empty.png`, the example family in `onboarding-example-tree.png`, and `/familytree menu` with the cursor over the info item in `onboarding-menu-info.png`. It uses no API newer than 1.4.0, so copying `src/demo` into a 1.4.0 checkout captures the same scene from that release. That build has no example family, so its run skips that image.
+
 ## Animals other than pets
 
 ```sh

@@ -274,6 +274,7 @@ if (project.hasProperty('demo')) {
                 vmArg "-Dfamilytree.demo.integrationScene=${project.hasProperty('integrationScene') || project.hasProperty('integrations')}"
                 vmArg "-Dfamilytree.demo.integrations=${project.findProperty('integrations') ?: ''}"
                 vmArg "-Dfamilytree.demo.sendFeedback=${project.hasProperty('sendFeedback')}"
+                vmArg "-Dfamilytree.demo.onboarding=${project.hasProperty('onboarding')}"
                 runDir "../../build/demo-${target}"
                 if (project.hasProperty('demoServer')) programArgs '--quickPlayMultiplayer', project.property('demoServer')
                 else programArgs '--quickPlaySingleplayer', 'Family Tree demo'

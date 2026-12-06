@@ -25,6 +25,7 @@ public final class DemoClient {
     private final MediaCapture media = new MediaCapture();
     private final RelativesCapture relatives = new RelativesCapture();
     private final RelativesServerCapture relativesServer = new RelativesServerCapture();
+    private final OnboardingCapture onboarding = new OnboardingCapture();
     private int tick;
     private int totalTicks;
     private final List<AnimalRecord> pets = new ArrayList<>();
@@ -48,6 +49,7 @@ public final class DemoClient {
             if (!System.getProperty("familytree.demo.relativesServer", "").isEmpty()) { relativesServer.tick(client, this); return; }
             if (Boolean.getBoolean("familytree.demo.relatives")) { relatives.tick(client, this); return; }
             if (Boolean.getBoolean("familytree.demo.integrationScene")) { integrations.tick(client, this); return; }
+            if (Boolean.getBoolean("familytree.demo.onboarding")) { onboarding.tick(client, this); return; }
             tick++;
             if (tick == 1) {
                 exportsBefore = exportCount(client);
