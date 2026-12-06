@@ -53,7 +53,7 @@ public final class FamilyTreeCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralCommandNode<CommandSourceStack> root = dispatcher.register(Commands.literal("familytree")
-                .requires(source -> ServerPetAccess.allowed(source, FamilyTreePermission.USE))
+                .requires(ServerPetAccess.commandRequirement(FamilyTreePermission.USE))
                 .executes(ctx -> runRoot(ctx.getSource()))
                 .then(Commands.literal("menu").executes(ctx -> runMenu(ctx.getSource())))
                 .then(Commands.literal("list").executes(ctx -> runList(ctx.getSource())))
@@ -119,7 +119,7 @@ public final class FamilyTreeCommand {
                 continue;
             }
             dispatcher.register(Commands.literal(alias)
-                    .requires(source -> ServerPetAccess.allowed(source, FamilyTreePermission.USE))
+                    .requires(ServerPetAccess.commandRequirement(FamilyTreePermission.USE))
                     .executes(ctx -> runRoot(ctx.getSource())).redirect(root));
         }
     }

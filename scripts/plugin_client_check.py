@@ -6,6 +6,8 @@ Add parents, every input that could move an item, a pet owned by someone else, a
 server console and the saved familytree.dat. Screenshots land in the run directory's shots/ folder for review.
 
     python scripts/plugin_client_check.py --minecraft 1.21.11 --display :66
+
+With --software fabric, --server-jar is Fabric's server launcher and --mods holds the mod and Fabric API jars.
 """
 import argparse
 import gzip
@@ -24,7 +26,8 @@ WIDTH, HEIGHT = 1280, 720
 
 
 def version_tuple(minecraft):
-    return tuple(int(part) for part in minecraft.split('.'))
+    """A preview such as 26.4-rc-1 counts as the release it leads to."""
+    return tuple(int(part) for part in minecraft.split('-')[0].split('.'))
 
 
 class Session:
@@ -42,6 +45,7 @@ class Session:
         self.chat_offset = 0
         self.server = None
         self.client = None
+        self.left = 0
         self.top = 0
 
     # Processes
@@ -51,6 +55,8 @@ class Session:
                    '--software', self.args.software, '--dir', str(self.server_dir), '--port', str(self.args.port)]
         if self.args.server_jar:
             command += ['--server-jar', str(self.args.server_jar)]
+        if self.args.mods:
+            command += ['--mods', str(self.args.mods)]
         if fresh:
             command.append('--fresh')
         self.log_offset = self.log_path.stat().st_size if self.log_path.exists() else 0
@@ -76,6 +82,8 @@ class Session:
         time.sleep(8)
         geometry = self.xdo('getwindowgeometry', self.window())
         match = re.search(r'Position: (\d+),(\d+)', geometry)
+        # The 26.4 client centers its window on the display, so both offsets matter.
+        self.left = int(match.group(1)) if match else 0
         self.top = int(match.group(2)) if match else 0
 
     def stop_client(self):
@@ -163,7 +171,7 @@ class Session:
         time.sleep(0.6)
 
     def point(self, gx, gy):
-        return int(gx * GUI_SCALE), int(self.top + gy * GUI_SCALE)
+        return int(self.left + gx * GUI_SCALE), int(self.top + gy * GUI_SCALE)
 
     def move(self, gx, gy):
         x, y = self.point(gx, gy)
@@ -303,8 +311,9 @@ def read_records(path):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--minecraft', required=True)
-    parser.add_argument('--software', default='paper', choices=['paper', 'purpur', 'spigot'])
+    parser.add_argument('--software', default='paper', choices=['paper', 'purpur', 'spigot', 'fabric'])
     parser.add_argument('--server-jar', type=Path)
+    parser.add_argument('--mods', type=Path)
     parser.add_argument('--dir', type=Path)
     parser.add_argument('--port', type=int, default=25714)
     parser.add_argument('--display', default=':66')
@@ -315,6 +324,7 @@ def main():
         shutil.rmtree(s.run / 'shots', ignore_errors=True)
     s.run.mkdir(parents=True, exist_ok=True)
     s.log_path.write_text('')
+    finished = False
     try:
         s.start_server(fresh=True)
         s.start_client()
@@ -430,8 +440,12 @@ def main():
         stranger = [record for record in read_records(s.history_file()) if record.get('owner') == [1, 2, 3, 4]]
         name = stranger[0]['name'] if stranger else 'missing'
         s.console('deop Tester')
-        config = s.server_dir / 'plugins' / 'FamilyTree' / 'config.yml'
-        config.write_text(re.sub(r'(?m)^viewPolicy: .*$', 'viewPolicy: EVERYONE_ALL', config.read_text()))
+        if args.software == 'fabric':
+            config = s.server_dir / 'config' / 'familytree-server.properties'
+            config.write_text(re.sub(r'(?m)^viewPolicy=.*$', 'viewPolicy=EVERYONE_ALL', config.read_text()))
+        else:
+            config = s.server_dir / 'plugins' / 'FamilyTree' / 'config.yml'
+            config.write_text(re.sub(r'(?m)^viewPolicy: .*$', 'viewPolicy: EVERYONE_ALL', config.read_text()))
         reply = s.ask('familytree reload')
         s.check('reload applies viewPolicy', 'Reloaded' in reply, reply[-200:])
         s.chat('/familytree')
@@ -450,7 +464,7 @@ def main():
         s.chat('/familytree prune deceased')
         client = s.client_log.read_text(errors='replace')
         s.check("a non-owner can't locate or edit someone else's pet by command",
-                client.count(f"No record for '{name}'") >= 2 and 'familytree.prune' in client, client[-500:])
+                client.count("Only a pet's owner or a server operator") >= 2 and 'familytree.prune' in client, client[-500:])
 
         # Restart.
         s.console('save-all')
@@ -463,17 +477,24 @@ def main():
         s.stop_client()
         s.stop_server()
         s.start_server(fresh=False)
-        loaded = re.search(r'Family Tree loaded (\d+) records', s.log())
-        s.check('history survives a restart', loaded is not None and int(loaded.group(1)) == len(saved),
-                f'{loaded.group(1) if loaded else None} of {len(saved)}')
+        if args.software == 'fabric':
+            s.console('save-all')
+            time.sleep(3)
+            reloaded = read_records(s.history_file())
+            s.check('history survives a restart', len(reloaded) == len(saved), f'{len(reloaded)} of {len(saved)}')
+        else:
+            loaded = re.search(r'Family Tree loaded (\d+) records', s.log())
+            s.check('history survives a restart', loaded is not None and int(loaded.group(1)) == len(saved),
+                    f'{loaded.group(1) if loaded else None} of {len(saved)}')
         info = s.ask('familytree info Woolly Prime')
         s.check('names and parents survive a restart', 'Fluffy' in info and 'Puff' in info, info[-300:])
+        finished = True
     finally:
         if not args.keep:
             s.stop_client()
             if s.server and s.server.poll() is None:
                 s.stop_server()
-        failed = any(line.startswith('FAIL') for line in s.results)
+        failed = not finished or any(line.startswith('FAIL') for line in s.results)
         s.results.append('RESULT FAIL' if failed or not s.results else 'RESULT PASS')
         (s.run / 'client-check.txt').write_text('\n'.join(s.results) + '\n')
         print(s.results[-1])

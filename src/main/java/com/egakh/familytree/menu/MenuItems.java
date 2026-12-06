@@ -47,7 +47,9 @@ final class MenuItems {
     /** A blank pane for empty menu cells, without a tooltip where the game allows it. */
     static ItemStack filler() {
         ItemStack stack = new ItemStack(Items.BLACK_STAINED_GLASS_PANE);
-        //? if >=1.21.5 {
+        //? if >26.3 {
+        /*stack.set(DataComponents.TOOLTIP_DISPLAY, new net.minecraft.world.item.component.TooltipDisplay(false, true, new java.util.LinkedHashSet<>()));
+        *///?} else if >=1.21.5 {
         stack.set(DataComponents.TOOLTIP_DISPLAY, new net.minecraft.world.item.component.TooltipDisplay(true, new java.util.LinkedHashSet<>()));
         //?}
         //? if >=1.21 <1.21.5 {

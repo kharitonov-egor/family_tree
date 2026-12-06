@@ -8,7 +8,7 @@ tasks.register('buildAll') {
     group = 'project'
     description = 'Builds and tests all Fabric, NeoForge, and Forge targets and the Paper and Spigot plugin.'
     dependsOn ':1.20.1:build', ':1.21.1:build', ':1.21.4:build', ':1.21.5:build', ':1.21.8:build', ':1.21.10:build',
-            ':1.21.11:build', ':26.1.1:build', ':26.1.2:build', ':26.2:build', ':26.3:build', ':26.4-snapshot-6:build',
+            ':1.21.11:build', ':26.1.1:build', ':26.1.2:build', ':26.2:build', ':26.3:build', ':26.4:build',
             'buildNeoForge', 'buildForge', 'buildPlugin'
 }
 
@@ -116,6 +116,12 @@ stonecutter.parameters {
             replace '.fromNamespaceAndPath(', '.tryBuild('
             replace '.getOrThrow()', '.getOrThrow(false, error -> {})'
             replace 'NbtIo.readCompressed(in, net.minecraft.nbt.NbtAccounter.unlimitedHeap())', 'NbtIo.readCompressed(in)'
+        }
+        // 26.4 accepts only Minecraft's own argument types. They parse to the same String and long values.
+        string(current.parsed > '26.3') {
+            replace 'StringArgumentType.string()', 'net.minecraft.commands.arguments.StringArgument.string()'
+            replace 'StringArgumentType.greedyString()', 'net.minecraft.commands.arguments.StringArgument.greedyString()'
+            replace 'LongArgumentType.longArg(', 'net.minecraft.commands.arguments.LongArgument.longArg('
         }
         string(current.parsed >= '26.3') {
             replace 'InputConstants.Type.KEYSYM', 'InputConstants.Type.KEYBOARD'

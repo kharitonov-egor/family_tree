@@ -11,7 +11,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGETS = {'fabric': ['1.20.1', '1.21.1', '1.21.4', '1.21.5', '1.21.8', '1.21.10', '1.21.11',
-                      '26.1.1', '26.1.2', '26.2', '26.3', '26.4-snapshot-6'],
+                      '26.1.1', '26.1.2', '26.2', '26.3', '26.4'],
            'neoforge': ['1.21.1', '1.21.4', '1.21.5', '1.21.8', '1.21.10', '1.21.11', '26.2', '26.3'],
            'forge': ['1.20.1']}
 NEOFORGE = {'1.21.1': '21.1.252', '1.21.4': '21.4.161', '1.21.5': '21.5.101', '1.21.8': '21.8.57',
@@ -19,8 +19,9 @@ NEOFORGE = {'1.21.1': '21.1.252', '1.21.4': '21.4.161', '1.21.5': '21.5.101', '1
 FORGE = {'1.20.1': '47.1.0'}
 # Earlier patches the Fabric 1.21.8 and 1.21.10 jars ran on. build.gradle declares the same ranges.
 ALSO_RUNS_ON = {'1.21.8': ['1.21.6', '1.21.7'], '1.21.10': ['1.21.9']}
-# Snapshot builds stay out of releases unless --snapshots asks for them, and then publish as alpha.
-SNAPSHOTS = {'26.4-snapshot-6'}
+# Targets that build a game version set in gradle.properties. A snapshot, pre-release, or release candidate
+# stays out of releases unless --snapshots asks for it. Snapshots then publish as alpha, the others as beta.
+GAME_VERSION_PROPERTIES = {'26.4': 'minecraft_26_4'}
 # The one plugin jar runs on these servers. List a version only after docs/plugin.md's checks pass on it.
 PLUGIN_GAME_VERSIONS = ['1.20.1', '1.21.1', '1.21.4', '1.21.5', '1.21.8', '1.21.10', '1.21.11', '26.1.2', '26.2', '26.3']
 # CraftBukkit without Spigot lacks the chat API the plugin uses, so the bukkit loader is not listed.
@@ -34,10 +35,17 @@ def fabric_game_version(mc):
     return re.sub(r'-(pre|rc)-(\d+)$', r'-\1.\2', re.sub(r'-snapshot-(\d+)$', r'-alpha.\1', mc))
 
 
+def preview_type(game_version):
+    if '-snapshot-' in game_version:
+        return 'alpha'
+    return 'beta' if re.search(r'-(pre|rc)-\d+$', game_version) else None
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--output', type=Path)
-    parser.add_argument('--snapshots', action='store_true', help='Also verify and copy snapshot builds as alpha files')
+    parser.add_argument('--snapshots', action='store_true',
+                        help='Also verify and copy snapshot, pre-release, and release candidate builds')
     args = parser.parse_args()
     properties = dict(line.split('=', 1) for line in (ROOT / 'gradle.properties').read_text().splitlines()
                       if '=' in line and not line.startswith('#'))
@@ -50,11 +58,13 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     files = []
     for loader, targets in TARGETS.items():
-        for mc in targets:
-            if mc in SNAPSHOTS and not args.snapshots:
+        for target in targets:
+            mc = properties[GAME_VERSION_PROPERTIES[target]] if target in GAME_VERSION_PROPERTIES else target
+            preview = preview_type(mc)
+            if preview and not args.snapshots:
                 continue
             release_version = f'{version}+{mc}' + ('' if loader == 'fabric' else f'-{loader}')
-            base = ROOT / ('versions' if loader == 'fabric' else f'{loader}/build') / mc
+            base = ROOT / ('versions' if loader == 'fabric' else f'{loader}/build') / target
             folder = base / ('build/libs' if loader == 'fabric' else 'libs')
             path = folder / f'familytree-{release_version}.jar'
             with zipfile.ZipFile(path) as jar:
@@ -103,7 +113,7 @@ def main():
             files.append({'filename': path.name, 'version': release_version, 'minecraft': mc,
                 'game_versions': game_versions, 'loader': loader,
                 'minimum_loader': minimum_loader, 'java': java, 'dependencies': dependencies,
-                'release_type': 'alpha' if mc in SNAPSHOTS else 'beta' if loader == 'neoforge' and mc == '26.3' else 'release',
+                'release_type': preview or ('beta' if loader == 'neoforge' and mc == '26.3' else 'release'),
                 'sha512': hashlib.sha512(destination.read_bytes()).hexdigest(), 'size': destination.stat().st_size})
             source = folder / f'familytree-{release_version}-sources.jar'
             shutil.copyfile(source, output / source.name)
