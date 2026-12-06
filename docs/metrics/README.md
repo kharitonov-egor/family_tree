@@ -1,7 +1,7 @@
 # Download progress
 
-Latest sample, 2026-12-05 UTC. Modrinth has 2,295 cumulative downloads and 13 followers. The 10,000-download target needs 7,705 more downloads.
+Latest sample, 2026-12-06 UTC. Modrinth has 2,366 cumulative downloads and 14 followers. The 10,000-download target needs 7,634 more downloads.
 
-Download change over seven days: 194.
+Download change over seven days: 225.
 
 These are platform downloads, including repeat downloads and upgrades. They do not count unique players. The daily workflow records public totals and per-version counts. No in-game telemetry is used. CurseForge counts are recorded separately in [distribution notes](../distribution.md#curseforge-listing).
