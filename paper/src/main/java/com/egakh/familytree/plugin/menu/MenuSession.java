@@ -212,7 +212,7 @@ final class MenuSession {
         if (canViewAll) menu.put(LEFT_CENTER, button(Material.SPYGLASS, text(viewingAll
                 ? "familytree.screen.scope.all" : "familytree.screen.scope.mine"), hint("familytree.menu.click_to_change")),
                 this::toggleScope);
-        menu.put(INFO, infoButton(text("familytree.menu.count", list.size()), pageLine(shownPage + 1, pages),
+        menu.put(INFO, infoButton(text("familytree.menu.count", list.size()), browserInfoLines(shownPage + 1, pages),
                 "familytree.menu.help"), null);
         menu.put(RIGHT_CENTER, button(Material.OAK_SIGN, query.isEmpty() ? text("familytree.screen.search")
                 : text("familytree.menu.search.current", query), hint("familytree.menu.search.hint")), this::openSearch);
@@ -222,6 +222,19 @@ final class MenuSession {
         menu.fill(MenuItems.filler(), PAGE_SIZE, ChestView.SIZE);
         manager.show(this, menu);
         notice = null;
+    }
+
+    private List<Text> browserInfoLines(int shown, int total) {
+        List<Text> lines = new ArrayList<>(pageLine(shown, total));
+        if (suggestAddParents()) for (String line : MenuText.wrap(Messages.plain(language(), "familytree.onboarding.parents"), TOOLTIP_COLUMNS))
+            lines.add(Text.literal(line).color(Text.Color.YELLOW));
+        return lines;
+    }
+
+    /** The same rule as the browser's guidance: a near-empty history with an animal this player may give parents to. */
+    private boolean suggestAddParents() {
+        return mayEditParents && index.nearEmpty() && index.visible().stream().map(this::view)
+                .anyMatch(pet -> pet != null && manageable(pet));
     }
 
     private void cycleSpecies() {

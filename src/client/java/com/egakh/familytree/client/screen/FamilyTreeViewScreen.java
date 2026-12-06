@@ -45,6 +45,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
 
     private final Screen parent;
     private FamilyTreeSnapshotPayload snapshot;
+    private final boolean example;
     private final UUID focusId;
     private final String aggregateSpeciesId;
     private final List<UUID> forestIds;
@@ -66,6 +67,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
     private int cardHeight = TreeLayout.NODE_HEIGHT;
     /** A species view shows its families a page at a time, so a farm of thousands opens at a readable zoom. */
     private static final int FOREST_PAGE_CARDS = 40;
+    private static final int EXAMPLE_BANNER = 18;
     private int canvasTop = 106;
     private TreeToolbar.Layout toolbar;
     private final TreeViewport viewport = new TreeViewport();
@@ -90,7 +92,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
     private Button locateButton;
     private Button waypointButton;
     private Button exportButton;
-    private Button parentsButton, folderButton;
+    private Button parentsButton, folderButton, refreshButton;
     private java.nio.file.Path exportedFile;
     private Component status = Component.empty();
     private boolean exporting;
@@ -104,6 +106,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         super(Component.translatable("familytree.screen.view.title", nameIn(snapshot, focusId)));
         this.parent = parent;
         this.snapshot = snapshot;
+        this.example = ExampleFamily.readOnly(snapshot);
         this.focusId = focusId;
         this.selectedId = focusId;
         this.aggregateSpeciesId = null;
@@ -116,6 +119,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         super(title);
         this.parent = parent;
         this.snapshot = snapshot;
+        this.example = ExampleFamily.readOnly(snapshot);
         this.focusId = null;
         this.aggregateSpeciesId = aggregateSpeciesId;
         this.forestIds = null;
@@ -127,6 +131,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         super(Component.translatable("familytree.kin.title", nameIn(snapshot, first), nameIn(snapshot, second)));
         this.parent = parent;
         this.snapshot = snapshot;
+        this.example = ExampleFamily.readOnly(snapshot);
         this.focusId = null;
         this.aggregateSpeciesId = null;
         this.relationFirst = first;
@@ -154,6 +159,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
 
     /** Built from the current records, so a rename shows at once. Exports leave out the isolate marks. */
     private Component currentTitle(boolean isolated) {
+        if (example) return Component.translatable("familytree.example.title");
         AnimalRecord focus = records.get(focusId);
         if (focus != null) return Component.translatable("familytree.screen.view.title", shown(focus.name(), isolated));
         AnimalRecord first = records.get(relationFirst), second = records.get(relationSecond);
@@ -166,12 +172,18 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         return isolated ? PetNames.isolate(name) : name;
     }
 
+    /** The made-up family the browser offers while a history is near-empty. Its tree is read-only. */
+    public static FamilyTreeViewScreen example(Screen parent) {
+        return new FamilyTreeViewScreen(parent, ExampleFamily.snapshot(), ExampleFamily.focus());
+    }
+
     public static FamilyTreeViewScreen forSpecies(Screen parent, FamilyTreeSnapshotPayload snapshot,
                                                   String speciesId, Component title) {
         return new FamilyTreeViewScreen(parent, snapshot, speciesId, title);
     }
 
     public void applySnapshot(FamilyTreeSnapshotPayload updated) {
+        if (example) return;
         snapshot = updated;
         records.clear(); childIndex.clear(); generations.clear();
         loadRecords();
@@ -236,14 +248,14 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         renameButton = this.addRenderableWidget(Button.builder(Component.translatable("familytree.rename.button"),
                 button -> {
                     AnimalRecord selected = records.get(selectedId);
-                    if (selected != null && this.minecraft != null) {
+                    if (!example && selected != null && this.minecraft != null) {
                         this.minecraft.setScreen(new RenamePetScreen(this, selected));
                     }
                 }).bounds(this.width - 72, 8, 64, 18).build());
         Component planLabel = Component.translatable("familytree.planner.button");
         int planWidth = planButtonWidth();
         planButton = this.addRenderableWidget(Button.builder(planLabel, button -> {
-            if (selectedId != null && this.minecraft != null)
+            if (!example && selectedId != null && this.minecraft != null)
                 this.minecraft.setScreen(new BreedingPlannerScreen(this, snapshot, selectedId, compareId));
         }).bounds(this.width - 76 - planWidth, 8, planWidth, 18).build());
         planButton.setTooltip(Tooltip.create(Component.translatable("familytree.planner.button.hint")));
@@ -282,7 +294,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         });
         branchButton.setTooltip(Tooltip.create(Component.translatable("familytree.screen.tree.branch_hint")));
         locateButton = tool(slots.next(), "familytree.locate.button", button -> {
-            if (selectedId != null) {
+            if (!example && selectedId != null) {
                 ClientTransport.send(new LocatePetRequest(selectedId));
                 leaveForWorld();
             }
@@ -291,7 +303,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         if (maps) {
             waypointButton = tool(slots.next(), "familytree.waypoint.button", button -> {
                 AnimalRecord selected = records.get(selectedId);
-                if (selected == null) return;
+                if (example || selected == null) return;
                 MapWaypoints.request(selected);
                 leaveForWorld();
             });
@@ -301,10 +313,11 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         exportButton.active = !exporting;
         parentsButton = tool(slots.next(), "familytree.parents.button", button -> {
             AnimalRecord selected = records.get(selectedId);
-            if (selected != null) minecraft.setScreen(new ParentLinksScreen(this, snapshot, selected));
+            if (!example && selected != null) minecraft.setScreen(new ParentLinksScreen(this, snapshot, selected));
         });
-        tool(slots.next(), "familytree.refresh", button ->
-                com.egakh.familytree.client.FamilyTreeClient.requestSnapshot(snapshot.viewingAll()));
+        refreshButton = tool(slots.next(), "familytree.refresh", button -> {
+            if (!example) FamilyTreeClient.requestSnapshot(snapshot.viewingAll());
+        });
         folderButton = tool(slots.next(), "familytree.export.open_folder", button -> {
             if (exportedFile == null) return;
             //? if >=26.3 {
@@ -441,6 +454,11 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         return x >= 0 && x < canvasRight() && y >= canvasTop && y < canvasBottom();
     }
 
+    /** Fitting and centering keep cards below the example banner. */
+    private int treeTop() {
+        return example ? canvasTop + EXAMPLE_BANNER : canvasTop;
+    }
+
     /** Fitting and centering keep cards above the stats panel, unless the panel would leave too little room. */
     private int treeBottom() {
         int panel = statsPanelHeight();
@@ -452,7 +470,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         if (tree == null) return;
         TreeLayout.Node anchor = tree.byId.get(selectedId);
         if (anchor == null && focusId != null) anchor = tree.byId.get(focusId);
-        viewport.fit(tree, anchor, 0, canvasRight(), canvasTop, treeBottom());
+        viewport.fit(tree, anchor, 0, canvasRight(), treeTop(), treeBottom());
     }
 
     private void centerSelected() {
@@ -460,7 +478,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         if (selected == null) return;
         viewport.zoom = Math.max(1.0, viewport.zoom);
         viewport.center(selected.x + TreeLayout.NODE_WIDTH / 2.0,
-                selected.y + tree.cardHeight / 2.0, 0, canvasRight(), canvasTop, treeBottom());
+                selected.y + tree.cardHeight / 2.0, 0, canvasRight(), treeTop(), treeBottom());
     }
 
     private void toggleBranch() {
@@ -549,7 +567,8 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
     private void updateControls() {
         centerButton.active = selectedId != null && tree.byId.containsKey(selectedId);
         AnimalRecord selected = records.get(selectedId);
-        planButton.active = selected != null && !selected.deceased() && BreedingPair.breeds(selected.speciesId());
+        boolean live = !example;
+        planButton.active = live && selected != null && !selected.deceased() && BreedingPair.breeds(selected.speciesId());
         centerButton.setTooltip(selected == null ? null : Tooltip.create(
                 Component.translatable("familytree.screen.tree.selected", PetNames.isolate(selected.name()))));
         branchButton.active = centerButton.active
@@ -557,18 +576,21 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         branchButton.setMessage(Component.translatable(collapsed.contains(selectedId)
                 ? "familytree.screen.tree.expand" : "familytree.screen.tree.collapse"));
         expandAllButton.active = !collapsed.isEmpty();
-        boolean canManage = this.minecraft != null && this.minecraft.player != null
+        boolean canManage = live && this.minecraft != null && this.minecraft.player != null
                 && PetAccess.canManage(selected, this.minecraft.player.getUUID(), snapshot.mayManageAll());
         parentsButton.active = centerButton.active && canManage && ClientTransport.canSend(com.egakh.familytree.network.payloads.LinkParentsRequest.TYPE);
         renameButton.active = centerButton.active && canManage && ClientTransport.canSend(RenamePetRequest.TYPE);
         locateButton.active = centerButton.active && canManage && ClientTransport.canSend(LocatePetRequest.TYPE);
         if (waypointButton != null) waypointButton.active = centerButton.active && canManage
                 && (ClientTransport.canSend(WaypointRequest.TYPE) || selected.lastSeen() != null);
+        exportButton.active = live && !exporting;
+        refreshButton.active = live;
         if (previousPage != null) previousPage.active = page > 0;
         if (nextPage != null) nextPage.active = page < forestPages.size() - 1;
     }
 
     public void applyRename(AnimalRecord updated) {
+        if (example) return;
         AnimalRecord record = records.get(updated.id());
         if (record != null) {
             record.rename(updated.originalName(), updated.nameAutogenerated());
@@ -581,7 +603,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
     }
 
     private void exportTree() {
-        if (exporting || this.minecraft == null || tree == null) return;
+        if (example || exporting || this.minecraft == null || tree == null) return;
         // Exported cards keep their fixed size, whatever height the screen gives its cards.
         TreeLayout.Result shown = tree.cardHeight == TreeLayout.NODE_HEIGHT ? tree : layoutShown(layoutAll(TreeLayout.NODE_HEIGHT));
         try {
@@ -721,6 +743,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         gfx.fill(0, canvasBottom(), this.width, this.height, 0xFF151A21);
         gfx.text(this.font, TreeRenderer.ordered(this.font.plainSubstrByWidth(currentTitle(true).getString(),
                 Math.max(1, this.width - 160 - planButtonWidth()))), 76, 13, 0xFFFFFFFF);
+        if (example) drawExampleBanner(gfx);
         if (pageSlot != null) {
             gfx.centeredText(this.font, pageLabel(page), pageSlot.x() + pageSlot.width() / 2, pageSlot.y() + 5, 0xFFE0E6EE);
         }
@@ -742,6 +765,16 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         renderWidgets(gfx, mouseX, mouseY, delta);
         if (hoveredCard != null && hoveredCut && hovered == null && portraitCapture == null)
             drawCardTooltip(gfx, cards.get(hoveredCard.id), mouseX, mouseY);
+    }
+
+    private void drawExampleBanner(GuiGraphicsExtractor gfx) {
+        String text = this.font.plainSubstrByWidth(Component.translatable("familytree.example.notice").getString(),
+                Math.max(1, canvasRight() - 32));
+        int width = this.font.width(text) + 12;
+        int left = (canvasRight() - width) / 2, top = canvasTop + 3;
+        gfx.fill(left, top, left + width, top + EXAMPLE_BANNER - 4, 0xF0302814);
+        FamilyTreeBrowserScreen.drawBorder(gfx, left, top, left + width, top + EXAMPLE_BANNER - 4, 0xFFE0A040);
+        gfx.text(this.font, text, left + 6, top + 3, 0xFFFFD27A);
     }
 
     private TreeLayout.Node hoveredNode(double mouseX, double mouseY) {

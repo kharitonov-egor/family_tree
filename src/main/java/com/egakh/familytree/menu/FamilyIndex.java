@@ -2,6 +2,7 @@ package com.egakh.familytree.menu;
 
 import com.egakh.familytree.data.AnimalRecord;
 import com.egakh.familytree.permissions.PetAccess;
+import com.egakh.familytree.util.Onboarding;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -28,18 +29,20 @@ public final class FamilyIndex {
     private final Map<UUID, List<UUID>> children;
     private final Map<UUID, Integer> hiddenChildren;
     private final List<String> species;
+    private final boolean nearEmpty;
 
     private FamilyIndex(boolean viewAll, List<UUID> visible, Map<UUID, List<UUID>> children,
-                        Map<UUID, Integer> hiddenChildren, List<String> species) {
+                        Map<UUID, Integer> hiddenChildren, List<String> species, boolean nearEmpty) {
         this.viewAll = viewAll;
         this.visible = visible;
         this.children = children;
         this.hiddenChildren = hiddenChildren;
         this.species = species;
+        this.nearEmpty = nearEmpty;
     }
 
     public static FamilyIndex empty() {
-        return new FamilyIndex(false, List.of(), Map.of(), Map.of(), List.of());
+        return new FamilyIndex(false, List.of(), Map.of(), Map.of(), List.of(), true);
     }
 
     public static FamilyIndex build(Collection<AnimalRecord> records, UUID viewer, boolean viewAll) {
@@ -67,7 +70,7 @@ public final class FamilyIndex {
             }
         }
         List<String> species = kinds.stream().sorted(Comparator.comparing(FamilyIndex::speciesSortKey)).toList();
-        return new FamilyIndex(viewAll, visible, children, hiddenChildren, species);
+        return new FamilyIndex(viewAll, visible, children, hiddenChildren, species, Onboarding.nearEmpty(shown));
     }
 
     private static Set<UUID> parents(AnimalRecord record) {
@@ -106,5 +109,10 @@ public final class FamilyIndex {
 
     public List<String> species() {
         return species;
+    }
+
+    /** No animal the player may view has a recorded parent; see {@link Onboarding}. */
+    public boolean nearEmpty() {
+        return nearEmpty;
     }
 }

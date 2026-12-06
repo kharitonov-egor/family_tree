@@ -5,9 +5,12 @@ import com.egakh.familytree.client.settings.FamilyTreeClientSettings;
 import com.egakh.familytree.data.AnimalRecord;
 import com.egakh.familytree.network.payloads.FamilyTreeSnapshotPayload;
 import com.egakh.familytree.network.payloads.DiscoverPetsRequest;
+import com.egakh.familytree.network.payloads.LinkParentsRequest;
+import com.egakh.familytree.permissions.PetAccess;
 import com.egakh.familytree.client.platform.ClientTransport;
 import com.egakh.familytree.util.AnimalCategory;
 import com.egakh.familytree.util.HorseStatUnits.Stat;
+import com.egakh.familytree.util.Onboarding;
 import com.egakh.familytree.util.VariantText;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -69,6 +72,9 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
     private static final int TEXT_LINK = 0xFF8CC8FF;
     private static final int STATUS_INFO = 0xFFCCCCCC;
     private static final int STATUS_WARNING = 0xFFFFB35C;
+    private static final int GUIDE_TEXT = 0xFFFFD27A;
+    private static final int PILL_EXAMPLE = 0xFFB07A1E;
+    private static final int CARD_BG_EXAMPLE = 0x99302814;
     private int listTop = 84;
     private int speciesOffset;
     private int discoveryTicks;
@@ -76,6 +82,13 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
 
     private final Map<AnimalCategory, Integer> otherTabMatches = new EnumMap<>(AnimalCategory.class);
     private int hintTop = -1;
+    private final List<String> leadLines = new ArrayList<>();
+    private boolean guideShown;
+    private int guideFrom;
+    private boolean exampleShown;
+    private AnimalRecord examplePreview;
+    private int rowsTop = -1;
+    private int exampleTop = -1;
     private Set<UUID> discoveryBaseline;
     private Component status;
     private int statusColor;
@@ -339,7 +352,28 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
         Stat stat = SORTS[sort];
         filtered.sort(stat == null ? byName : Comparator.comparing((AnimalRecord pet) -> stat.value(pet.horseStats()),
                 Comparator.nullsLast(Comparator.reverseOrder())).thenComparing(byName));
+        updateOnboarding(q);
         scroll = Math.min(scroll, maxScroll());
+    }
+
+    /** The lines above the rows: why the list is empty, then the Add parents guidance for a near-empty history. */
+    private void updateOnboarding(String query) {
+        leadLines.clear();
+        exampleShown = Onboarding.showExample(snapshot.records(), query);
+        var player = this.minecraft == null ? null : this.minecraft.player;
+        guideShown = query.isEmpty() && player != null && ClientTransport.canSend(LinkParentsRequest.TYPE)
+                && Onboarding.suggestAddParents(snapshot.records(),
+                        pet -> PetAccess.canManage(pet, player.getUUID(), snapshot.mayManageAll()));
+        if (this.font == null) return;
+        int width = this.width - 64;
+        if (filtered.isEmpty()) leadLines.addAll(wrap(Component.translatable(snapshot.records().isEmpty()
+                ? "familytree.screen.empty" : "familytree.screen.no_matches"), width));
+        guideFrom = leadLines.size();
+        if (guideShown) leadLines.addAll(wrap(Component.translatable("familytree.onboarding.parents"), width));
+    }
+
+    private int leadHeight() {
+        return leadLines.isEmpty() ? 0 : 8 + leadLines.size() * (this.font.lineHeight + 3) + 4;
     }
 
     private static boolean matches(AnimalRecord r, String query) {
@@ -356,7 +390,8 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
     }
 
     private int contentHeight() {
-        return filtered.size() * ROW_HEIGHT + (otherTabTotal() > 0 ? HINT_HEIGHT : 0);
+        return leadHeight() + filtered.size() * ROW_HEIGHT + (otherTabTotal() > 0 ? HINT_HEIGHT : 0)
+                + (exampleShown ? ROW_HEIGHT : 0);
     }
 
     private int maxScroll() {
@@ -372,6 +407,8 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
         int listLeft = 16;
         int listRight = this.width - 16;
         hintTop = -1;
+        exampleTop = -1;
+        rowsTop = -1;
 
         gfx.fill(listLeft, listTop, listRight, listBottom, 0x80000000);
         drawBorder(gfx, listLeft, listTop, listRight, listBottom, 0x40FFFFFF);
@@ -385,15 +422,16 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
 
         gfx.enableScissor(listLeft, listTop, listRight, listBottom);
         int y = listTop + 4 - scroll;
-        if (filtered.isEmpty()) {
-            y = listTop + 12;
-            for (String line : wrap(Component.translatable(snapshot.records().isEmpty()
-                    ? "familytree.screen.empty" : "familytree.screen.no_matches"), this.width - 64)) {
-                gfx.text(this.font, line, (this.width - this.font.width(line)) / 2, y, 0xFFCCCCCC);
-                y += this.font.lineHeight + 3;
+        if (!leadLines.isEmpty()) {
+            int lineY = y + 8;
+            for (int i = 0; i < leadLines.size(); i++) {
+                String line = leadLines.get(i);
+                gfx.text(this.font, line, (this.width - this.font.width(line)) / 2, lineY, i >= guideFrom ? GUIDE_TEXT : 0xFFCCCCCC);
+                lineY += this.font.lineHeight + 3;
             }
-            y += 4;
+            y += leadHeight();
         }
+        rowsTop = y;
         for (int i = 0; i < filtered.size(); i++) {
             AnimalRecord r = filtered.get(i);
             int rowTop = y + i * ROW_HEIGHT;
@@ -411,6 +449,14 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
             String text = trimToWidth(Component.translatable("familytree.screen.other_tabs", others).getString(), listRight - listLeft - 16);
             gfx.text(this.font, Component.literal(text).withStyle(ChatFormatting.UNDERLINE).getVisualOrderText(),
                     (this.width - this.font.width(text)) / 2, hintTop + 6, hover ? TEXT_PRIMARY : TEXT_LINK);
+        }
+        if (exampleShown) {
+            exampleTop = y + filtered.size() * ROW_HEIGHT + (others > 0 ? HINT_HEIGHT : 0);
+            int exampleBottom = exampleTop + ROW_HEIGHT - 2;
+            boolean hover = mouseX >= listLeft && mouseX <= listRight && mouseY >= Math.max(exampleTop, listTop)
+                    && mouseY <= Math.min(exampleBottom, listBottom);
+            if (exampleBottom >= listTop && exampleTop <= listBottom)
+                drawExampleCard(gfx, listLeft + 4, exampleTop, listRight - 4, exampleBottom, hover);
         }
         gfx.disableScissor();
     }
@@ -450,9 +496,13 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
             showOtherTabs();
             return true;
         }
-        if (filtered.isEmpty()) return false;
+        if (exampleTop >= 0 && mouseY >= exampleTop && mouseY <= exampleTop + ROW_HEIGHT - 2) {
+            if (this.minecraft != null) this.minecraft.setScreen(FamilyTreeViewScreen.example(this));
+            return true;
+        }
+        if (filtered.isEmpty() || rowsTop < 0) return false;
 
-        int relY = (int) (mouseY - (listTop + 4) + scroll);
+        int relY = (int) (mouseY - rowsTop);
         int idx = relY / ROW_HEIGHT;
         if (relY < 0 || idx >= filtered.size()) return false;
         AnimalRecord clicked = filtered.get(idx);
@@ -606,6 +656,26 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
                 textLeft, top + 9, deceased ? TEXT_PRIMARY_DIM : TEXT_PRIMARY);
         gfx.text(this.font, Component.literal(trimToWidth(buildSubtitle(r), Math.max(10, subtitleRight - 8 - textLeft))),
                 textLeft, top + 22, TEXT_SECONDARY);
+    }
+
+    /** Marked Example in its pill, its colors, and its text, so nobody takes it for one of their own animals. */
+    private void drawExampleCard(GuiGraphicsExtractor gfx, int left, int top, int right, int bottom, boolean hover) {
+        if (examplePreview == null) examplePreview = ExampleFamily.records().stream()
+                .filter(pet -> pet.id().equals(ExampleFamily.focus())).findFirst().orElseThrow();
+        gfx.fill(left, top, right, bottom, CARD_BG_EXAMPLE);
+        if (hover) gfx.fill(left, top, right, bottom, CARD_HOVER_OVERLAY);
+        gfx.fill(left, top, left + 3, bottom, PILL_EXAMPLE);
+        int avatarX = left + 10;
+        drawAvatar(gfx, examplePreview, PILL_EXAMPLE, avatarX, top + (bottom - top - AVATAR_SIZE) / 2);
+        String badge = Component.translatable("familytree.example.badge").getString();
+        int pillW = this.font.width(badge) + 12;
+        int pillX = right - 10 - pillW;
+        drawPill(gfx, pillX, top + 8, pillW, 14, badge, PILL_EXAMPLE);
+        int textLeft = avatarX + AVATAR_SIZE + 10;
+        gfx.text(this.font, Component.literal(trimToWidth(Component.translatable("familytree.example.row").getString(),
+                Math.max(10, pillX - 8 - textLeft))), textLeft, top + 9, GUIDE_TEXT);
+        gfx.text(this.font, Component.literal(trimToWidth(Component.translatable("familytree.example.subtitle").getString(),
+                Math.max(10, right - 10 - textLeft))), textLeft, top + 22, TEXT_SECONDARY);
     }
 
     private void drawAvatar(GuiGraphicsExtractor gfx, AnimalRecord r, int accent, int x, int y) {

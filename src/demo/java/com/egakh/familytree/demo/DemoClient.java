@@ -60,6 +60,20 @@ public final class DemoClient {
                 show(client, browser);
                 FamilyTreeClient.requestSnapshot(false);
             }
+            if (tick == 18) {
+                FamilyTreeSnapshotPayload received = receivedSnapshot();
+                if (received != null && com.egakh.familytree.util.Onboarding.nearEmpty(received.records())
+                        && !browserFlag("exampleShown")) throw new AssertionError("Near-empty browser did not list the example family");
+                capture(client, "browser-onboarding.png");
+            }
+            if (tick == 19) show(client, FamilyTreeViewScreen.example(browser));
+            if (tick == 23) {
+                capture(client, "example-tree.png");
+                for (String key : List.of("familytree.rename.button", "familytree.locate.button", "familytree.export.button",
+                        "familytree.parents.button", "familytree.refresh", "familytree.planner.button"))
+                    requireInactive(tr(key));
+            }
+            if (tick == 24) show(client, browser);
             if (tick == 25) {
                 beforeDiscovery = receivedSnapshot();
                 if (beforeDiscovery == null || beforeDiscovery.records().stream().noneMatch(pet -> pet.name().equals("Network check")))
@@ -125,7 +139,7 @@ public final class DemoClient {
                 capture(client, "export-success.png");
                 if (exportCount(client) <= exportsBefore) throw new AssertionError("Export did not write a PNG");
                 java.nio.file.Files.writeString(client.gameDirectory.toPath().resolve("demo-result.txt"),
-                        "PASS: server snapshot; discovery round trip; browser; tree; portraits; PNG export; help; parent picker; server parent edit\n");
+                        "PASS: server snapshot; example family; discovery round trip; browser; tree; portraits; PNG export; help; parent picker; server parent edit\n");
                 client.stop();
             }
         } catch (Throwable failure) {
@@ -148,6 +162,18 @@ public final class DemoClient {
                 day, 1000, false, null, null, Minecraft.getInstance().player.getUUID(), "Alex", variant, null, null);
         pets.add(record);
         return record;
+    }
+
+    private boolean browserFlag(String name) throws Exception {
+        var field = FamilyTreeBrowserScreen.class.getDeclaredField(name);
+        field.setAccessible(true);
+        return field.getBoolean(browser);
+    }
+
+    private void requireInactive(String label) {
+        for (var widget : currentScreen.children())
+            if (widget instanceof Button button && button.getMessage().getString().equals(label) && button.active)
+                throw new AssertionError(label + " is active in the example family");
     }
 
     private FamilyTreeSnapshotPayload receivedSnapshot() throws Exception {

@@ -56,7 +56,7 @@ Enable the runner with `-Pdemo`. Put a matching disposable world at `build/demo-
 ./gradlew -p forge runDemo -Pdemo -Pminecraft=1.20.1
 ```
 
-The runner tests a real snapshot and discovery round trip, then displays a staged example for browser, tree, portrait, and export checks. It opens Getting started, chooses a different parent in the picker, confirms through the real network, and verifies the server's saved parent ID. Screenshots and `demo-result.txt` go into the test directory. Test GUI scale 2 and a compact scale such as 4.
+The runner tests a real snapshot, captures `browser-onboarding.png` and the read-only example family in `example-tree.png`, checks that the example disables Rename, Locate, Export, Add parents, Refresh, and Plan breeding, and tests the discovery round trip. It then displays a staged example for browser, tree, portrait, and export checks. It opens Getting started, chooses a different parent in the picker, confirms through the real network, and verifies the server's saved parent ID. Screenshots and `demo-result.txt` go into the test directory. Test GUI scale 2 and a compact scale such as 4.
 
 On this laptop, Minecraft 26.3 crashed in the Intel OpenGL driver before opening the world. Its Vulkan client passed. Use `-PgraphicsBackend=vulkan` with the 26.3 demo to select that backend explicitly. A crash can cause Minecraft to reset its saved graphics preference. This override affects only the development run.
 
