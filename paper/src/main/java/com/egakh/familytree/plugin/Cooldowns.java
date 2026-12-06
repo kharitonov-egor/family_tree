@@ -16,6 +16,7 @@ public final class Cooldowns {
     private final RequestLimiter<UUID> locate = limiter(ServerSettings.Cooldowns::locate);
     private final RequestLimiter<UUID> edit = limiter(ServerSettings.Cooldowns::edit);
     private final RequestLimiter<UUID> relatives = limiter(ServerSettings.Cooldowns::relatives);
+    private final RequestLimiter<UUID> appraisal = limiter(ServerSettings.Cooldowns::relatives);
     private final RequestLimiter<String> serverScan = limiter(ServerSettings.Cooldowns::serverScan);
 
     public Cooldowns(Supplier<ServerSettings> settings) {
@@ -30,6 +31,7 @@ public final class Cooldowns {
     public boolean locate(UUID player) { return locate.allow(player); }
     public boolean edit(UUID player) { return edit.allow(player); }
     public boolean relatives(UUID player) { return relatives.allow(player); }
+    public boolean appraisal(UUID player) { return appraisal.allow(player); }
 
     /** Commands and discovery share the player's cooldown and the server's. */
     public boolean scan(UUID player) {
@@ -42,5 +44,6 @@ public final class Cooldowns {
         locate.remove(player);
         edit.remove(player);
         relatives.remove(player);
+        appraisal.remove(player);
     }
 }

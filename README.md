@@ -80,6 +80,14 @@ Hold the grave accent key (`` ` ``, left of 1) and look at an animal Family Tree
 
 ![Ember's parents, siblings, and foals lit up in a horse pen](docs/relatives-in-world.webp)
 
+## Mount stats at a glance
+
+Look at a horse, donkey, mule, llama, or camel within 8 blocks, or ride one, and its stats appear in the action bar: speed in blocks per second, jump height in blocks, health in hearts, and a llama's chest slots. Green ▲ marks a stat higher than both recorded parents and red ▼ one lower than both. The percentage places each stat between the lowest and highest its species can have, so 100% is the best a bred mount can get. Camels have fixed stats and say so. A ridden mount's line waits for Minecraft's dismount hint to fade, then stays for five seconds.
+
+Only you see it. The server sends the numbers and applies the same `viewPolicy` as the screens, so another player's horse you can't open shows nothing, and a parent you can't see counts as unknown. Nothing in the line names a place. With Jade or WTHIT installed, their tooltip already shows a looked-at animal's Family Tree stats, so the action bar line appears only while riding. Settings can turn it off, and servers can turn it off with `mountAppraisal=false` or the `familytree.appraise` node.
+
+Players without the client mod get the same line in the action bar from the server.
+
 ## Players without the client mod
 
 On a server that runs Family Tree, a player with an unmodded client types `/familytree` and gets a chest menu instead of the screens. It lists their pets with spawn egg icons, names, age, and living or deceased status, 45 to a page. Filter by status or species, or search by name in an anvil.

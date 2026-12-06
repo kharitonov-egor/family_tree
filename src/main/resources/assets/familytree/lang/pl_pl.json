@@ -571,5 +571,13 @@
   "familytree.key.grave": "%s (klawisz na lewo od 1)",
   "familytree.menu.relatives": "Pokaż krewnych w pobliżu",
   "familytree.menu.relatives.hint": "Oznacza kolorowymi cząsteczkami wczytanych krewnych w pobliżu i wypisuje ich na czacie.",
-  "familytree.menu.relatives.far": "%s musi być wczytany w promieniu 64 bloków od ciebie."
+  "familytree.menu.relatives.far": "%s musi być wczytany w promieniu 64 bloków od ciebie.",
+  "familytree.screen.settings.mount_appraisal": "Statystyki wierzchowca na pasku akcji: %s",
+  "familytree.appraisal.speed": "Szybkość %s bl./s",
+  "familytree.appraisal.jump": "Skok %s bloku",
+  "familytree.appraisal.health": "Zdrowie %s ♥",
+  "familytree.appraisal.strength": "Ładunek: sloty %s",
+  "familytree.appraisal.range": "%s%% zakresu",
+  "familytree.appraisal.fixed": "(takie same u każdego wielbłąda)",
+  "familytree.help.appraisal": "Spójrz na konia, osła, muła, lamę lub wielbłąda albo dosiądź go, aby zobaczyć jego szybkość, skok i zdrowie na pasku akcji. ▲ oznacza wartość wyższą niż u obojga rodziców, a ▼ niższą niż u obojga. Procent pokazuje, gdzie wartość leży między najniższą a najwyższą możliwą dla gatunku. Możesz to wyłączyć w ustawieniach."
 }

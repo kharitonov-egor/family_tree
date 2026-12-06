@@ -14,7 +14,7 @@ public record ServerSettings(ViewPolicy viewPolicy, int operatorLevel, OwnerActi
                              boolean vanillaMenu, List<String> commandAliases, int listLimit, Cooldowns cooldowns,
                              boolean linkingStick, String linkingStickName, int linkingSelectionSeconds,
                              String serverLanguage, boolean farmLimitMessage, boolean locateTeleportLink,
-                             boolean discoverPetsOnLoad, TrackingRules tracking) {
+                             boolean discoverPetsOnLoad, TrackingRules tracking, boolean mountAppraisal) {
 
     public enum ViewPolicy { OP_ONLY_ALL, EVERYONE_ALL, OWN_ONLY }
 
@@ -36,7 +36,7 @@ public record ServerSettings(ViewPolicy viewPolicy, int operatorLevel, OwnerActi
 
     public static final ServerSettings DEFAULT = new ServerSettings(ViewPolicy.OP_ONLY_ALL, 2, OwnerActions.DEFAULT,
             true, List.of(), 100, Cooldowns.DEFAULT, true, "familytree", 120, AUTO_LANGUAGE, true, true, true,
-            TrackingRules.DEFAULT);
+            TrackingRules.DEFAULT, true);
 
     public ServerSettings {
         commandAliases = List.copyOf(commandAliases);
@@ -75,13 +75,14 @@ public record ServerSettings(ViewPolicy viewPolicy, int operatorLevel, OwnerActi
         boolean teleport = reader.flag("locateTeleportLink", d.locateTeleportLink);
         boolean discover = reader.flag("discoverPetsOnLoad", d.discoverPetsOnLoad);
         TrackingRules tracking = TrackingRules.read(reader);
+        boolean appraisal = reader.flag("mountAppraisal", d.mountAppraisal);
 
         Set<String> unknown = new TreeSet<>(properties.stringPropertyNames());
         for (Setting setting : SETTINGS) unknown.remove(setting.key());
         List<SettingProblem> problems = new ArrayList<>(reader.problems());
         for (String key : unknown) problems.add(new SettingProblem(key, "familytree.config.unknown_key", key));
         return new Parsed(new ServerSettings(view, level, owners, menu, aliases, listLimit, cooldowns, stick,
-                stickName, selection, language, farmMessage, teleport, discover, tracking),
+                stickName, selection, language, farmMessage, teleport, discover, tracking, appraisal),
                 List.copyOf(problems), reader.rejected(), Set.copyOf(unknown));
     }
 
@@ -159,7 +160,8 @@ public record ServerSettings(ViewPolicy viewPolicy, int operatorLevel, OwnerActi
                     "Per player: renames and parent edits from the screens and the chest menu."),
                     "0 to " + MAX_COOLDOWN, s -> Integer.toString(s.cooldowns.edit())),
             new Setting(COOLDOWNS, "relativesCooldownMillis", List.of(
-                    "Per player: the relatives key and the menu's Show relatives nearby."),
+                    "Per player: the relatives key, the menu's Show relatives nearby, and mount stats from the client mod.",
+                    "Mount stats use their own cooldown of the same length."),
                     "0 to " + MAX_COOLDOWN, s -> Integer.toString(s.cooldowns.relatives())),
             new Setting(STICK, "linkingStick", List.of(
                     "Whether a stick renamed to linkingStickName links parents and adds animals when players click them.",
@@ -183,6 +185,11 @@ public record ServerSettings(ViewPolicy viewPolicy, int operatorLevel, OwnerActi
             new Setting(CHAT, "locateTeleportLink", List.of(
                     "Whether operators can click the coordinates from Locate to fill in a teleport command."),
                     BOOLEAN, s -> Boolean.toString(s.locateTeleportLink)),
+            new Setting(CHAT, "mountAppraisal", List.of(
+                    "Whether players see a mount's speed, jump, and health when they look at or ride a horse, donkey,",
+                    "mule, llama, or camel. Players without the client mod see it in the action bar. Players with it",
+                    "can turn it off in its settings. The familytree.appraise permission node can deny it per player."),
+                    BOOLEAN, s -> Boolean.toString(s.mountAppraisal)),
             new Setting(ANIMALS, "discoverPetsOnLoad", List.of(
                     "Whether tamed pets missing from the history join it when their chunk loads.",
                     "false leaves that to taming, breeding, /familytree scan, and Find existing pets.",

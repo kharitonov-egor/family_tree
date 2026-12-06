@@ -1,0 +1,113 @@
+package com.egakh.familytree.appraisal;
+
+import com.egakh.familytree.data.AnimalRecord;
+import com.egakh.familytree.data.FamilyTreeState;
+import com.egakh.familytree.event.PetLifecycleListeners;
+import com.egakh.familytree.network.payloads.AppraisalResult;
+import com.egakh.familytree.permissions.FamilyTreePermission;
+import com.egakh.familytree.permissions.ServerPetAccess;
+import com.egakh.familytree.platform.ServerTransport;
+import com.egakh.familytree.text.ServerText;
+import com.egakh.familytree.util.PetFilter;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * Answers the client mod's appraisal requests, and shows players without the mod the same line in their action bar.
+ * A looked-at mount's line stays while the player keeps looking. A ridden mount's line appears once the dismount hint
+ * has faded and stays for a few seconds.
+ */
+public final class MountAppraisals {
+    public static final double REQUEST_RANGE = 16.0;
+    public static final int INTERVAL = 10;
+    public static final int RIDE_DELAY = 40;
+    public static final int RIDE_SHOWN = 100;
+
+    private record Ride(UUID mount, long since) {}
+
+    private static final Map<UUID, Ride> RIDES = new HashMap<>();
+
+    private MountAppraisals() {}
+
+    public static boolean mayAppraise(ServerPlayer player) {
+        return ServerPetAccess.allowed(player, FamilyTreePermission.USE) && ServerPetAccess.allowed(player, FamilyTreePermission.APPRAISE);
+    }
+
+    public static AppraisalResult answer(ServerPlayer player, UUID requestId, UUID target) {
+        List<AbstractHorse> found = player.level().getEntitiesOfClass(AbstractHorse.class,
+                player.getBoundingBox().inflate(REQUEST_RANGE), horse -> horse.getUUID().equals(target));
+        Entity mount = found.isEmpty() ? null : found.get(0);
+        if (!MountTargets.appraisable(mount) || mount.distanceToSqr(player) > REQUEST_RANGE * REQUEST_RANGE)
+            return AppraisalResult.empty(requestId, target, AppraisalResult.Status.NOT_MOUNT);
+        FamilyTreeState state = FamilyTreeState.get(player.level().getServer());
+        AnimalRecord record = state.readOnly() ? null : state.get(target);
+        boolean viewAll = ServerPetAccess.viewAll(player);
+        if (!AppraisalAccess.visible(player.getUUID(), viewAll, record, PetFilter.ownerOf(mount)))
+            return AppraisalResult.empty(requestId, target, AppraisalResult.Status.HIDDEN);
+        AppraisalAccess.Parents parents = AppraisalAccess.parents(player.getUUID(), viewAll, record, state::get);
+        return new AppraisalResult(requestId, target, AppraisalResult.Status.SHOWN.ordinal(), PetFilter.species(mount),
+                Optional.ofNullable(PetLifecycleListeners.statsOf(mount)),
+                new AppraisalResult.Parents(Optional.ofNullable(parents.parentA()), Optional.ofNullable(parents.parentB())));
+    }
+
+    public static MountAppraisal appraisal(AppraisalResult result) {
+        if (result.statusValue() != AppraisalResult.Status.SHOWN || result.stats().isEmpty()) return null;
+        MountAppraisal appraisal = MountAppraisal.of(result.species(), result.stats().get(),
+                result.parents().parentA().orElse(null), result.parents().parentB().orElse(null));
+        return appraisal.isEmpty() ? null : appraisal;
+    }
+
+    /** Runs every server tick. Players with the client mod ask for themselves, so they never get this line. */
+    public static void tick(MinecraftServer server) {
+        long now = server.getTickCount();
+        if (now % INTERVAL != 0) return;
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (ServerTransport.canSend(player, AppraisalResult.TYPE)) {
+                RIDES.remove(player.getUUID());
+                continue;
+            }
+            Entity target = target(player, now);
+            if (target == null || !mayAppraise(player)) continue;
+            MountAppraisal appraisal = appraisal(answer(player, new UUID(0, 0), target.getUUID()));
+            if (appraisal != null) actionBar(player, AppraisalText.line(appraisal));
+        }
+    }
+
+    private static Entity target(ServerPlayer player, long now) {
+        Entity looked = MountTargets.looked(player, MountTargets.LOOK_RANGE);
+        Entity ridden = MountTargets.ridden(player);
+        if (ridden == null) RIDES.remove(player.getUUID());
+        else {
+            Ride ride = RIDES.get(player.getUUID());
+            if (ride == null || !ride.mount().equals(ridden.getUUID())) RIDES.put(player.getUUID(), ride = new Ride(ridden.getUUID(), now));
+            if (looked == null && showRide(now - ride.since())) return ridden;
+        }
+        return looked;
+    }
+
+    public static boolean showRide(long ridingFor) {
+        return ridingFor >= RIDE_DELAY && ridingFor < RIDE_DELAY + RIDE_SHOWN;
+    }
+
+    private static void actionBar(ServerPlayer player, Component line) {
+        player.connection.send(new ClientboundSetActionBarTextPacket(ServerText.localize(ServerText.language(player), line)));
+    }
+
+    public static void forget(UUID player) {
+        RIDES.remove(player);
+    }
+
+    public static void clear() {
+        RIDES.clear();
+    }
+}

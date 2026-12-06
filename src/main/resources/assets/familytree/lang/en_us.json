@@ -571,5 +571,13 @@
   "familytree.key.grave": "%s (the key left of 1)",
   "familytree.menu.relatives": "Show relatives nearby",
   "familytree.menu.relatives.hint": "Marks relatives loaded nearby with colored particles and lists them in chat.",
-  "familytree.menu.relatives.far": "%s needs to be loaded within 64 blocks of you."
+  "familytree.menu.relatives.far": "%s needs to be loaded within 64 blocks of you.",
+  "familytree.screen.settings.mount_appraisal": "Mount stats in the action bar: %s",
+  "familytree.appraisal.speed": "Speed %s b/s",
+  "familytree.appraisal.jump": "Jump %s blocks",
+  "familytree.appraisal.health": "Health %s ♥",
+  "familytree.appraisal.strength": "Storage %s slots",
+  "familytree.appraisal.range": "%s%% of range",
+  "familytree.appraisal.fixed": "(same for every camel)",
+  "familytree.help.appraisal": "Look at or ride a horse, donkey, mule, llama, or camel to see its speed, jump, and health in the action bar. ▲ means higher than both parents and ▼ lower than both. The percentage shows where a stat sits between the lowest and highest its species can have. You can turn this off in Settings."
 }

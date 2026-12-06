@@ -62,6 +62,8 @@ public final class NeoForgeEntrypoint {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) -> {
             FamilyTreePackets.disconnect(event.getEntity().getUUID()); LinkingTool.disconnect(event.getEntity().getUUID());
         });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) ->
+                com.egakh.familytree.appraisal.MountAppraisals.tick(event.getServer()));
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event) -> { FamilyTreePackets.stop(); LinkingTool.stop(); });
         FamilyTreeMod.LOGGER.info("Family Tree initialized on NeoForge");
     }
@@ -87,5 +89,8 @@ public final class NeoForgeEntrypoint {
         registrar.playToClient(RelativesResult.TYPE, RelativesResult.STREAM_CODEC);
         registrar.playToServer(RelativesRequest.TYPE, RelativesRequest.STREAM_CODEC, (packet, context) ->
                 FamilyTreePackets.relatives(packet, (ServerPlayer) context.player()));
+        registrar.playToClient(AppraisalResult.TYPE, AppraisalResult.STREAM_CODEC);
+        registrar.playToServer(AppraisalRequest.TYPE, AppraisalRequest.STREAM_CODEC, (packet, context) ->
+                FamilyTreePackets.appraise(packet, (ServerPlayer) context.player()));
     }
 }

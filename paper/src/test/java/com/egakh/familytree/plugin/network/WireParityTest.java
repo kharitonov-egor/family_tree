@@ -36,7 +36,10 @@ class WireParityTest {
             Map.entry("waypointResult", "000000000000002100000000000000220005456d626572136d696e6563726166743a6f766572776f726c640102030405060708"),
             Map.entry("relatives", "0000000000000023000000000000002400000000000000250000000000000026"),
             Map.entry("relativesResult", "00000000000000270000000000000028000000000000002900000000000000" + "2a0006436c6f7665720302"
-                    + "000000000000002b000000000000002c0105456d626572" + "000000000000002d000000000000002e03044d6f7373"));
+                    + "000000000000002b000000000000002c0105456d626572" + "000000000000002d000000000000002e03044d6f7373"),
+            Map.entry("appraisal", "000000000000002f000000000000003000000000000000310000000000000032"),
+            Map.entry("appraisalResult", "0000000000000033000000000000003400000000000000350000000000000036000f6d696e6563726166743a686f727365"
+                    + "01013fd599999999999a013fe666666666666601403e00000000000000" + "01013fd000000000000000000000"));
 
     private static String hex(byte[] bytes) {
         return HexFormat.of().formatHex(bytes);
@@ -81,6 +84,12 @@ class WireParityTest {
                         new Payloads.RelativesResult.Relative(new UUID(43, 44), 1, "Ember"),
                         new Payloads.RelativesResult.Relative(new UUID(45, 46), 3, "Moss")))),
                 bytes -> Payloads.encodeRelativesResult(Payloads.decodeRelativesResult(bytes))));
+        assertEquals(REQUESTS.get("appraisal"), roundTrip(Payloads.encodeAppraisal(new Payloads.AppraisalRequest(new UUID(47, 48), new UUID(49, 50))),
+                bytes -> Payloads.encodeAppraisal(Payloads.decodeAppraisal(bytes))));
+        assertEquals(REQUESTS.get("appraisalResult"), roundTrip(Payloads.encodeAppraisalResult(new Payloads.AppraisalResult(
+                new UUID(51, 52), new UUID(53, 54), 0, "minecraft:horse", new HorseStats(0.3375, 0.7, 30.0, null),
+                new HorseStats(0.25, null, null, null), null)),
+                bytes -> Payloads.encodeAppraisalResult(Payloads.decodeAppraisalResult(bytes))));
     }
 
     @Test void relativesRepliesKeepTheModsCap() {

@@ -39,6 +39,12 @@ permissions:
   familytree.linkingstick:
     description: Use the linking stick, which also adds animals other than pets. Everyone by default.
     default: false
+  familytree.relatives:
+    description: Show an animal's relatives nearby with the client mod's key or the chest menu. Everyone by default.
+    default: false
+  familytree.appraise:
+    description: See a looked-at or ridden mount's stats in the action bar. Everyone by default, nobody with mountAppraisal false.
+    default: false
   familytree.others.view:
     description: Browse every player's pets. Set by viewPolicy, operators by default.
     default: false

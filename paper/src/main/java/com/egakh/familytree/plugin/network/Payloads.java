@@ -29,16 +29,19 @@ public final class Payloads {
     public static final String LINK = "familytree:link_parents";
     public static final String WAYPOINT = "familytree:waypoint_request_v1";
     public static final String RELATIVES = "familytree:relatives_request_v1";
+    public static final String APPRAISAL = "familytree:appraisal_request_v1";
     public static final String SNAPSHOT = "familytree:snapshot_pages_v5";
     public static final String RENAME_RESULT = "familytree:rename_result_v3";
     public static final String LINK_RESULT = "familytree:link_parents_result";
     public static final String WAYPOINT_RESULT = "familytree:waypoint_result_v1";
     public static final String RELATIVES_RESULT = "familytree:relatives_result_v1";
-    public static final List<String> INCOMING = List.of(OPEN, DISCOVER, LOCATE, RENAME, LINK, WAYPOINT, RELATIVES);
-    public static final List<String> OUTGOING = List.of(SNAPSHOT, RENAME_RESULT, LINK_RESULT, WAYPOINT_RESULT, RELATIVES_RESULT);
+    public static final String APPRAISAL_RESULT = "familytree:appraisal_result_v1";
+    public static final List<String> INCOMING = List.of(OPEN, DISCOVER, LOCATE, RENAME, LINK, WAYPOINT, RELATIVES, APPRAISAL);
+    public static final List<String> OUTGOING = List.of(SNAPSHOT, RENAME_RESULT, LINK_RESULT, WAYPOINT_RESULT, RELATIVES_RESULT, APPRAISAL_RESULT);
     static final int MAX_PAGE_RECORDS = 8192;
     private static final int WAYPOINT_TEXT = 256;
     private static final int RELATIVES_TEXT = 256;
+    private static final int SPECIES_TEXT = 256;
 
     private Payloads() {}
 
@@ -57,6 +60,16 @@ public final class Payloads {
         }
     }
     public record RelativesRequest(UUID requestId, UUID target) {}
+    public record AppraisalRequest(UUID requestId, UUID target) {}
+    /** The mod's {@code AppraisalResult}: live stats and the parents' recorded stats, with no name and no position. */
+    public record AppraisalResult(UUID requestId, UUID target, int status, String species, HorseStats stats,
+                                  HorseStats parentA, HorseStats parentB) {
+        public enum Status { SHOWN, NOT_MOUNT, HIDDEN, BUSY, NOT_ALLOWED }
+
+        public static AppraisalResult empty(UUID requestId, UUID target, Status status) {
+            return new AppraisalResult(requestId, target, status.ordinal(), "", null, null, null);
+        }
+    }
     /** {@code relation} is a {@code CloseRelation} ordinal. {@code total} counts every nearby relative before the cap. */
     public record RelativesResult(UUID requestId, UUID target, int status, String targetName, int total, List<Relative> relatives) {
         public static final int MAX_RELATIVES = 32;
@@ -178,6 +191,46 @@ public final class Payloads {
         List<RelativesResult.Relative> relatives = new ArrayList<>(size);
         for (int i = 0; i < size; i++) relatives.add(new RelativesResult.Relative(in.uuid(), in.varInt(), in.string(RELATIVES_TEXT)));
         return new RelativesResult(requestId, target, status, name, total, relatives);
+    }
+
+    public static AppraisalRequest decodeAppraisal(byte[] bytes) {
+        Wire.Reader in = new Wire.Reader(bytes);
+        return new AppraisalRequest(in.uuid(), in.uuid());
+    }
+
+    public static byte[] encodeAppraisal(AppraisalRequest request) {
+        return new Wire.Writer().uuid(request.requestId()).uuid(request.target()).bytes();
+    }
+
+    public static byte[] encodeAppraisalResult(AppraisalResult result) {
+        Wire.Writer out = new Wire.Writer().uuid(result.requestId()).uuid(result.target()).varInt(result.status())
+                .string(result.species(), SPECIES_TEXT);
+        optionalStats(out, result.stats());
+        optionalStats(out, result.parentA());
+        optionalStats(out, result.parentB());
+        return out.bytes();
+    }
+
+    public static AppraisalResult decodeAppraisalResult(byte[] bytes) {
+        Wire.Reader in = new Wire.Reader(bytes);
+        return new AppraisalResult(in.uuid(), in.uuid(), in.varInt(), in.string(SPECIES_TEXT),
+                optionalStats(in), optionalStats(in), optionalStats(in));
+    }
+
+    private static void optionalStats(Wire.Writer out, HorseStats stats) {
+        out.bool(stats != null);
+        if (stats == null) return;
+        optionalDouble(out, stats.speed());
+        optionalDouble(out, stats.jumpStrength());
+        optionalDouble(out, stats.maxHealth());
+        out.bool(stats.strength() != null);
+        if (stats.strength() != null) out.varInt(stats.strength());
+    }
+
+    private static HorseStats optionalStats(Wire.Reader in) {
+        if (!in.bool()) return null;
+        return new HorseStats(in.bool() ? in.doubleValue() : null, in.bool() ? in.doubleValue() : null,
+                in.bool() ? in.doubleValue() : null, in.bool() ? in.varInt() : null);
     }
 
     /** Minecraft's {@code BlockPos.asLong}: 26 bits each for x and z, 12 for y. */

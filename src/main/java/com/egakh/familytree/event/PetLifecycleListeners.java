@@ -425,7 +425,7 @@ public final class PetLifecycleListeners {
         });
     }
 
-    private static HorseStats statsOf(Entity entity) {
+    public static HorseStats statsOf(Entity entity) {
         if (!(entity instanceof AbstractHorse horse)) return null;
         return new HorseStats(
                 baseValue(horse.getAttribute(Attributes.MOVEMENT_SPEED)),

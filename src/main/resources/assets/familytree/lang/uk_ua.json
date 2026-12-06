@@ -571,5 +571,13 @@
   "familytree.key.grave": "%s (клавіша ліворуч від 1)",
   "familytree.menu.relatives": "Показати родичів поблизу",
   "familytree.menu.relatives.hint": "Позначає завантажених родичів поблизу кольоровими частинками й перелічує їх у чаті.",
-  "familytree.menu.relatives.far": "%s має бути завантажений у межах 64 блоків від вас."
+  "familytree.menu.relatives.far": "%s має бути завантажений у межах 64 блоків від вас.",
+  "familytree.screen.settings.mount_appraisal": "Характеристики верхової тварини в рядку дій: %s",
+  "familytree.appraisal.speed": "Швидкість %s бл./с",
+  "familytree.appraisal.jump": "Стрибок %s бл.",
+  "familytree.appraisal.health": "Здоров’я %s ♥",
+  "familytree.appraisal.strength": "Вантаж %s сл.",
+  "familytree.appraisal.range": "%s%% діапазону",
+  "familytree.appraisal.fixed": "(у всіх верблюдів однаково)",
+  "familytree.help.appraisal": "Подивіться на коня, віслюка, мула, ламу чи верблюда або сядьте на них, щоб побачити швидкість, стрибок і здоров’я в рядку дій. ▲ означає вище, ніж в обох батьків, ▼ нижче, ніж в обох. Відсоток показує, де значення лежить між мінімумом і максимумом для виду. Це можна вимкнути в налаштуваннях."
 }

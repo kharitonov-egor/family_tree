@@ -58,6 +58,10 @@ public final class FamilyTreeClient {
         WorldRelatives.receive(packet);
     }
 
+    public static void receive(com.egakh.familytree.network.payloads.AppraisalResult packet) {
+        com.egakh.familytree.client.appraisal.MountAppraiser.receive(packet);
+    }
+
     public static void receive(SnapshotPagePayload packet) {
         if (!ASSEMBLER.accepts(packet.requestId())) return;
         try {
@@ -134,6 +138,7 @@ public final class FamilyTreeClient {
             requestSnapshot(true);
         }
         WorldRelatives.tick(client);
+        com.egakh.familytree.client.appraisal.MountAppraiser.tick(client);
     }
 
     /** The next press of the open-tree key reopens this screen instead of the browser. */

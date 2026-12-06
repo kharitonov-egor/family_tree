@@ -571,5 +571,13 @@
   "familytree.key.grave": "%s (il tasto a sinistra di 1)",
   "familytree.menu.relatives": "Mostra i parenti vicini",
   "familytree.menu.relatives.hint": "Segna con particelle colorate i parenti caricati nei dintorni e li elenca in chat.",
-  "familytree.menu.relatives.far": "%s deve essere caricato entro 64 blocchi da te."
+  "familytree.menu.relatives.far": "%s deve essere caricato entro 64 blocchi da te.",
+  "familytree.screen.settings.mount_appraisal": "Statistiche della cavalcatura nella barra azioni: %s",
+  "familytree.appraisal.speed": "Velocità %s b/s",
+  "familytree.appraisal.jump": "Salto %s blocchi",
+  "familytree.appraisal.health": "Salute %s ♥",
+  "familytree.appraisal.strength": "Carico %s caselle",
+  "familytree.appraisal.range": "%s%% dell'intervallo",
+  "familytree.appraisal.fixed": "(uguale per ogni dromedario)",
+  "familytree.help.appraisal": "Guarda o cavalca un cavallo, un asino, un mulo, un lama o un dromedario per vederne velocità, salto e salute nella barra azioni. ▲ indica un valore più alto di entrambi i genitori e ▼ più basso di entrambi. La percentuale mostra dove si trova un valore tra il minimo e il massimo della sua specie. Puoi disattivarlo nelle impostazioni."
 }

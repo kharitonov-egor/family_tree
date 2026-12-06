@@ -28,6 +28,7 @@ public final class FamilyTreeHelpScreen extends FamilyTreeScreen {
                 Component.translatable("familytree.help.parents"), Component.translatable("familytree.help.breed"),
                 Component.translatable("familytree.help.animals"),
                 Component.translatable("familytree.help.relatives", keyName(FamilyTreeKeybinds.SHOW_RELATIVES)),
+                Component.translatable("familytree.help.appraisal"),
                 Component.translatable("familytree.help.export"), Component.translatable("familytree.help.feedback"))) {
             if (!lines.isEmpty()) lines.add("");
             lines.addAll(wrap(paragraph, columnWidth()));

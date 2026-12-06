@@ -83,6 +83,7 @@ public final class ClientBridge implements PluginMessageListener {
                 case Payloads.LINK -> link(player, Payloads.decodeLink(message));
                 case Payloads.WAYPOINT -> waypoint(player, Payloads.decodeWaypoint(message));
                 case Payloads.RELATIVES -> relatives(player, Payloads.decodeRelatives(message));
+                case Payloads.APPRAISAL -> appraise(player, Payloads.decodeAppraisal(message));
                 default -> { }
             }
         } catch (RuntimeException malformed) {
@@ -153,6 +154,17 @@ public final class ClientBridge implements PluginMessageListener {
                 ? Payloads.RelativesResult.empty(request.requestId(), request.target(), Payloads.RelativesResult.Status.BUSY)
                 : nearbyRelatives(player, request.requestId(), request.target());
         send(player, Payloads.RELATIVES_RESULT, Payloads.encodeRelativesResult(result));
+    }
+
+    /** The client asks again while the player looks at a mount, so refusals stay out of chat. */
+    private void appraise(Player player, Payloads.AppraisalRequest request) {
+        Appraisals appraisals = plugin.appraisals();
+        Payloads.AppraisalResult result = !appraisals.mayAppraise(player)
+                ? Payloads.AppraisalResult.empty(request.requestId(), request.target(), Payloads.AppraisalResult.Status.NOT_ALLOWED)
+                : !plugin.cooldowns().appraisal(player.getUniqueId())
+                ? Payloads.AppraisalResult.empty(request.requestId(), request.target(), Payloads.AppraisalResult.Status.BUSY)
+                : appraisals.answer(player, request.requestId(), request.target());
+        send(player, Payloads.APPRAISAL_RESULT, Payloads.encodeAppraisalResult(result));
     }
 
     public boolean mayShowRelatives(Player player) {

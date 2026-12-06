@@ -28,6 +28,8 @@ public class FamilyTreeSettingsScreen extends FamilyTreeScreen {
                     FamilyTreeClientSettings::showGeneration, FamilyTreeClientSettings::setShowGeneration),
             new Toggle("familytree.screen.settings.show_horse_stats",
                     FamilyTreeClientSettings::showHorseStats, FamilyTreeClientSettings::setShowHorseStats),
+            new Toggle("familytree.screen.settings.mount_appraisal",
+                    FamilyTreeClientSettings::mountAppraisal, FamilyTreeClientSettings::setMountAppraisal),
             new Toggle("familytree.screen.settings.show_relatives",
                     FamilyTreeClientSettings::showRelatives, FamilyTreeClientSettings::setShowRelatives),
             new Toggle("familytree.screen.settings.relative_lines",
