@@ -25,12 +25,15 @@ public final class MountTargets {
         return appraisable(vehicle) ? vehicle : null;
     }
 
-    /** The nearest appraisable mount under the crosshair, stopping at blocks. The viewer's own mount doesn't count. */
+    /**
+     * The nearest appraisable mount under the crosshair. Only blocks with collision stop the look, as in the Paper
+     * plugin, so grass and flowers don't hide a mount. The viewer's own mount doesn't count.
+     */
     public static Entity looked(Entity viewer, double range) {
         Vec3 eye = viewer.getEyePosition(1.0F);
         Vec3 look = viewer.getViewVector(1.0F);
         Vec3 end = eye.add(look.scale(range));
-        HitResult block = viewer.level().clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, viewer));
+        HitResult block = viewer.level().clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, viewer));
         double limit = block.getType() == HitResult.Type.MISS ? range * range : eye.distanceToSqr(block.getLocation());
         AABB area = viewer.getBoundingBox().expandTowards(look.scale(range)).inflate(1.0);
         Entity mount = viewer.getRootVehicle();

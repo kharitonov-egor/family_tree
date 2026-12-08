@@ -46,7 +46,12 @@ public final class MountAppraisals {
     public static AppraisalResult answer(ServerPlayer player, UUID requestId, UUID target) {
         List<AbstractHorse> found = player.level().getEntitiesOfClass(AbstractHorse.class,
                 player.getBoundingBox().inflate(REQUEST_RANGE), horse -> horse.getUUID().equals(target));
-        Entity mount = found.isEmpty() ? null : found.get(0);
+        return found.isEmpty() ? AppraisalResult.empty(requestId, target, AppraisalResult.Status.NOT_MOUNT)
+                : answer(player, requestId, found.get(0));
+    }
+
+    public static AppraisalResult answer(ServerPlayer player, UUID requestId, Entity mount) {
+        UUID target = mount.getUUID();
         if (!MountTargets.appraisable(mount) || mount.distanceToSqr(player) > REQUEST_RANGE * REQUEST_RANGE)
             return AppraisalResult.empty(requestId, target, AppraisalResult.Status.NOT_MOUNT);
         FamilyTreeState state = FamilyTreeState.get(player.level().getServer());
@@ -72,13 +77,13 @@ public final class MountAppraisals {
         long now = server.getTickCount();
         if (now % INTERVAL != 0) return;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            if (ServerTransport.canSend(player, AppraisalResult.TYPE)) {
+            if (ServerTransport.canSend(player, AppraisalResult.TYPE) || !mayAppraise(player)) {
                 RIDES.remove(player.getUUID());
                 continue;
             }
             Entity target = target(player, now);
-            if (target == null || !mayAppraise(player)) continue;
-            MountAppraisal appraisal = appraisal(answer(player, new UUID(0, 0), target.getUUID()));
+            if (target == null) continue;
+            MountAppraisal appraisal = appraisal(answer(player, new UUID(0, 0), target));
             if (appraisal != null) actionBar(player, AppraisalText.line(appraisal));
         }
     }

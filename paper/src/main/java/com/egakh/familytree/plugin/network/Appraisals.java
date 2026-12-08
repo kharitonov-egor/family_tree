@@ -53,6 +53,11 @@ public final class Appraisals {
 
     public AppraisalResult answer(Player player, UUID requestId, UUID target) {
         Entity mount = Bukkit.getEntity(target);
+        return mount == null ? AppraisalResult.empty(requestId, target, AppraisalResult.Status.NOT_MOUNT) : answer(player, requestId, mount);
+    }
+
+    public AppraisalResult answer(Player player, UUID requestId, Entity mount) {
+        UUID target = mount.getUniqueId();
         Location at = player.getLocation();
         if (!appraisable(mount) || !mount.getWorld().equals(at.getWorld())
                 || mount.getLocation().distanceSquared(at) > REQUEST_RANGE * REQUEST_RANGE)
@@ -77,13 +82,13 @@ public final class Appraisals {
     public void tick() {
         ticks += INTERVAL;
         for (Player player : Bukkit.getOnlinePlayers()) {
-            if (player.getListeningPluginChannels().contains(Payloads.APPRAISAL_RESULT)) {
+            if (plugin.bridge().hasAppraisalChannel(player) || !mayAppraise(player)) {
                 rides.remove(player.getUniqueId());
                 continue;
             }
             Entity target = target(player);
-            if (target == null || !mayAppraise(player)) continue;
-            MountAppraisal appraisal = appraisal(answer(player, new UUID(0, 0), target.getUniqueId()));
+            if (target == null) continue;
+            MountAppraisal appraisal = appraisal(answer(player, new UUID(0, 0), target));
             if (appraisal != null) plugin.chat().renderer().actionBar(player, AppraisalLine.line(plugin.chat().language(player), appraisal));
         }
     }

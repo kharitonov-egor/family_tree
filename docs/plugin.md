@@ -111,7 +111,7 @@ A node no permission plugin sets falls back to the default its settings give it,
 Two differences:
 
 - `operatorLevel` doesn't apply. Bukkit tells plugins whether a player is an operator, not at which level.
-- `clientMod`, `true` by default, exists only in the plugin. `false` sends players with the client mod to the chest menu like everyone else. The change applies to players who join after a reload.
+- `clientMod`, `true` by default, exists only in the plugin. `false` gives players with the client mod the chest menu and the action bar mount stats, like everyone else. The change applies to players who join after a reload.
 
 Datapack tags work as in the mod: a datapack can add species to the `familytree:tracked` and `familytree:ignored` entity type tags.
 

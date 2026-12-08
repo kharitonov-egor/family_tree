@@ -21,6 +21,7 @@ import org.bukkit.plugin.messaging.PluginMessageListener;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Level;
 
@@ -61,6 +62,18 @@ public final class ClientBridge implements PluginMessageListener {
     /** Clients announce the channels they listen on when they join; the mod listens on its snapshot channel. */
     public boolean hasClientMod(Player player) {
         return registered && plugin.clientModSupport() && player.getListeningPluginChannels().contains(Payloads.SNAPSHOT);
+    }
+
+    /**
+     * A modded client lists the appraisal channel whether or not this server answers on it. With client mod support
+     * off, it gets the action bar line like a vanilla client.
+     */
+    public boolean hasAppraisalChannel(Player player) {
+        return answersAppraisals(registered, plugin.clientModSupport(), player.getListeningPluginChannels());
+    }
+
+    static boolean answersAppraisals(boolean registered, boolean clientModSupport, Set<String> listening) {
+        return registered && clientModSupport && listening.contains(Payloads.APPRAISAL_RESULT);
     }
 
     public void forget(Player player) {
