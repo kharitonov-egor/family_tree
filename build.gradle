@@ -51,7 +51,7 @@ def fabricApiVersions = [
         '26.1.2': '0.155.3+26.1.2',
         '26.2'  : '0.154.1+26.2',
         '26.3'  : '0.161.0+26.3',
-        '26.4'  : '0.169.1+26.4',
+        '26.4'  : '0.169.2+26.4',
 ]
 def fabricApiVersion = fabricApiVersions[target]
 if (fabricApiVersion == null) {
@@ -96,7 +96,7 @@ def integrationVersions = [
                     journeymap: '26.2-6.0.10+fabric', xaero: 'fabric-26.2-26.6.2'],
         '26.3'   : [jade: '26.3.5+fabric', modmenu: '21.0.0',
                     journeymap: '26.3-6.0.10+fabric', xaero: 'fabric-26.3-26.6.2'],
-        '26.4'   : [jade: '26.3.5+fabric', modmenu: '22.0.0-beta.2'],
+        '26.4'   : [jade: '26.4.1+fabric', modmenu: '22.0.0-beta.2'],
 ][target]
 if (integrationVersions == null) {
     throw new GradleException("No integration versions mapped for Minecraft ${mcVersion} — add them to build.gradle")

@@ -1,6 +1,6 @@
 # Runtime validation
 
-`./gradlew buildAll --no-parallel` builds twelve Fabric targets, including 26.4 built against 26.4-rc-1, eight NeoForge, and one Forge target, and runs the shared JUnit suite for each. Install JDK 17, JDK 21, and JDK 25. The 1.20.1 tests and development runs use JDK 17. Tests cover saved records, names, ancestry, ownership, PNG exports, byte-bounded snapshot pages, parent validation, horse stat units checked against the Minecraft Wiki's values, variant inheritance and rarity, animal categories, tracking settings, the farm limit and cleanup order, large farm layouts, and portrait transparency, the relations the world highlight names, and the relatives reply's range, cap, and permission filter. `WireFormatTest` expects the same payload bytes on every target, which checks the 1.20.1 codec backport against Minecraft's codecs.
+`./gradlew buildAll --no-parallel` builds twelve Fabric targets, eight NeoForge, and one Forge target, and runs the shared JUnit suite for each. Install JDK 17, JDK 21, and JDK 25. The 1.20.1 tests and development runs use JDK 17. Tests cover saved records, names, ancestry, ownership, PNG exports, byte-bounded snapshot pages, parent validation, horse stat units checked against the Minecraft Wiki's values, variant inheritance and rarity, animal categories, tracking settings, the farm limit and cleanup order, large farm layouts, and portrait transparency, the relations the world highlight names, and the relatives reply's range, cap, and permission filter. `WireFormatTest` expects the same payload bytes on every target, which checks the 1.20.1 codec backport against Minecraft's codecs.
 
 The development mods under `src/smoke` and `src/demo` never enter release jars. Their runners fail the Gradle task when the expected PASS file is missing. Use disposable worlds under `build/`. Never use a normal game directory, and never copy a newer Minecraft world into an older target.
 
@@ -233,9 +233,18 @@ The `26.4` target ran these checks against `26.4-rc-1` on 2026-12-06, with Fabri
 - Downgrade: the 26.4 world's `familytree.dat` (36 records) went into a copy of the 26.3 smoke world, and `:26.3:runSmoke -PsmokeHistory=36` from a `v1.4.0` worktree passed with no unreadable or preserved records.
 - Client demo, `-Panimals`, `-Phorses`, `-Pgameplay`, `-Pplanner`, `-Prelatives`, and `-Pintegrations=modmenu` with Mod Menu 22.0.0-beta.2, each on a fresh flat world from the vanilla rc-1 server. The planner run bred 24 foals over four generations, and all 76 stats fell inside the predicted range. The breeding and variant classes the planner models are bytecode-identical between snapshot-6 and rc-1.
 - Vanilla client on a Fabric server: `python scripts/plugin_client_check.py --software fabric --minecraft 26.4-rc-1 --server-jar <fabric-server-26.4-rc-1.jar> --mods <folder with the release jar and Fabric API> --display :67` passed every check. `--software fabric` copies `--mods` into the server and checks the mod's own refusal message.
-- The same script with `--minecraft 26.3` against Paper 26.3 and the 1.4.0 plugin gives the comparison screenshots in `docs/pr-media/`.
 
-The 26.4 client caps item tooltips at 170 GUI pixels, so the chest menus' longer lore lines wrap once more than on 26.3. The server sends the same lines.
+The 26.4 client wraps item tooltips at 170 GUI pixels unless the item's `tooltip_display` component turns `split_lines` off. On rc-1 the menu icons left it on, so their longer lore lines wrapped once more than on 26.3. They turn it off since the release, and the client keeps the server's line breaks.
+
+## Minecraft 26.4
+
+The `26.4` target ran these checks on 2026-12-08, the day 26.4 came out, with Fabric Loader 0.20.1 and Fabric API 0.169.2+26.4.
+
+- Upgrade: a fresh 26.3 smoke world (18 records) was copied into `build/smoke-26.4/` and passed `:26.4:runSmoke -Psmoke -PsmokeHistory=18`, ending with 36 records.
+- Integrations: `:26.4:runDemo -Pdemo -Pintegrations=jade,modmenu` with Jade 26.4.1 and Mod Menu 22.0.0-beta.2 passed on a fresh flat world from the vanilla 26.4 server. Jade's tooltip showed the tree name, parents, generation, and horse stats from the server provider.
+- Vanilla client on a Fabric server: `python scripts/plugin_client_check.py --software fabric --minecraft 26.4 --server-jar <fabric-server-26.4.jar> --mods <folder with the release jar and Fabric API> --display :71` passed all 14 checks. After the restart it compares the running server's `familytree list` with the saved record count. A menu tooltip measured 210 GUI pixels wide, so the client kept the server's line breaks instead of wrapping at 170.
+- Chat links: the server sent `tellraw` links that run `/familytree` and `/familytree confirmlink`, the command behind the linking stick's [Confirm], to a vanilla 26.4 client that wasn't an operator. Clicking them opened the chest menu and printed "Nothing to confirm." A jar built with `PermissionPredicates.custom(..., false)` opened the "Confirm Command Execution" screen for the same click.
+- Quilt: Quilt's metadata stops at 26.4-pre-1, so a 26.4 server was started by hand with the libraries of Quilt Loader 0.30.2 and then 0.31.0-beta.6, Fabric API 0.169.2+26.4, and the Family Tree jar. Both loaders refused to start, because they provide `fabricloader` 0.19.5 and Fabric API needs 0.20.0 and Family Tree 0.20.1.
 
 ## Page media
 
