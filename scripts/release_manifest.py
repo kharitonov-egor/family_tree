@@ -23,7 +23,7 @@ ALSO_RUNS_ON = {'1.21.8': ['1.21.6', '1.21.7'], '1.21.10': ['1.21.9']}
 # stays out of releases unless --snapshots asks for it. Snapshots then publish as alpha, the others as beta.
 GAME_VERSION_PROPERTIES = {'26.4': 'minecraft_26_4'}
 # The one plugin jar runs on these servers. List a version only after docs/plugin.md's checks pass on it.
-PLUGIN_GAME_VERSIONS = ['1.20.1', '1.21.1', '1.21.4', '1.21.5', '1.21.8', '1.21.10', '1.21.11', '26.1.2', '26.2', '26.3']
+PLUGIN_GAME_VERSIONS = ['1.20.1', '1.21.1', '1.21.4', '1.21.5', '1.21.8', '1.21.10', '1.21.11', '26.1.2', '26.2', '26.3', '26.4']
 # CraftBukkit without Spigot lacks the chat API the plugin uses, so the bukkit loader is not listed.
 PLUGIN_LOADERS = ['paper', 'spigot', 'purpur']
 PLUGIN_LANGUAGES = ['en_us', 'zh_cn', 'zh_tw', 'ru_ru', 'uk_ua', 'es_mx', 'es_es', 'pt_br', 'de_de', 'fr_fr',

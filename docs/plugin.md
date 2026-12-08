@@ -18,6 +18,7 @@ One jar covers every version below. Each one marked Yes passed the checks under 
 
 | Minecraft | Paper | Spigot |
 | --- | --- | --- |
+| 26.4 | Yes, alpha build 50 | No server yet |
 | 26.3 | Yes | Yes |
 | 26.2 | Yes | Not tested |
 | 26.1.2 | Yes | Not tested |
@@ -29,7 +30,7 @@ One jar covers every version below. Each one marked Yes passed the checks under 
 | 1.21.1 | Yes | Not tested |
 | 1.20.1 | Yes | Yes |
 
-Purpur 26.3 passed the same checks. Leaf and other Paper forks run Paper's code and API, so they should work like Paper, but weren't tested. Patches between the listed versions, such as 1.21.6 or 26.1.1, use the same API and probably work, but weren't tested. Folia is not supported, and Folia refuses to load the plugin. Servers that load both mods and plugins, such as Arclight and Mohist, should use the mod instead.
+PaperMC still marked Paper 26.4 as an alpha when it passed, on December 8, 2026. Purpur and Spigot had no 26.4 server yet. Purpur 26.3 passed the same checks. Leaf and other Paper forks run Paper's code and API, so they should work like Paper, but weren't tested. Patches between the listed versions, such as 1.21.6 or 26.1.1, use the same API and probably work, but weren't tested. Folia is not supported, and Folia refuses to load the plugin. Servers that load both mods and plugins, such as Arclight and Mohist, should use the mod instead.
 
 ## Architecture decision
 
@@ -64,7 +65,7 @@ bStats' global Bukkit charts on October 31, 2026 counted about 187,000 servers:
 
 ### Options
 
-**Bukkit API only.** One jar covers Spigot, Paper, Purpur, and Leaf, about 90% of the servers above, across 1.20.1 to 26.3. New Minecraft versions usually keep working without a rebuild. The cost is reuse: the mod's event hooks, menus, and text are written against Minecraft classes, so the plugin needs its own versions of them.
+**Bukkit API only.** One jar covers Spigot, Paper, Purpur, and Leaf, about 90% of the servers above, across 1.20.1 to 26.4. New Minecraft versions usually keep working without a rebuild. The cost is reuse: the mod's event hooks, menus, and text are written against Minecraft classes, so the plugin needs its own versions of them.
 
 **Paper with paperweight-userdev.** The plugin would compile the Stonecutter-generated shared source against Mojang-mapped Paper internals for each Minecraft version, and reuse the save code, menus, commands, and packet handlers. Each version would need its own Paper dev bundle, which downloads and remaps a server jar before the first build. That means at least nine extra builds and one jar per Minecraft version, and a jar built against Paper's internals doesn't load on Spigot. The mixins that record breeding, taming, and name tags don't apply on Paper either, so those would become Bukkit event listeners anyway. CraftBukkit also patches the container and command layers the shared menus and commands depend on.
 
