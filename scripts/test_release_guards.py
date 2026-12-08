@@ -59,6 +59,24 @@ class ReleaseManifestGuard(unittest.TestCase):
             self.assertEqual(snapshot(folder), before)
 
 
+class PreviewGameVersions(unittest.TestCase):
+    def test_snapshots_publish_as_alpha(self):
+        self.assertEqual(release_manifest.preview_type('26.4-snapshot-6'), 'alpha')
+
+    def test_pre_releases_and_release_candidates_publish_as_beta(self):
+        self.assertEqual(release_manifest.preview_type('26.4-pre-3'), 'beta')
+        self.assertEqual(release_manifest.preview_type('26.4-rc-1'), 'beta')
+
+    def test_releases_are_not_previews(self):
+        for version in ['26.4', '26.3', '1.21.10']:
+            self.assertIsNone(release_manifest.preview_type(version))
+
+    def test_the_26_4_target_reads_its_game_version_from_gradle_properties(self):
+        properties = (SCRIPTS.parent / 'gradle.properties').read_text()
+        self.assertIn(release_manifest.GAME_VERSION_PROPERTIES['26.4'] + '=', properties)
+        self.assertIn('26.4', release_manifest.TARGETS['fabric'])
+
+
 class CurseForgeFirstUploadGuard(unittest.TestCase):
     def test_a_missing_record_needs_the_flag(self):
         with tempfile.TemporaryDirectory() as root:

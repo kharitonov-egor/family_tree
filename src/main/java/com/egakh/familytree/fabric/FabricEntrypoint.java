@@ -63,6 +63,11 @@ public final class FabricEntrypoint implements ModInitializer {
         ServerLivingEntityEvents.AFTER_DEATH.register(PetLifecycleListeners::onDeath);
         UseEntityCallback.EVENT.register(LinkingTool::onUseEntity);
         ServerLifecycleEvents.SERVER_STARTING.register(server -> FamilyTreeServerSettings.load());
+        //? if >26.3 {
+        /*ServerPetAccess.configureCommandRequirements((permission, requirement) -> net.fabricmc.fabric.api.permission.v1.PermissionPredicates.custom(
+                context -> commandSource(context) instanceof net.minecraft.commands.CommandSourceStack source && requirement.test(source),
+                permission.fallback(FamilyTreeServerSettings.current(), false)));
+        *///?}
         CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> FamilyTreeCommand.register(dispatcher));
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> SaveNotice.joined(handler.player));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
@@ -72,6 +77,19 @@ public final class FabricEntrypoint implements ModInitializer {
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> { FamilyTreePackets.stop(); LinkingTool.stop(); });
         FamilyTreeMod.LOGGER.info("Family Tree initialized on Fabric");
     }
+
+    //? if >26.3 {
+    /*// The command tree sent at join checks a player's suggestion context, whose source key holds a plain CommandSource.
+    private static Object commandSource(net.fabricmc.fabric.api.permission.v1.PermissionContext context) {
+        net.fabricmc.fabric.api.permission.v1.PermissionContext.Key<?> sourceKey = net.fabricmc.fabric.api.permission.v1.PermissionContext.COMMAND_SOURCE_STACK;
+        Object source = context.orElse(sourceKey, null);
+        if (source instanceof net.minecraft.commands.CommandSourceStack) return source;
+        net.minecraft.server.MinecraftServer server = context.orElse(net.fabricmc.fabric.api.permission.v1.PermissionContext.SERVER, null);
+        ServerPlayer player = context.orElse(net.fabricmc.fabric.api.permission.v1.PermissionContext.ENTITY, null) instanceof ServerPlayer entity
+                ? entity : server == null ? null : server.getPlayerList().getPlayer(context.uuid());
+        return player == null ? null : player.createCommandSourceStack();
+    }
+    *///?}
 
     private static <T extends CustomPacketPayload> void register(CustomPacketPayload.Type<T> type,
             StreamCodec<? super RegistryFriendlyByteBuf, T> codec, BiConsumer<T, ServerPlayer> handler) {

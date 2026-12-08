@@ -103,7 +103,7 @@ public final class PetPickerScreen extends FamilyTreeScreen {
     private void drawRow(GuiGraphicsExtractor gfx, AnimalRecord pet, Button button) {
         int left = button.getX(), top = button.getY(), right = left + button.getWidth(), bottom = top + button.getHeight();
         int accent = FamilyTreeBrowserScreen.speciesAccentColor(pet.speciesId());
-        gfx.fill(left, top, right, bottom, button.isHoveredOrFocused() ? 0xFF2A3440 : 0xFF202830);
+        gfx.fill(left, top, right, bottom, button.isHovered() || button.isFocused() ? 0xFF2A3440 : 0xFF202830);
         if (button.isFocused()) FamilyTreeBrowserScreen.drawBorder(gfx, left, top, right, bottom, 0xFFFFFFFF);
         int faceX = left + 4, faceY = top + 1;
         gfx.fill(faceX, faceY, faceX + FACE, faceY + FACE, 0xFF2A2A2A);

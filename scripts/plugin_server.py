@@ -1,4 +1,7 @@
-"""Run a disposable Paper or Spigot server with the Family Tree plugin. See docs/plugin.md, "Testing"."""
+"""Run a disposable Paper or Spigot server with the Family Tree plugin. See docs/plugin.md, "Testing".
+
+--software fabric runs a Fabric server launcher from --server-jar with the mods in --mods instead, so the same
+unmodded-client checks cover the mod."""
 import argparse
 import json
 import os
@@ -60,7 +63,8 @@ def plugin_jars():
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--minecraft', default='26.3')
-    parser.add_argument('--software', default='paper', choices=['paper', 'purpur', 'spigot'])
+    parser.add_argument('--software', default='paper', choices=['paper', 'purpur', 'spigot', 'fabric'])
+    parser.add_argument('--mods', type=Path, help='Fabric: copy every jar in this folder into the server\'s mods folder')
     parser.add_argument('--server-jar', type=Path, help='A Spigot jar from BuildTools, or another server jar')
     parser.add_argument('--dir', type=Path)
     parser.add_argument('--port', type=int, default=25711)
@@ -81,7 +85,9 @@ def main():
     server = args.server_jar or (paper_jar(args.minecraft) if args.software == 'paper'
                                  else purpur_jar(args.minecraft) if args.software == 'purpur' else None)
     if server is None:
-        raise SystemExit('Spigot needs --server-jar from BuildTools')
+        raise SystemExit('Spigot needs --server-jar from BuildTools, and Fabric a server launcher jar')
+    if args.software == 'fabric' and (args.smoke or args.seed or not args.mods):
+        raise SystemExit('Fabric runs need --mods and take no --smoke or --seed; use the Gradle smoke runner for those')
     (directory / 'eula.txt').write_text('eula=true\n')
     properties = directory / 'server.properties'
     values = {}
@@ -95,12 +101,19 @@ def main():
                    'level-type': values.get('level-type', 'minecraft\\:flat'), 'generate-structures': 'false',
                    'enable-command-block': 'true', 'white-list': 'false', 'enforce-whitelist': 'false'})
     properties.write_text(''.join(f'{key}={value}\n' for key, value in values.items()))
-    plugins = directory / 'plugins'
-    plugins.mkdir(exist_ok=True)
-    for old in plugins.glob('familytree-*.jar'):
-        old.unlink()
-    plugin, smoke = plugin_jars()
-    shutil.copy(plugin, plugins / plugin.name)
+    if args.software == 'fabric':
+        mods = directory / 'mods'
+        shutil.rmtree(mods, ignore_errors=True)
+        mods.mkdir()
+        for jar in args.mods.glob('*.jar'):
+            shutil.copy(jar, mods / jar.name)
+    else:
+        plugins = directory / 'plugins'
+        plugins.mkdir(exist_ok=True)
+        for old in plugins.glob('familytree-*.jar'):
+            old.unlink()
+        plugin, smoke = plugin_jars()
+        shutil.copy(plugin, plugins / plugin.name)
     if args.smoke:
         shutil.copy(smoke, plugins / smoke.name)
         result = plugins / 'FamilyTreeSmoke' / 'smoke-result.txt'

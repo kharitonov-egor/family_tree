@@ -1,6 +1,6 @@
 # Runtime validation
 
-`./gradlew buildAll --no-parallel` builds twelve Fabric targets, including the 26.4-snapshot-6 snapshot, eight NeoForge, and one Forge target, and runs the shared JUnit suite for each. Install JDK 17, JDK 21, and JDK 25. The 1.20.1 tests and development runs use JDK 17. Tests cover saved records, names, ancestry, ownership, PNG exports, byte-bounded snapshot pages, parent validation, horse stat units checked against the Minecraft Wiki's values, variant inheritance and rarity, animal categories, tracking settings, the farm limit and cleanup order, large farm layouts, and portrait transparency, the relations the world highlight names, and the relatives reply's range, cap, and permission filter. `WireFormatTest` expects the same payload bytes on every target, which checks the 1.20.1 codec backport against Minecraft's codecs.
+`./gradlew buildAll --no-parallel` builds twelve Fabric targets, eight NeoForge, and one Forge target, and runs the shared JUnit suite for each. Install JDK 17, JDK 21, and JDK 25. The 1.20.1 tests and development runs use JDK 17. Tests cover saved records, names, ancestry, ownership, PNG exports, byte-bounded snapshot pages, parent validation, horse stat units checked against the Minecraft Wiki's values, variant inheritance and rarity, animal categories, tracking settings, the farm limit and cleanup order, large farm layouts, and portrait transparency, the relations the world highlight names, and the relatives reply's range, cap, and permission filter. `WireFormatTest` expects the same payload bytes on every target, which checks the 1.20.1 codec backport against Minecraft's codecs.
 
 The development mods under `src/smoke` and `src/demo` never enter release jars. Their runners fail the Gradle task when the expected PASS file is missing. Use disposable worlds under `build/`. Never use a normal game directory, and never copy a newer Minecraft world into an older target.
 
@@ -20,7 +20,7 @@ spawn-protection=0
 
 ```sh
 ./gradlew :1.20.1:runSmoke :1.21.1:runSmoke :1.21.4:runSmoke :1.21.5:runSmoke :1.21.8:runSmoke :1.21.10:runSmoke :1.21.11:runSmoke -Psmoke --no-parallel
-./gradlew :26.1.1:runSmoke :26.1.2:runSmoke :26.2:runSmoke :26.3:runSmoke :26.4-snapshot-6:runSmoke -Psmoke --no-parallel
+./gradlew :26.1.1:runSmoke :26.1.2:runSmoke :26.2:runSmoke :26.3:runSmoke :26.4:runSmoke -Psmoke --no-parallel
 ./gradlew -p neoforge runSmoke -Psmoke -Pminecraft=1.21.1
 ./gradlew -p neoforge runSmoke -Psmoke -Pminecraft=1.21.4
 ./gradlew -p neoforge runSmoke -Psmoke -Pminecraft=1.21.5
@@ -44,7 +44,7 @@ Enable the runner with `-Pdemo`. Put a matching disposable world at `build/demo-
 
 ```sh
 ./gradlew :1.20.1:runDemo :1.21.1:runDemo :1.21.4:runDemo :1.21.5:runDemo :1.21.8:runDemo :1.21.10:runDemo :1.21.11:runDemo -Pdemo --no-parallel
-./gradlew :26.1.1:runDemo :26.1.2:runDemo :26.2:runDemo :26.3:runDemo :26.4-snapshot-6:runDemo -Pdemo --no-parallel
+./gradlew :26.1.1:runDemo :26.1.2:runDemo :26.2:runDemo :26.3:runDemo :26.4:runDemo -Pdemo --no-parallel
 ./gradlew -p neoforge runDemo -Pdemo -Pminecraft=1.21.1
 ./gradlew -p neoforge runDemo -Pdemo -Pminecraft=1.21.4
 ./gradlew -p neoforge runDemo -Pdemo -Pminecraft=1.21.5
@@ -115,7 +115,7 @@ On Linux without a free display, run the client under Xvfb: `xvfb-run -a -s "-sc
 ## Relatives in the world
 
 ```sh
-./gradlew :26.4-snapshot-6:runDemo -Pdemo -Prelatives
+./gradlew :26.4:runDemo -Pdemo -Prelatives
 ./gradlew :26.3:runDemo -Pdemo -Prelatives
 ./gradlew :1.21.8:runDemo -Pdemo -Prelatives
 ./gradlew :1.20.1:runDemo -Pdemo -Prelatives
@@ -224,6 +224,27 @@ The `26.4-snapshot-6` target ran these checks on 2026-10-31. [The runbook](relea
 - Release jar on a dedicated server from Fabric's server launcher for Loader 0.20.1 and Fabric API 0.165.1+26.4, with a copy of the 26.3 smoke world. A portablemc client (`fabric:26.4-snapshot-6:0.20.1`) tamed wolves with bones and horses by riding, bred both, and opened every screen. A vanilla `26.4-snapshot-6` client used the chest menus with its inventory unchanged.
 
 The demo runners press buttons through `Button.onPress` and send no mouse events. A real client is the only check for clicks on browser rows and the tree canvas. Run 26.x clients with `SDL_VIDEODRIVER=x11` and without `WAYLAND_DISPLAY`, write `onboardAccessibility:false` to `options.txt` before `--join-server`, and set `white-list=false` on 26.x dedicated servers, which enable the whitelist by default.
+
+## Minecraft 26.4 release candidate
+
+The `26.4` target ran these checks against `26.4-rc-1` on 2026-12-06, with Fabric Loader 0.20.1 and Fabric API 0.169.1+26.4. [The runbook](releases/26.4-runbook.md) repeats them for the release.
+
+- Upgrade: a fresh 26.3 smoke world (18 records) was copied into `build/smoke-26.4/` and passed `:26.4:runSmoke -Psmoke -PsmokeHistory=18`. All 18 records came through. Only `last_seen` changed on the 10 loaded pets, and the llama's strength was clamped as on the snapshot.
+- Downgrade: the 26.4 world's `familytree.dat` (36 records) went into a copy of the 26.3 smoke world, and `:26.3:runSmoke -PsmokeHistory=36` from a `v1.4.0` worktree passed with no unreadable or preserved records.
+- Client demo, `-Panimals`, `-Phorses`, `-Pgameplay`, `-Pplanner`, `-Prelatives`, and `-Pintegrations=modmenu` with Mod Menu 22.0.0-beta.2, each on a fresh flat world from the vanilla rc-1 server. The planner run bred 24 foals over four generations, and all 76 stats fell inside the predicted range. The breeding and variant classes the planner models are bytecode-identical between snapshot-6 and rc-1.
+- Vanilla client on a Fabric server: `python scripts/plugin_client_check.py --software fabric --minecraft 26.4-rc-1 --server-jar <fabric-server-26.4-rc-1.jar> --mods <folder with the release jar and Fabric API> --display :67` passed every check. `--software fabric` copies `--mods` into the server and checks the mod's own refusal message.
+
+The 26.4 client wraps item tooltips at 170 GUI pixels unless the item's `tooltip_display` component turns `split_lines` off. On rc-1 the menu icons left it on, so their longer lore lines wrapped once more than on 26.3. They turn it off since the release, and the client keeps the server's line breaks.
+
+## Minecraft 26.4
+
+The `26.4` target ran these checks on 2026-12-08, the day 26.4 came out, with Fabric Loader 0.20.1 and Fabric API 0.169.2+26.4.
+
+- Upgrade: a fresh 26.3 smoke world (18 records) was copied into `build/smoke-26.4/` and passed `:26.4:runSmoke -Psmoke -PsmokeHistory=18`, ending with 36 records.
+- Integrations: `:26.4:runDemo -Pdemo -Pintegrations=jade,modmenu` with Jade 26.4.1 and Mod Menu 22.0.0-beta.2 passed on a fresh flat world from the vanilla 26.4 server. Jade's tooltip showed the tree name, parents, generation, and horse stats from the server provider.
+- Vanilla client on a Fabric server: `python scripts/plugin_client_check.py --software fabric --minecraft 26.4 --server-jar <fabric-server-26.4.jar> --mods <folder with the release jar and Fabric API> --display :71` passed all 14 checks. After the restart it compares the running server's `familytree list` with the saved record count. A menu tooltip measured 210 GUI pixels wide, so the client kept the server's line breaks instead of wrapping at 170.
+- Chat links: the server sent `tellraw` links that run `/familytree` and `/familytree confirmlink`, the command behind the linking stick's [Confirm], to a vanilla 26.4 client that wasn't an operator. Clicking them opened the chest menu and printed "Nothing to confirm." A jar built with `PermissionPredicates.custom(..., false)` opened the "Confirm Command Execution" screen for the same click.
+- Quilt: Quilt's metadata stops at 26.4-pre-1, so a 26.4 server was started by hand with the libraries of Quilt Loader 0.30.2 and then 0.31.0-beta.6, Fabric API 0.169.2+26.4, and the Family Tree jar. Both loaders refused to start, because they provide `fabricloader` 0.19.5 and Fabric API needs 0.20.0 and Family Tree 0.20.1.
 
 ## Page media
 
