@@ -31,6 +31,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
     private static WeakReference<FamilyTreeBrowserScreen> ACTIVE = new WeakReference<>(null);
@@ -81,14 +82,10 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
     private boolean loadingFailed;
 
     private final Map<AnimalCategory, Integer> otherTabMatches = new EnumMap<>(AnimalCategory.class);
-    private int hintTop = -1;
     private final List<String> leadLines = new ArrayList<>();
-    private boolean guideShown;
     private int guideFrom;
     private boolean exampleShown;
     private AnimalRecord examplePreview;
-    private int rowsTop = -1;
-    private int exampleTop = -1;
     private Set<UUID> discoveryBaseline;
     private Component status;
     private int statusColor;
@@ -361,9 +358,10 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
         leadLines.clear();
         exampleShown = Onboarding.showExample(snapshot.records(), query);
         var player = this.minecraft == null ? null : this.minecraft.player;
-        guideShown = query.isEmpty() && player != null && ClientTransport.canSend(LinkParentsRequest.TYPE)
-                && Onboarding.suggestAddParents(snapshot.records(),
-                        pet -> PetAccess.canManage(pet, player.getUUID(), snapshot.mayManageAll()));
+        Predicate<AnimalRecord> editable = player == null ? pet -> false
+                : pet -> PetAccess.canManage(pet, player.getUUID(), snapshot.mayManageAll());
+        boolean guideShown = query.isEmpty() && ClientTransport.canSend(LinkParentsRequest.TYPE)
+                && Onboarding.suggestAddParents(snapshot.records(), editable) && filtered.stream().anyMatch(editable);
         if (this.font == null) return;
         int width = this.width - 64;
         if (filtered.isEmpty()) leadLines.addAll(wrap(Component.translatable(snapshot.records().isEmpty()
@@ -394,6 +392,18 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
                 + (exampleShown ? ROW_HEIGHT : 0);
     }
 
+    private int rowsTop() {
+        return listTop + 4 - scroll + leadHeight();
+    }
+
+    private int hintTop() {
+        return otherTabTotal() > 0 ? rowsTop() + filtered.size() * ROW_HEIGHT : -1;
+    }
+
+    private int exampleTop() {
+        return exampleShown ? rowsTop() + filtered.size() * ROW_HEIGHT + (otherTabTotal() > 0 ? HINT_HEIGHT : 0) : -1;
+    }
+
     private int maxScroll() {
         return Math.max(0, contentHeight() + 4 - (this.height - 16 - listTop));
     }
@@ -406,9 +416,6 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
         int listBottom = this.height - 16;
         int listLeft = 16;
         int listRight = this.width - 16;
-        hintTop = -1;
-        exampleTop = -1;
-        rowsTop = -1;
 
         gfx.fill(listLeft, listTop, listRight, listBottom, 0x80000000);
         drawBorder(gfx, listLeft, listTop, listRight, listBottom, 0x40FFFFFF);
@@ -421,17 +428,13 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
         }
 
         gfx.enableScissor(listLeft, listTop, listRight, listBottom);
-        int y = listTop + 4 - scroll;
-        if (!leadLines.isEmpty()) {
-            int lineY = y + 8;
-            for (int i = 0; i < leadLines.size(); i++) {
-                String line = leadLines.get(i);
-                gfx.text(this.font, line, (this.width - this.font.width(line)) / 2, lineY, i >= guideFrom ? GUIDE_TEXT : 0xFFCCCCCC);
-                lineY += this.font.lineHeight + 3;
-            }
-            y += leadHeight();
+        int lineY = listTop + 4 - scroll + 8;
+        for (int i = 0; i < leadLines.size(); i++) {
+            String line = leadLines.get(i);
+            gfx.text(this.font, line, (this.width - this.font.width(line)) / 2, lineY, i >= guideFrom ? GUIDE_TEXT : 0xFFCCCCCC);
+            lineY += this.font.lineHeight + 3;
         }
-        rowsTop = y;
+        int y = rowsTop();
         for (int i = 0; i < filtered.size(); i++) {
             AnimalRecord r = filtered.get(i);
             int rowTop = y + i * ROW_HEIGHT;
@@ -442,8 +445,8 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
             drawCard(gfx, r, listLeft + 4, rowTop, listRight - 4, rowBottom, hover);
         }
         int others = otherTabTotal();
+        int hintTop = hintTop();
         if (others > 0) {
-            hintTop = y + filtered.size() * ROW_HEIGHT;
             boolean hover = mouseY >= Math.max(hintTop, listTop) && mouseY < Math.min(hintTop + HINT_HEIGHT, listBottom)
                     && mouseX >= listLeft && mouseX <= listRight;
             String text = trimToWidth(Component.translatable("familytree.screen.other_tabs", others).getString(), listRight - listLeft - 16);
@@ -451,7 +454,7 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
                     (this.width - this.font.width(text)) / 2, hintTop + 6, hover ? TEXT_PRIMARY : TEXT_LINK);
         }
         if (exampleShown) {
-            exampleTop = y + filtered.size() * ROW_HEIGHT + (others > 0 ? HINT_HEIGHT : 0);
+            int exampleTop = exampleTop();
             int exampleBottom = exampleTop + ROW_HEIGHT - 2;
             boolean hover = mouseX >= listLeft && mouseX <= listRight && mouseY >= Math.max(exampleTop, listTop)
                     && mouseY <= Math.min(exampleBottom, listBottom);
@@ -492,18 +495,20 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
         if (mouseX < listLeft || mouseX > listRight || mouseY < listTop || mouseY > listBottom) {
             return false;
         }
-        if (hintTop >= 0 && mouseY >= hintTop && mouseY < hintTop + HINT_HEIGHT) {
+        int hintTop = hintTop();
+        if (otherTabTotal() > 0 && mouseY >= hintTop && mouseY < hintTop + HINT_HEIGHT) {
             showOtherTabs();
             return true;
         }
-        if (exampleTop >= 0 && mouseY >= exampleTop && mouseY <= exampleTop + ROW_HEIGHT - 2) {
+        int exampleTop = exampleTop();
+        if (exampleShown && mouseY >= exampleTop && mouseY <= exampleTop + ROW_HEIGHT - 2) {
             if (this.minecraft != null) this.minecraft.setScreen(FamilyTreeViewScreen.example(this));
             return true;
         }
-        if (filtered.isEmpty() || rowsTop < 0) return false;
+        if (filtered.isEmpty()) return false;
 
-        int relY = (int) (mouseY - rowsTop);
-        int idx = relY / ROW_HEIGHT;
+        double relY = mouseY - rowsTop();
+        int idx = (int) Math.floor(relY / ROW_HEIGHT);
         if (relY < 0 || idx >= filtered.size()) return false;
         AnimalRecord clicked = filtered.get(idx);
         if (this.minecraft != null) {

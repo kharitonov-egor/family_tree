@@ -56,7 +56,7 @@ Enable the runner with `-Pdemo`. Put a matching disposable world at `build/demo-
 ./gradlew -p forge runDemo -Pdemo -Pminecraft=1.20.1
 ```
 
-The runner tests a real snapshot, captures `browser-onboarding.png` and the read-only example family in `example-tree.png`, checks that the example disables Rename, Locate, Export, Add parents, Refresh, and Plan breeding, and tests the discovery round trip. It then displays a staged example for browser, tree, portrait, and export checks. It opens Getting started, chooses a different parent in the picker, confirms through the real network, and verifies the server's saved parent ID. Screenshots and `demo-result.txt` go into the test directory. Test GUI scale 2 and a compact scale such as 4.
+The runner tests a real snapshot, captures `browser-onboarding.png` and the read-only example family in `example-tree.png`, checks that the example disables Rename, Locate, Export, Add parents, Refresh, and Plan breeding, plus Waypoint when a map mod is installed, and tests the discovery round trip. It then displays a staged example for browser, tree, portrait, and export checks. It opens Getting started, chooses a different parent in the picker, confirms through the real network, and verifies the server's saved parent ID. Last, it scrolls a thirty-pet list and sends clicks through the browser's own click handler, once on a row and once on the example card, and checks that each opens the right tree. Screenshots and `demo-result.txt` go into the test directory. Test GUI scale 2 and a compact scale such as 4.
 
 On this laptop, Minecraft 26.3 crashed in the Intel OpenGL driver before opening the world. Its Vulkan client passed. Use `-PgraphicsBackend=vulkan` with the 26.3 demo to select that backend explicitly. A crash can cause Minecraft to reset its saved graphics preference. This override affects only the development run.
 
@@ -64,6 +64,8 @@ On this laptop, Minecraft 26.3 crashed in the Intel OpenGL driver before opening
 
 ```sh
 ./gradlew :26.3:runDemo -Pdemo -Ponboarding
+./gradlew -p neoforge runDemo -Pdemo -Ponboarding -Pminecraft=26.3
+./gradlew -p forge runDemo -Pdemo -Ponboarding -Pminecraft=1.20.1
 ```
 
 The onboarding runner clears the demo world's Family Tree records and captures `onboarding-empty.png`. It then adds three owned wolves with unknown parents to the server's history and captures `onboarding-near-empty.png`, the example family in `onboarding-example-tree.png`, and `/familytree menu` with the cursor over the info item in `onboarding-menu-info.png`. It uses no API newer than 1.4.0, so copying `src/demo` into a 1.4.0 checkout captures the same scene from that release. That build has no example family, so its run skips that image.

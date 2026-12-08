@@ -225,7 +225,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         if (BreedingPair.canBreed(a.speciesId(), b.speciesId())) {
             text.add(KinshipText.inbreeding(PlanText.baby(BreedingPair.foalSpecies(a.speciesId(), b.speciesId())),
                     kinship.foalInbreeding(a.id(), b.id())));
-            if (!a.deceased() && !b.deceased()) hints.add(Component.translatable("familytree.kin.plan_hint"));
+            if (!example && !a.deceased() && !b.deceased()) hints.add(Component.translatable("familytree.kin.plan_hint"));
         }
         hints.add(Component.translatable("familytree.kin.compare_hint"));
         relationText = text;
@@ -733,6 +733,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         gfx.pose().pushPose();
         gfx.pose().translate(0, 0, 400);
         *///?}
+        if (example) drawExampleBanner(gfx);
         drawStatsPanel(gfx);
         //? if <1.21.6 {
         /*gfx.pose().popPose();
@@ -743,7 +744,6 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         gfx.fill(0, canvasBottom(), this.width, this.height, 0xFF151A21);
         gfx.text(this.font, TreeRenderer.ordered(this.font.plainSubstrByWidth(currentTitle(true).getString(),
                 Math.max(1, this.width - 160 - planButtonWidth()))), 76, 13, 0xFFFFFFFF);
-        if (example) drawExampleBanner(gfx);
         if (pageSlot != null) {
             gfx.centeredText(this.font, pageLabel(page), pageSlot.x() + pageSlot.width() / 2, pageSlot.y() + 5, 0xFFE0E6EE);
         }
@@ -1053,7 +1053,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
             shown.add(new PanelPlacement.Box(x, y, x + TreeViewport.nodeWidth(viewport.zoom),
                     y + TreeRenderer.scaled(tree.cardHeight, viewport.zoom)));
         }
-        PanelPlacement.Box box = PanelPlacement.place(new PanelPlacement.Box(0, canvasTop, canvasRight(), canvasBottom()),
+        PanelPlacement.Box box = PanelPlacement.place(new PanelPlacement.Box(0, treeTop(), canvasRight(), canvasBottom()),
                 width, height, 6, shown);
         statsLeft = box.left();
         statsTop = box.top();
