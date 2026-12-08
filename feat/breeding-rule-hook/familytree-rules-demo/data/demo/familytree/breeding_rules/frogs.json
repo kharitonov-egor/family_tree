@@ -1,0 +1,7 @@
+{
+  "species": "minecraft:frog",
+  "description": "Demo rule: tadpoles usually take a parent's color",
+  "variants": [
+    { "parents": ["*", "*"], "offspring": { "$parents": 2, "$other": 1 } }
+  ]
+}

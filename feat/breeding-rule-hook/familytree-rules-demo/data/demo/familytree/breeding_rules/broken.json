@@ -1,0 +1,6 @@
+{
+  "species": "minecraft:horse",
+  "variants": [
+    { "parents": ["*", "*"], "offspring": { "white/none": -1 } }
+  ]
+}

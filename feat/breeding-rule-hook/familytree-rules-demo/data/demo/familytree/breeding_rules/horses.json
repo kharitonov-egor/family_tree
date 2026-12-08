@@ -1,0 +1,7 @@
+{
+  "species": "minecraft:horse",
+  "description": "Demo rule: a mod that lets foals reach faster speeds",
+  "stats": {
+    "speed": { "type": "uniform", "min": 0.2, "max": 0.45 }
+  }
+}
