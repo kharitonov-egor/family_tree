@@ -64,8 +64,9 @@ public final class FabricEntrypoint implements ModInitializer {
         UseEntityCallback.EVENT.register(LinkingTool::onUseEntity);
         ServerLifecycleEvents.SERVER_STARTING.register(server -> FamilyTreeServerSettings.load());
         //? if >26.3 {
-        /*ServerPetAccess.configureCommandRequirements(requirement -> net.fabricmc.fabric.api.permission.v1.PermissionPredicates.custom(
-                context -> commandSource(context) instanceof net.minecraft.commands.CommandSourceStack source && requirement.test(source), false));
+        /*ServerPetAccess.configureCommandRequirements((permission, requirement) -> net.fabricmc.fabric.api.permission.v1.PermissionPredicates.custom(
+                context -> commandSource(context) instanceof net.minecraft.commands.CommandSourceStack source && requirement.test(source),
+                permission.fallback(FamilyTreeServerSettings.current(), false)));
         *///?}
         CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> FamilyTreeCommand.register(dispatcher));
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> SaveNotice.joined(handler.player));

@@ -33,6 +33,9 @@ final class MenuItems {
         stack.set(DataComponents.CUSTOM_NAME, plain(name, ChatFormatting.WHITE));
         if (!lines.isEmpty()) stack.set(DataComponents.LORE, new ItemLore(lines));
         if (glint) stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+        //? if >26.3 {
+        /*stack.set(DataComponents.TOOLTIP_DISPLAY, new net.minecraft.world.item.component.TooltipDisplay(false, false, new java.util.LinkedHashSet<>()));
+        *///?}
         //?} else {
         /*stack.setHoverName(plain(name, ChatFormatting.WHITE));
         if (!lines.isEmpty()) {

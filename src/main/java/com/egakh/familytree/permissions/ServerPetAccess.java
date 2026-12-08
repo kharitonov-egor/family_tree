@@ -8,13 +8,14 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
 
+import java.util.function.BiFunction;
 import java.util.function.Predicate;
-import java.util.function.UnaryOperator;
 
 public final class ServerPetAccess {
     private static volatile PermissionBackend backend = PermissionBackend.NONE;
     private static volatile boolean failureLogged;
-    private static volatile UnaryOperator<Predicate<CommandSourceStack>> commandRequirements = UnaryOperator.identity();
+    private static volatile BiFunction<FamilyTreePermission, Predicate<CommandSourceStack>, Predicate<CommandSourceStack>> commandRequirements =
+            (permission, requirement) -> requirement;
 
     private ServerPetAccess() {}
 
@@ -23,13 +24,18 @@ public final class ServerPetAccess {
         FamilyTreeMod.LOGGER.info("Family Tree checks its permission nodes through {}", permissions.name());
     }
 
-    /** Fabric on 26.4 rejects a plain lambda in {@code requires}, so its adapter wraps each requirement in Fabric's own type. */
-    public static void configureCommandRequirements(UnaryOperator<Predicate<CommandSourceStack>> wrapper) {
+    /**
+     * Fabric on 26.4 rejects a plain lambda in {@code requires}, so its adapter wraps each requirement in Fabric's own
+     * type. The wrapper gets the node too, because the game also tests the requirement without a player to decide
+     * whether a chat link that runs the command needs a warning.
+     */
+    public static void configureCommandRequirements(
+            BiFunction<FamilyTreePermission, Predicate<CommandSourceStack>, Predicate<CommandSourceStack>> wrapper) {
         commandRequirements = wrapper;
     }
 
     public static Predicate<CommandSourceStack> commandRequirement(FamilyTreePermission permission) {
-        return commandRequirements.apply(source -> allowed(source, permission));
+        return commandRequirements.apply(permission, source -> allowed(source, permission));
     }
 
     public static String backendName() {
