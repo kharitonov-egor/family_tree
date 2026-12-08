@@ -1,6 +1,7 @@
 package com.egakh.familytree.plugin.command;
 
 import com.egakh.familytree.breeding.BreedingPlan;
+import com.egakh.familytree.breeding.BreedingRules;
 import com.egakh.familytree.command.PruneRequest;
 import com.egakh.familytree.data.AnimalRecord;
 import com.egakh.familytree.data.FarmRecords;
@@ -322,7 +323,7 @@ public final class FamilyTreeCommand implements TabExecutor {
         if (second == null) return;
         Map<UUID, AnimalRecord> visible = new HashMap<>();
         for (AnimalRecord record : state.all()) if (access().canView(sender, record)) visible.put(record.id(), record);
-        BreedingPlan plan = new BreedingPlan(first, second, new Kinship(visible));
+        BreedingPlan plan = new BreedingPlan(first, second, new Kinship(visible), BreedingRules.server());
         for (Text line : PlanLines.chat(chat().language(sender), plan)) chat().send(sender, line);
     }
 

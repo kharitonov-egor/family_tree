@@ -115,6 +115,12 @@ Two differences:
 
 Datapack tags work as in the mod: a datapack can add species to the `familytree:tracked` and `familytree:ignored` entity type tags.
 
+## Breeding rules
+
+The plugin reads [breeding rules](breeding-rules.md) from `plugins/FamilyTree/breeding_rules/*.json` instead of data packs, because the Bukkit API gives plugins no way to read a data pack's files. The format is the same, and `zebras.json` gets the rule ID `plugin:zebras`. The plugin reads the folder at startup and on `/familytree reload`, and logs each file it skips with the reason. Rules apply to `/familytree breed`, the chest menu's **Plan breeding**, and the planner screens of players with the client mod, who receive them over the mod's `familytree:breeding_rules_v1` channel.
+
+The Java API is for mods. The plugin jar contains its classes, but no plugin was tested registering a provider through them.
+
 ## Players with the client mod
 
 The plugin registers the mod's network channels and answers with the bytes the mod's server would send, so a player with the client mod gets its screens and keys: the browser on **H**, trees, rename, Add parents, Locate, **Find existing pets**, map waypoints, and the relatives key. `/familytree` prints the command list for them, and `/familytree menu` still opens the chest menu. A test checks every payload the plugin writes against the expected bytes in the mod's own `WireFormatTest`.

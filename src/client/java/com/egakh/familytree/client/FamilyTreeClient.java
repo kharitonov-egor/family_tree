@@ -17,6 +17,8 @@ import com.egakh.familytree.network.payloads.SnapshotPagePayload;
 import com.egakh.familytree.network.payloads.DiscoverPetsRequest;
 import com.egakh.familytree.network.payloads.WaypointResult;
 import com.egakh.familytree.network.payloads.RelativesResult;
+import com.egakh.familytree.network.payloads.BreedingRulesPayload;
+import com.egakh.familytree.breeding.DataRules;
 import com.egakh.familytree.client.relatives.WorldRelatives;
 import com.egakh.familytree.client.integration.MapWaypoints;
 import com.egakh.familytree.data.AnimalRecord;
@@ -62,6 +64,10 @@ public final class FamilyTreeClient {
         com.egakh.familytree.client.appraisal.MountAppraiser.receive(packet);
     }
 
+    public static void receive(BreedingRulesPayload packet) {
+        DataRules.setSynced(DataRules.fromSyncJson(packet.rules()));
+    }
+
     public static void receive(SnapshotPagePayload packet) {
         if (!ASSEMBLER.accepts(packet.requestId())) return;
         try {
@@ -104,6 +110,7 @@ public final class FamilyTreeClient {
             latestRecords = Map.of();
             returnScreen = null;
             MapWaypoints.clear();
+            DataRules.clearSynced();
         } else if (pending && ++requestTicks >= 200) {
             pending = false;
             ASSEMBLER.clear();

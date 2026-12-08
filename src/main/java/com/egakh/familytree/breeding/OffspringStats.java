@@ -69,6 +69,11 @@ public final class OffspringStats {
         return new Forecast(attribute.min, attribute.max, parentA, parentB);
     }
 
+    /** The same rule over another range, for a breeding rule's {@code inherit} stat. */
+    public static Forecast forecast(double min, double max, double parentA, double parentB) {
+        return new Forecast(min, max, parentA, parentB);
+    }
+
     public static final class Forecast {
         public final double min, max;
         public final double parentA, parentB;

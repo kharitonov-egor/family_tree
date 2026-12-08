@@ -35,6 +35,7 @@ final class ForgeNetwork {
         channel(WaypointResult.TYPE, WaypointResult.STREAM_CODEC);
         channel(RelativesResult.TYPE, RelativesResult.STREAM_CODEC);
         channel(AppraisalResult.TYPE, AppraisalResult.STREAM_CODEC);
+        channel(BreedingRulesPayload.TYPE, BreedingRulesPayload.STREAM_CODEC);
         serverbound(LinkParentsRequest.TYPE, LinkParentsRequest.STREAM_CODEC, FamilyTreePackets::link);
         serverbound(OpenFamilyTreeRequest.TYPE, OpenFamilyTreeRequest.STREAM_CODEC, FamilyTreePackets::open);
         serverbound(DiscoverPetsRequest.TYPE, DiscoverPetsRequest.STREAM_CODEC, FamilyTreePackets::discover);

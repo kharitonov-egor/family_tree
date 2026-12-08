@@ -50,8 +50,10 @@ public final class FamilyTreePackets {
 
     public static void open(OpenFamilyTreeRequest packet, ServerPlayer player) {
         if (denied(player, FamilyTreePermission.USE)) reject(player, packet.requestId());
-        else if (OPEN.allow(player.getUUID())) sendSnapshot(player, packet.requestId(), packet.requestAll());
-        else reject(player, packet.requestId());
+        else if (OPEN.allow(player.getUUID())) {
+            BreedingRuleSync.beforeSnapshot(player);
+            sendSnapshot(player, packet.requestId(), packet.requestAll());
+        } else reject(player, packet.requestId());
     }
 
     public static void discover(DiscoverPetsRequest packet, ServerPlayer player) {
@@ -250,11 +252,14 @@ public final class FamilyTreePackets {
         OPEN.remove(player); DISCOVERY.remove(player); LOCATE.remove(player); RENAME.remove(player); RELATIVES.remove(player);
         APPRAISAL.remove(player); MountAppraisals.forget(player);
         ServerText.forget(player);
+        BreedingRuleSync.forget(player);
     }
 
     public static void stop() {
         OPEN.clear(); DISCOVERY.clear(); LOCATE.clear(); RENAME.clear(); RELATIVES.clear(); SERVER_SCAN.clear();
         APPRAISAL.clear(); MountAppraisals.clear();
         ServerText.clear();
+        BreedingRuleSync.clear();
+        com.egakh.familytree.breeding.BreedingRuleLoader.stop();
     }
 }

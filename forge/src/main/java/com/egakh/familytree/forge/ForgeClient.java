@@ -9,6 +9,7 @@ import com.egakh.familytree.network.payloads.RenamePetResult;
 import com.egakh.familytree.network.payloads.SnapshotPagePayload;
 import com.egakh.familytree.network.payloads.WaypointResult;
 import com.egakh.familytree.network.payloads.RelativesResult;
+import com.egakh.familytree.network.payloads.BreedingRulesPayload;
 import com.egakh.familytree.client.integration.MapWaypoints;
 import com.egakh.familytree.client.platform.ClientEnvironment;
 import com.egakh.familytree.client.screen.FamilyTreeSettingsScreen;
@@ -41,6 +42,7 @@ final class ForgeClient {
         ForgeNetwork.clientbound(WaypointResult.TYPE, WaypointResult.STREAM_CODEC, FamilyTreeClient::receive);
         ForgeNetwork.clientbound(RelativesResult.TYPE, RelativesResult.STREAM_CODEC, FamilyTreeClient::receive);
         ForgeNetwork.clientbound(com.egakh.familytree.network.payloads.AppraisalResult.TYPE, com.egakh.familytree.network.payloads.AppraisalResult.STREAM_CODEC, FamilyTreeClient::receive);
+        ForgeNetwork.clientbound(BreedingRulesPayload.TYPE, BreedingRulesPayload.STREAM_CODEC, FamilyTreeClient::receive);
         ModList mods = ModList.get();
         ClientEnvironment.configure(new ClientEnvironment.Versions(version(mods, "familytree"), version(mods, "minecraft"),
                 "Forge", version(mods, "forge")), mods::isLoaded);

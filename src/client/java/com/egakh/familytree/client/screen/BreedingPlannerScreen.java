@@ -3,6 +3,7 @@ package com.egakh.familytree.client.screen;
 import com.egakh.familytree.breeding.BestPairs;
 import com.egakh.familytree.breeding.BreedingPair;
 import com.egakh.familytree.breeding.BreedingPlan;
+import com.egakh.familytree.breeding.BreedingRules;
 import com.egakh.familytree.breeding.PlanText;
 import com.egakh.familytree.breeding.VariantOdds;
 import com.egakh.familytree.data.AnimalRecord;
@@ -133,7 +134,7 @@ public final class BreedingPlannerScreen extends FamilyTreeScreen {
     private void rebuild() {
         blocks.clear();
         AnimalRecord first = records.get(firstId), second = records.get(secondId);
-        plan = first != null && second != null ? new BreedingPlan(first, second, kinship) : null;
+        plan = first != null && second != null ? new BreedingPlan(first, second, kinship, BreedingRules.client()) : null;
         if (plan == null) {
             paragraph(Component.translatable(first == null ? "familytree.planner.empty" : "familytree.planner.pick_mate", first == null ? "" : PetNames.isolate(first.name())), MUTED);
             contentHeight = measure();
@@ -159,6 +160,7 @@ public final class BreedingPlannerScreen extends FamilyTreeScreen {
         }
         for (AnimalRecord pet : plan.missingStats) paragraph(Component.translatable("familytree.planner.stats.unknown", PetNames.isolate(pet.name())), MUTED);
         if (plan.fixedStats) paragraph(Component.translatable("familytree.planner.stats.camel"), MUTED);
+        if (plan.ruledStats) paragraph(Component.translatable("familytree.planner.stats.rule"), MUTED);
         VariantOdds.Result variants = plan.variants;
         if (!variants.groups().isEmpty() || variants.note() != VariantOdds.Note.NONE) {
             heading(Component.translatable("familytree.planner.variants"));

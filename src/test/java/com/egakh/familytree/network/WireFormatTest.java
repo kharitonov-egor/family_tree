@@ -63,6 +63,7 @@ class WireFormatTest {
                         Optional.of(new HorseStats(0.3375, 0.7, 30.0, null)),
                         new AppraisalResult.Parents(Optional.of(new HorseStats(0.25, null, null, null)), Optional.empty())),
                         WireFormatTest::registryBuffer));
+        assertEquals("0c7b2272756c6573223a5b5d7d", bytes(BreedingRulesPayload.STREAM_CODEC, new BreedingRulesPayload("{\"rules\":[]}"), WireFormatTest::registryBuffer));
     }
 
     private static <B extends ByteBuf, T> String bytes(StreamCodec<? super B, T> codec, T value, Function<ByteBuf, B> wrap) {

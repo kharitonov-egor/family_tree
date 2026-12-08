@@ -35,6 +35,7 @@ class WireParityTest {
             Map.entry("waypoint", "000000000000001d000000000000001e000000000000001f0000000000000020"),
             Map.entry("waypointResult", "000000000000002100000000000000220005456d626572136d696e6563726166743a6f766572776f726c640102030405060708"),
             Map.entry("relatives", "0000000000000023000000000000002400000000000000250000000000000026"),
+            Map.entry("breedingRules", "0c7b2272756c6573223a5b5d7d"),
             Map.entry("relativesResult", "00000000000000270000000000000028000000000000002900000000000000" + "2a0006436c6f7665720302"
                     + "000000000000002b000000000000002c0105456d626572" + "000000000000002d000000000000002e03044d6f7373"),
             Map.entry("appraisal", "000000000000002f000000000000003000000000000000310000000000000032"),
@@ -90,6 +91,8 @@ class WireParityTest {
                 new UUID(51, 52), new UUID(53, 54), 0, "minecraft:horse", new HorseStats(0.3375, 0.7, 30.0, null),
                 new HorseStats(0.25, null, null, null), null)),
                 bytes -> Payloads.encodeAppraisalResult(Payloads.decodeAppraisalResult(bytes))));
+        assertEquals(REQUESTS.get("breedingRules"), roundTrip(Payloads.encodeBreedingRules("{\"rules\":[]}"),
+                bytes -> Payloads.encodeBreedingRules(Payloads.decodeBreedingRules(bytes))));
     }
 
     @Test void relativesRepliesKeepTheModsCap() {

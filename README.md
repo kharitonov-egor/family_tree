@@ -133,6 +133,8 @@ Minecraft treats every camel as tamed, and skeleton trap horses are tamed withou
 
 Choose **Breeding planner** at the top of the browser, or select an animal in the tree and choose **Plan breeding**. For horses, donkeys, mules, and llamas, the planner shows each foal stat's lowest, most likely, and highest value and the chance the foal beats both parents, computed exactly from Minecraft's breeding code. It also lists variant odds for sheep, axolotls, mooshrooms, pandas, horses, rabbits, and other species, names how the two animals are related, and gives the baby's inbreeding coefficient. **Best pairs** ranks a herd's pairs by expected speed, jump, health, chest slots, or an overall score.
 
+Mods and data packs can give the planner their own odds for new animals or changed breeding, as [Breeding rules](docs/breeding-rules.md) explains.
+
 Shift-click a second card in a tree to name how the two animals are related, such as half siblings or first cousins, and light up the link between them. Players without the client mod use `/familytree breed <a> <b>` or **Plan breeding** on a pet's family page in the chest menu.
 
 ![The breeding planner for two half-sibling horses, with each stat's range and chance to beat both parents](docs/breeding-planner.webp)

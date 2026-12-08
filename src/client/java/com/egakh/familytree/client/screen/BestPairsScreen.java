@@ -1,11 +1,13 @@
 package com.egakh.familytree.client.screen;
 
+import com.egakh.familytree.api.StatRule;
 import com.egakh.familytree.breeding.BestPairs;
 import com.egakh.familytree.breeding.BestPairs.Herd;
 import com.egakh.familytree.breeding.BestPairs.Owners;
 import com.egakh.familytree.breeding.BestPairs.Rank;
 import com.egakh.familytree.breeding.BestPairs.Relatives;
 import com.egakh.familytree.breeding.BreedingPlan;
+import com.egakh.familytree.breeding.BreedingRules;
 import com.egakh.familytree.breeding.PlanText;
 import com.egakh.familytree.data.AnimalRecord;
 import com.egakh.familytree.network.payloads.FamilyTreeSnapshotPayload;
@@ -107,16 +109,17 @@ public final class BestPairsScreen extends FamilyTreeScreen {
 
     private void compute() {
         details.clear();
-        outcome = herd == null ? null : BestPairs.rank(adults, options(herd, rank), kinship, LIMIT);
+        BreedingRules rules = BreedingRules.client();
+        outcome = herd == null ? null : BestPairs.rank(adults, options(herd, rank), kinship, LIMIT, rules);
         if (outcome == null) return;
-        for (BestPairs.Ranked pair : outcome.pairs()) details.add(describe(pair));
+        for (BestPairs.Ranked pair : outcome.pairs()) details.add(describe(pair, BestPairs.statRules(pair.first(), pair.second(), rules)));
     }
 
     /** The foal's expected value for each stat, with the chance of beating both parents for the ranked stat. */
-    private List<String> describe(BestPairs.Ranked pair) {
+    private List<String> describe(BestPairs.Ranked pair, Map<Stat, StatRule> ruled) {
         List<String> parts = new ArrayList<>();
         boolean llama = herd == Herd.LLAMA;
-        for (BreedingPlan.StatForecast stat : BreedingPlan.forecasts(pair.first().horseStats(), pair.second().horseStats(), llama)) {
+        for (BreedingPlan.StatForecast stat : BreedingPlan.forecasts(pair.first().horseStats(), pair.second().horseStats(), llama, true, ruled)) {
             if (llama && (stat.stat() == Stat.SPEED || stat.stat() == Stat.JUMP)) continue;
             String value = stat.stat() == Stat.STRENGTH ? String.format(Locale.ROOT, "%.1f", stat.mean()) : stat.stat().format(stat.mean());
             String text = Component.translatable("familytree.stats.short." + PlanText.key(stat.stat()), value).getString();

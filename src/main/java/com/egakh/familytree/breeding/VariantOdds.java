@@ -1,5 +1,6 @@
 package com.egakh.familytree.breeding;
 
+import com.egakh.familytree.api.OffspringVariants;
 import com.egakh.familytree.util.VariantRules;
 
 import java.util.ArrayList;
@@ -18,10 +19,17 @@ public final class VariantOdds {
 
     public record Chance(String variant, double probability) {}
 
-    /** {@code unpredictable} is the share decided by something Family Tree can't know, such as the biome. */
-    public record Group(Kind kind, List<Chance> chances, double unpredictable) {}
+    /**
+     * {@code unpredictable} is the share decided by something Family Tree can't know. {@code biome} says the biome
+     * decides it; a breeding rule's share can come from anything.
+     */
+    public record Group(Kind kind, List<Chance> chances, double unpredictable, boolean biome) {
+        public Group(Kind kind, List<Chance> chances, double unpredictable) {
+            this(kind, chances, unpredictable, true);
+        }
+    }
 
-    public enum Note { NONE, FROG_BIOME, RABBIT_BIOME, MODDED, UNKNOWN_PARENT }
+    public enum Note { NONE, FROG_BIOME, RABBIT_BIOME, MODDED, UNKNOWN_PARENT, RULE }
 
     public record Result(List<Group> groups, Note note) {
         static final Result NOTHING = new Result(List.of(), Note.NONE);
@@ -95,6 +103,26 @@ public final class VariantOdds {
                     RABBIT_BIOME), Note.RABBIT_BIOME);
             default -> eitherParent(Kind.VARIANT, variantA, variantB);
         };
+    }
+
+    /** A breeding rule's weights as odds, or null when a weight is negative, not finite, or every weight is zero. */
+    static Result fromRule(String species, OffspringVariants rule) {
+        Map<String, Double> weights = rule.weights();
+        double other = rule.unpredictable();
+        if (weights == null || weights.size() > DataRules.MAX_OUTCOMES || !Double.isFinite(other) || other < 0) return null;
+        double total = other;
+        for (Map.Entry<String, Double> entry : weights.entrySet()) {
+            String variant = entry.getKey();
+            Double weight = entry.getValue();
+            if (variant == null || variant.isBlank() || variant.length() > DataRules.MAX_NAME
+                    || weight == null || !Double.isFinite(weight) || weight < 0) return null;
+            total += weight;
+        }
+        if (!(total > 0) || !Double.isFinite(total)) return null;
+        List<Chance> chances = new ArrayList<>();
+        for (Map.Entry<String, Double> entry : weights.entrySet()) chances.add(new Chance(entry.getKey(), entry.getValue() / total));
+        Kind kind = VariantRules.SHEEP.equals(species) ? Kind.WOOL : Kind.VARIANT;
+        return Result.of(new Group(kind, sorted(merge(chances.toArray(new Chance[0]))), other / total, false), Note.RULE);
     }
 
     public static String mixedWool(String a, String b) {

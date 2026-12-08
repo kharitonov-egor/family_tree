@@ -47,6 +47,7 @@ public final class PlanLines {
         }
         for (var pet : plan.missingStats) stats.add(new Line(tr(language, "familytree.planner.stats.unknown", pet.name()), true));
         if (plan.fixedStats) stats.add(new Line(tr(language, "familytree.planner.stats.camel"), true));
+        if (plan.ruledStats) stats.add(new Line(tr(language, "familytree.planner.stats.rule"), true));
         if (!stats.isEmpty()) sections.add(stats);
         for (VariantOdds.Group group : plan.variants.groups())
             sections.add(List.of(new Line(group(language, plan.foalSpecies.get(0), group), false)));
@@ -87,7 +88,8 @@ public final class PlanLines {
         }
         if (group.unpredictable() > 0) {
             if (!first) list.append(", ");
-            list.append(tr(language, "familytree.planner.variant.biome_share", percent(group.unpredictable())));
+            list.append(tr(language, group.biome() ? "familytree.planner.variant.biome_share" : "familytree.planner.variant.other_share",
+                    percent(group.unpredictable())));
         }
         return tr(language, "familytree.plan.variant",
                 tr(language, "familytree.planner.variant." + group.kind().name().toLowerCase(Locale.ROOT)), list);
@@ -102,7 +104,7 @@ public final class PlanLines {
 
     private static Text label(String language, String species, VariantOdds.Kind kind, String variant) {
         Text label = switch (kind) {
-            case WOOL -> Text.vanilla("color.minecraft." + variant);
+            case WOOL -> VanillaLang.has("color.minecraft." + variant) ? Text.vanilla("color.minecraft." + variant) : null;
             case COAT -> ownOrHumanized(language, "familytree.variant.horse." + variant, variant);
             case MARKINGS -> ownOrHumanized(language, "familytree.variant.markings." + variant, variant);
             case LOOK, VARIANT -> GameText.variant(language, species, variant);
@@ -123,6 +125,7 @@ public final class PlanLines {
             case RABBIT_BIOME -> "familytree.planner.note.rabbit";
             case MODDED -> "familytree.planner.note.modded";
             case UNKNOWN_PARENT -> "familytree.planner.note.unknown_parent";
+            case RULE -> "familytree.planner.note.rule";
         };
     }
 

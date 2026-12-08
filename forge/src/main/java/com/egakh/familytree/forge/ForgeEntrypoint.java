@@ -1,6 +1,7 @@
 package com.egakh.familytree.forge;
 
 import com.egakh.familytree.FamilyTreeMod;
+import com.egakh.familytree.breeding.BreedingRuleLoader;
 import com.egakh.familytree.command.FamilyTreeCommand;
 import com.egakh.familytree.event.PetLifecycleListeners;
 import com.egakh.familytree.interaction.LinkingTool;
@@ -13,6 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.OnDatapackSyncEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
@@ -43,7 +45,13 @@ public final class ForgeEntrypoint {
         events.addListener(permissions::loggedOut);
         ServerPetAccess.configure(permissions);
         events.addListener((RegisterCommandsEvent event) -> FamilyTreeCommand.register(event.getDispatcher()));
-        events.addListener((ServerStartingEvent event) -> FamilyTreeServerSettings.load());
+        events.addListener((ServerStartingEvent event) -> {
+            FamilyTreeServerSettings.load();
+            BreedingRuleLoader.load(event.getServer());
+        });
+        events.addListener((OnDatapackSyncEvent event) -> {
+            if (event.getPlayer() == null) BreedingRuleLoader.load(event.getPlayerList().getServer());
+        });
         events.addListener(EventPriority.LOWEST, (EntityJoinLevelEvent event) -> {
             if (event.getLevel() instanceof ServerLevel level) PetLifecycleListeners.onLoad(event.getEntity(), level);
         });

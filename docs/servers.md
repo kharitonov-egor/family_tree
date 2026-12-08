@@ -116,6 +116,8 @@ When they disagree, Family Tree decides in this order and stops at the first mat
 
 The settings file is the server owner's, so it wins over a modpack's tags. Like the settings, tags only decide which new animals join. They never remove history.
 
+A datapack can also give the breeding planner its own variant and stat odds from `data/<namespace>/familytree/breeding_rules/*.json`. [Breeding rules](breeding-rules.md) describes the format.
+
 ## Tested servers
 
 Each loader ran a real dedicated server with two offline clients joined at once: Alice with the client mod and Bob with an unmodded client. The server console summoned owned wolves and horses, set two animals in love for each player, and let vanilla AI breed them. LuckPerms nodes were set from the console while both players were online.

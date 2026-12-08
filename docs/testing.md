@@ -120,6 +120,23 @@ The horse runner tames two vanilla horses, feeds them golden carrots, and waits 
 
 The planner runner fences five pens and breeds seven horses, a donkey, and two llamas through four generations with golden carrots, hay bales, and vanilla AI breeding. Between rounds it moves each planned pair into a pen, resets breeding cooldowns, and grows and tames the foals so they can breed in the next round. The game picks every stat. The runner checks each foal's recorded stats against the planner's range for its actual parents and fails if one falls outside. `planner-result.txt` lists every foal with its range, most likely value, and chance to beat both parents, and counts how many foals beat both parents next to the planner's expected count. The runner then selects one card in the tree and Shift-clicks another through the screen's own click handling, opens the planner from **Plan breeding**, checks that the pair are half siblings, opens **Best pairs** and its top pair, plans a mule and a llama pair, and runs `/familytree breed`. Last, it opens `/familytree menu` and clicks Quill, **Plan breeding**, and Sorrel with real inventory clicks, and checks that the plan opens as a book. Each step's screen goes into `screenshots/`, and `planner-clip-*.png` frames cover the planner walk-through at ten frames a second.
 
+```sh
+./gradlew :26.3:runDemo -Pdemo -Prules
+```
+
+The breeding rules runner stages two horses with fixed speed, jump, and health and two named frogs, then captures the planner for both pairs, **Best pairs**, and pages of the chest menu's plan book as `rules-*.png`. Fixed stats make its screenshots comparable between builds. Run it once without rules and once with a [breeding rule](breeding-rules.md) data pack in the demo world's `datapacks/` folder. A pack with these three files under `data/demo/familytree/breeding_rules/` changes both captures, and the server should skip `broken.json` with a warning:
+
+```text
+# frogs.json
+{ "species": "minecraft:frog", "variants": [{ "parents": ["*", "*"], "offspring": { "$parents": 2, "$other": 1 } }] }
+# horses.json
+{ "species": "minecraft:horse", "stats": { "speed": { "type": "uniform", "min": 0.2, "max": 0.45 } } }
+# broken.json
+{ "species": "minecraft:horse", "variants": [{ "parents": ["*", "*"], "offspring": { "white/none": -1 } }] }
+```
+
+Give the pack a `pack.mcmeta` whose format matches the game version, such as `{"pack": {"description": "Breeding rule demo", "min_format": 121, "max_format": 121}}` for 26.3.
+
 On Linux without a free display, run the client under Xvfb: `xvfb-run -a -s "-screen 0 1600x1000x24" ./gradlew ...`. Unset `WAYLAND_DISPLAY` first so the window cannot open on a desktop session. Minecraft 26.3 opens its window through SDL; set `SDL_VIDEO_DRIVER=x11` so SDL uses Xvfb. To test GUI scale 4, set `guiScale:4` in the run directory's `options.txt`. Fabric runners take `-PdemoWindow=1280x720` for a smaller window. Minecraft lowers the GUI scale until the screen is at least 320x240, so 1280x720 runs at scale 3 even with `guiScale:4`. Before trusting a run, read `DISPLAY` from the game process's `/proc/<pid>/environ` to confirm it uses the Xvfb display.
 
 ## Mount appraisal

@@ -263,6 +263,7 @@ if (project.hasProperty('demo')) {
                 vmArg "-Dfamilytree.demo.gameplay=${project.hasProperty('gameplay')}"
                 vmArg "-Dfamilytree.demo.horses=${project.hasProperty('horses')}"
                 vmArg "-Dfamilytree.demo.planner=${project.hasProperty('planner')}"
+                vmArg "-Dfamilytree.demo.rules=${project.hasProperty('rules')}"
                 vmArg "-Dfamilytree.demo.animals=${project.hasProperty('animals')}"
                 vmArg "-Dfamilytree.demo.farm=${project.hasProperty('farm')}"
                 vmArg "-Dfamilytree.demo.media=${project.hasProperty('media')}"

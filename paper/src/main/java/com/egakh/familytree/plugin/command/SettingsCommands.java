@@ -32,6 +32,7 @@ final class SettingsCommands {
             return;
         }
         plugin.command().registerAliases(plugin.settings().commandAliases());
+        plugin.reloadBreedingRules();
         plugin.bridge().update();
         plugin.chat().send(sender, "familytree.reload.done", FILE);
         plugin.chat().send(sender, plugin.chat().tr(sender, SettingProblem.summaryKey(problems.size()), problems.size())

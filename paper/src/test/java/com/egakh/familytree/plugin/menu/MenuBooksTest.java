@@ -1,6 +1,7 @@
 package com.egakh.familytree.plugin.menu;
 
 import com.egakh.familytree.breeding.BreedingPlan;
+import com.egakh.familytree.breeding.BreedingRules;
 import com.egakh.familytree.data.AnimalRecord;
 import com.egakh.familytree.menu.MenuText;
 import com.egakh.familytree.plugin.text.Text;
@@ -23,7 +24,7 @@ class MenuBooksTest {
     @Test
     void aWolfPlanFitsTwoPagesAndNamesTheCoats() {
         AnimalRecord pepper = wolf(1, "Pepper", "minecraft:pale"), ziggy = wolf(2, "Ziggy", "minecraft:woods");
-        BreedingPlan plan = new BreedingPlan(pepper, ziggy, new Kinship(Map.of(pepper.id(), pepper, ziggy.id(), ziggy)));
+        BreedingPlan plan = new BreedingPlan(pepper, ziggy, new Kinship(Map.of(pepper.id(), pepper, ziggy.id(), ziggy)), BreedingRules.server());
         for (String language : List.of("en_us", "de_de", "ja_jp")) {
             List<Text> pages = PlanBook.pages(language, plan);
             assertTrue(pages.size() <= 2, language + ": " + pages.size() + " pages");
