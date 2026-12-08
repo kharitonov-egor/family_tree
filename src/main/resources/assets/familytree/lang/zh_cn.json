@@ -577,7 +577,7 @@
   "familytree.appraisal.jump": "跳跃 %s格",
   "familytree.appraisal.health": "生命值 %s♥",
   "familytree.appraisal.strength": "储物 %s槽位",
-  "familytree.appraisal.range": "范围的%s%%",
+  "familytree.appraisal.range": "(%s%%)",
   "familytree.appraisal.fixed": "（所有骆驼都相同）",
   "familytree.help.appraisal": "看向或骑乘马、驴、骡、羊驼或骆驼时，动作栏会显示它的速度、跳跃和生命值。▲ 表示高于双亲，▼ 表示低于双亲。百分比表示该属性在该物种最低值到最高值之间的位置。可以在设置中关闭。"
 }

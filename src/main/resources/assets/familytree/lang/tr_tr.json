@@ -577,7 +577,7 @@
   "familytree.appraisal.jump": "Zıplama %s blok",
   "familytree.appraisal.health": "Sağlık %s ♥",
   "familytree.appraisal.strength": "Yük %s yuva",
-  "familytree.appraisal.range": "aralığın %%%s kadarı",
+  "familytree.appraisal.range": "(%%%s)",
   "familytree.appraisal.fixed": "(her devede aynı)",
   "familytree.help.appraisal": "Bir ata, eşeğe, katıra, lamaya veya deveye bakın ya da binin; hızı, zıplaması ve sağlığı eylem çubuğunda görünür. ▲ iki ebeveynden de yüksek, ▼ ikisinden de düşük demektir. Yüzde, değerin türün en düşük ve en yüksek değeri arasında nerede olduğunu gösterir. Bunu Ayarlar'dan kapatabilirsiniz."
 }

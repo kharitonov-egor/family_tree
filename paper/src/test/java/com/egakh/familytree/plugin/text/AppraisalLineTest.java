@@ -29,7 +29,7 @@ class AppraisalLineTest {
         Text line = AppraisalLine.line("en_us", MountAppraisal.of("minecraft:horse", new HorseStats(0.25, 0.70, 26.0, null), SIRE, DAM));
         assertTrue(green(line));
         String plain = line.plain(key -> key);
-        assertTrue(plain.startsWith("Speed 10.8 b/s ▲ 61% of range"), plain);
+        assertTrue(plain.startsWith("Speed 10.8 b/s ▲ (61%)"), plain);
     }
 
     @Test void aFoalThatDidNotBeatBothParentsShowsNoGreen() {

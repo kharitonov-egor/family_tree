@@ -577,7 +577,7 @@
   "familytree.appraisal.jump": "Прыжок %s бл.",
   "familytree.appraisal.health": "Здоровье %s ♥",
   "familytree.appraisal.strength": "Груз %s яч.",
-  "familytree.appraisal.range": "%s%% диапазона",
+  "familytree.appraisal.range": "(%s%%)",
   "familytree.appraisal.fixed": "(у всех верблюдов одинаково)",
   "familytree.help.appraisal": "Посмотрите на лошадь, осла, мула, ламу или верблюда или сядьте на них, чтобы увидеть скорость, прыжок и здоровье в строке действий. ▲ значит выше, чем у обоих родителей, ▼ ниже, чем у обоих. Процент показывает, где значение находится между минимумом и максимумом для вида. Это можно отключить в настройках."
 }

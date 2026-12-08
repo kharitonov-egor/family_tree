@@ -577,7 +577,7 @@
   "familytree.appraisal.jump": "Saut %s blocs",
   "familytree.appraisal.health": "Vie %s ♥",
   "familytree.appraisal.strength": "Stockage %s empl.",
-  "familytree.appraisal.range": "%s %% de la plage",
+  "familytree.appraisal.range": "(%s %%)",
   "familytree.appraisal.fixed": "(identique pour tous les dromadaires)",
   "familytree.help.appraisal": "Regardez ou montez un cheval, un âne, une mule, un lama ou un dromadaire pour voir sa vitesse, son saut et sa vie dans la barre d'action. ▲ signifie plus haut que les deux parents et ▼ plus bas que les deux. Le pourcentage indique où se situe une stat entre le minimum et le maximum de son espèce. Vous pouvez le désactiver dans les paramètres."
 }

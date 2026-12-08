@@ -577,7 +577,7 @@
   "familytree.appraisal.jump": "Стрибок %s бл.",
   "familytree.appraisal.health": "Здоров’я %s ♥",
   "familytree.appraisal.strength": "Вантаж %s сл.",
-  "familytree.appraisal.range": "%s%% діапазону",
+  "familytree.appraisal.range": "(%s%%)",
   "familytree.appraisal.fixed": "(у всіх верблюдів однаково)",
   "familytree.help.appraisal": "Подивіться на коня, віслюка, мула, ламу чи верблюда або сядьте на них, щоб побачити швидкість, стрибок і здоров’я в рядку дій. ▲ означає вище, ніж в обох батьків, ▼ нижче, ніж в обох. Відсоток показує, де значення лежить між мінімумом і максимумом для виду. Це можна вимкнути в налаштуваннях."
 }

@@ -577,7 +577,7 @@
   "familytree.appraisal.jump": "跳躍 %sブロック",
   "familytree.appraisal.health": "体力 %s♥",
   "familytree.appraisal.strength": "収納 %sスロット",
-  "familytree.appraisal.range": "範囲の%s%%",
+  "familytree.appraisal.range": "(%s%%)",
   "familytree.appraisal.fixed": "（ラクダはすべて同じ）",
   "familytree.help.appraisal": "ウマ、ロバ、ラバ、ラマ、ラクダを見るか乗ると、速度・跳躍力・体力がアクションバーに表示されます。▲は両親より高く、▼は両親より低いことを示します。パーセントは、その種の最低値から最高値までのどこにあるかを示します。設定でオフにできます。"
 }

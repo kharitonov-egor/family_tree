@@ -577,7 +577,7 @@
   "familytree.appraisal.jump": "Salto %s bloques",
   "familytree.appraisal.health": "Salud %s ♥",
   "familytree.appraisal.strength": "Carga %s espacios",
-  "familytree.appraisal.range": "%s%% del rango",
+  "familytree.appraisal.range": "(%s%%)",
   "familytree.appraisal.fixed": "(igual en todos los camellos)",
   "familytree.help.appraisal": "Mira o monta un caballo, burro, mula, llama o camello para ver su velocidad, salto y salud en la barra de acción. ▲ significa más alto que ambos padres y ▼ más bajo que ambos. El porcentaje indica dónde está cada valor entre el mínimo y el máximo de su especie. Puedes desactivarlo en Ajustes."
 }

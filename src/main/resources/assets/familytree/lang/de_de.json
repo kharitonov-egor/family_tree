@@ -577,7 +577,7 @@
   "familytree.appraisal.jump": "Sprung %s Blöcke",
   "familytree.appraisal.health": "Gesundheit %s ♥",
   "familytree.appraisal.strength": "Lager %s Plätze",
-  "familytree.appraisal.range": "%s %% der Spanne",
+  "familytree.appraisal.range": "(%s %%)",
   "familytree.appraisal.fixed": "(bei jedem Kamel gleich)",
   "familytree.help.appraisal": "Sieh ein Pferd, einen Esel, ein Maultier, ein Lama oder ein Kamel an oder reite darauf, um Tempo, Sprunghöhe und Gesundheit in der Aktionsleiste zu sehen. ▲ heißt höher als beide Eltern, ▼ niedriger als beide. Der Prozentwert zeigt, wo ein Wert zwischen dem niedrigsten und dem höchsten Wert seiner Art liegt. Du kannst das in den Einstellungen ausschalten."
 }

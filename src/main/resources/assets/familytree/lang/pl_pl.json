@@ -577,7 +577,7 @@
   "familytree.appraisal.jump": "Skok %s bloku",
   "familytree.appraisal.health": "Zdrowie %s ♥",
   "familytree.appraisal.strength": "Ładunek: sloty %s",
-  "familytree.appraisal.range": "%s%% zakresu",
+  "familytree.appraisal.range": "(%s%%)",
   "familytree.appraisal.fixed": "(takie same u każdego wielbłąda)",
   "familytree.help.appraisal": "Spójrz na konia, osła, muła, lamę lub wielbłąda albo dosiądź go, aby zobaczyć jego szybkość, skok i zdrowie na pasku akcji. ▲ oznacza wartość wyższą niż u obojga rodziców, a ▼ niższą niż u obojga. Procent pokazuje, gdzie wartość leży między najniższą a najwyższą możliwą dla gatunku. Możesz to wyłączyć w ustawieniach."
 }

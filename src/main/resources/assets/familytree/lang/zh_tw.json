@@ -577,7 +577,7 @@
   "familytree.appraisal.jump": "跳躍 %s 格",
   "familytree.appraisal.health": "生命值 %s ♥",
   "familytree.appraisal.strength": "儲物 %s 欄位",
-  "familytree.appraisal.range": "範圍的 %s%%",
+  "familytree.appraisal.range": "(%s%%)",
   "familytree.appraisal.fixed": "（所有駱駝都相同）",
   "familytree.help.appraisal": "看向或騎乘馬、驢、騾、羊駝或駱駝時，動作列會顯示牠的速度、跳躍和生命值。▲ 表示高於雙親，▼ 表示低於雙親。百分比表示該屬性在該物種最低值到最高值之間的位置。可以在設定中關閉。"
 }

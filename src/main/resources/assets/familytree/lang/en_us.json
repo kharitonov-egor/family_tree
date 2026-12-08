@@ -577,7 +577,7 @@
   "familytree.appraisal.jump": "Jump %s blocks",
   "familytree.appraisal.health": "Health %s ♥",
   "familytree.appraisal.strength": "Storage %s slots",
-  "familytree.appraisal.range": "%s%% of range",
+  "familytree.appraisal.range": "(%s%%)",
   "familytree.appraisal.fixed": "(same for every camel)",
   "familytree.help.appraisal": "Look at or ride a horse, donkey, mule, llama, or camel to see its speed, jump, and health in the action bar. ▲ means higher than both parents and ▼ lower than both. The percentage shows where a stat sits between the lowest and highest its species can have. You can turn this off in Settings."
 }
