@@ -100,7 +100,7 @@ All new player-facing text uses translation keys in `assets/familytree/lang/en_u
 
 ## Paper and Spigot plugin
 
-`paper/` is a separate Gradle build for one plugin jar that runs on Spigot, Paper, and Paper forks from 1.20.1 to 26.3. `docs/plugin.md` records why it uses only the Bukkit API. Build it with `./gradlew -p paper build`; `buildAll` runs that too.
+`paper/` is a separate Gradle build for one plugin jar that runs on Spigot, Paper, and Paper forks from 1.20.1 to 26.4. `docs/plugin.md` records why it uses only the Bukkit API. Build it with `./gradlew -p paper build`; `buildAll` runs that too.
 
 - It compiles the Minecraft-free classes listed in `sharedJava` in `paper/build.gradle` straight from `src/main/java`, against its own `AnimalRecord` and `HorseStats` with the same methods. Keep those files free of Minecraft imports. When a shared class needs a new record method, add it to `paper/src/main/java/com/egakh/familytree/data/` too.
 - `storage/RecordNbt.java` mirrors `AnimalRecord.CODEC` field for field. A new saved field goes into its `KNOWN` set, `encode`, and `decode`. `StoreCompatibilityTest` reads files the mod wrote and must write back the same NBT.

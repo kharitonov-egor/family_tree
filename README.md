@@ -233,7 +233,7 @@ Owners and server operators can locate or edit their pets. Linking two parents r
 
 ## Paper and Spigot servers
 
-Servers that run Paper, Spigot, or Purpur can use the Family Tree plugin instead of the mod. It is one jar, tested on ten Minecraft versions from 1.20.1 to 26.3, and players install nothing. [Family Tree for Paper and Spigot](docs/plugin.md) covers installing it, the tested versions, and how it differs from the mod.
+Servers that run Paper, Spigot, or Purpur can use the Family Tree plugin instead of the mod. It is one jar, tested on eleven Minecraft versions from 1.20.1 to 26.4, and players install nothing. [Family Tree for Paper and Spigot](docs/plugin.md) covers installing it, the tested versions, and how it differs from the mod.
 
 - It records the same animals, with the same `/familytree` commands, chest menus, permission nodes, settings, and 15 languages.
 - It keeps history in the mod's `familytree.dat`, so a world keeps its families when it moves between the mod and the plugin.
