@@ -1,11 +1,19 @@
 package com.egakh.familytree.plugin.text;
 
 import com.egakh.familytree.breeding.BreedingPlan;
+import com.egakh.familytree.breeding.BreedingRules;
+import com.egakh.familytree.breeding.DataRules;
 import com.egakh.familytree.data.AnimalRecord;
 import com.egakh.familytree.data.HorseStats;
 import com.egakh.familytree.util.Kinship;
+import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import java.net.URL;
+import java.net.URLClassLoader;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -26,7 +34,7 @@ class PlanLinesTest {
         AnimalRecord quill = horse(3, "Quill", mother.id(), father.id(), new HorseStats(0.25, 0.7, 26.0, null));
         AnimalRecord sorrel = horse(4, "Sorrel", mother.id(), father.id(), new HorseStats(0.28, 0.75, 27.0, null));
         Map<UUID, AnimalRecord> all = Map.of(mother.id(), mother, father.id(), father, quill.id(), quill, sorrel.id(), sorrel);
-        List<Text> lines = PlanLines.chat("en_us", new BreedingPlan(quill, sorrel, new Kinship(all)));
+        List<Text> lines = PlanLines.chat("en_us", new BreedingPlan(quill, sorrel, new Kinship(all), BreedingRules.server()));
         List<String> plain = lines.stream().map(line -> line.plain(VanillaLang::english)).toList();
         assertTrue(plain.get(0).contains("Quill") && plain.get(0).contains("Sorrel"), plain.get(0));
         assertEquals(Text.Color.YELLOW, lines.get(0).color());
@@ -40,7 +48,7 @@ class PlanLinesTest {
         Map<UUID, AnimalRecord> all = Map.of(
                 ewe, new AnimalRecord(ewe, "minecraft:sheep", "Ewe", false, null, null, 1, 2, false, null, null, null, null, "white", null, null),
                 ram, new AnimalRecord(ram, "minecraft:sheep", "Ram", false, null, null, 1, 2, false, null, null, null, null, "black", null, null));
-        List<String> plain = PlanLines.chat("en_us", new BreedingPlan(all.get(ewe), all.get(ram), new Kinship(all))).stream()
+        List<String> plain = PlanLines.chat("en_us", new BreedingPlan(all.get(ewe), all.get(ram), new Kinship(all), BreedingRules.server())).stream()
                 .map(line -> line.plain(VanillaLang::english)).toList();
         assertTrue(plain.contains("Lamb: Sheep"), plain.toString());
         assertTrue(plain.contains("Lamb's inbreeding coefficient: 0%"), plain.toString());
@@ -53,5 +61,26 @@ class PlanLinesTest {
         assertEquals("0%", PlanLines.percent(0));
         assertEquals("99.9%", PlanLines.percent(0.9996));
         assertEquals("100%", PlanLines.percent(1));
+    }
+
+    @Test void woolFromARuleThatMinecraftDoesntNameIsHumanized(@TempDir Path server) throws Exception {
+        Path lang = Files.createDirectories(server.resolve("assets/minecraft/lang"));
+        Files.writeString(lang.resolve("en_us.json"), "{\"color.minecraft.pink\": \"Pink\"}");
+        DataRules.setServer(DataRules.of(List.of(DataRules.parse("plugin:sheep", JsonParser.parseString(
+                "{\"species\":\"sheep\",\"variants\":[{\"parents\":[\"*\",\"*\"],\"offspring\":{\"pink\":1,\"neon_teal\":1}}]}")))));
+        try (URLClassLoader loader = new URLClassLoader(new URL[] {server.toUri().toURL()}, null)) {
+            VanillaLang.useServerClassLoader(loader);
+            UUID ewe = new UUID(0, 7), ram = new UUID(0, 8);
+            Map<UUID, AnimalRecord> all = Map.of(
+                    ewe, new AnimalRecord(ewe, "minecraft:sheep", "Ewe", false, null, null, 1, 2, false, null, null, null, null, "white", null, null),
+                    ram, new AnimalRecord(ram, "minecraft:sheep", "Ram", false, null, null, 1, 2, false, null, null, null, null, "black", null, null));
+            List<String> plain = PlanLines.chat("en_us", new BreedingPlan(all.get(ewe), all.get(ram), new Kinship(all), BreedingRules.server()))
+                    .stream().map(line -> line.plain(key -> "<" + key + ">")).toList();
+            assertTrue(plain.stream().anyMatch(line -> line.contains("<color.minecraft.pink>") && line.contains("Neon teal")), plain.toString());
+            assertTrue(plain.stream().noneMatch(line -> line.contains("color.minecraft.neon_teal")), plain.toString());
+        } finally {
+            VanillaLang.useServerClassLoader(VanillaLang.class.getClassLoader());
+            DataRules.setServer(DataRules.EMPTY);
+        }
     }
 }

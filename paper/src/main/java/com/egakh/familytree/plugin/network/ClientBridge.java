@@ -1,5 +1,7 @@
 package com.egakh.familytree.plugin.network;
 
+import com.egakh.familytree.breeding.DataRules;
+import com.egakh.familytree.breeding.RuleSync;
 import com.egakh.familytree.data.AnimalRecord;
 import com.egakh.familytree.naming.PetRenaming;
 import com.egakh.familytree.permissions.FamilyTreePermission;
@@ -32,6 +34,8 @@ import java.util.logging.Level;
 public final class ClientBridge implements PluginMessageListener {
     private static final int HEADROOM = 64;
     private final FamilyTreePlugin plugin;
+    private final Map<UUID, DataRules> rulesSent = new HashMap<>();
+    private DataRules rulesTooLarge;
     private boolean registered;
 
     public ClientBridge(FamilyTreePlugin plugin) {
@@ -53,6 +57,8 @@ public final class ClientBridge implements PluginMessageListener {
     }
 
     public void unregister() {
+        rulesSent.clear();
+        rulesTooLarge = null;
         if (!registered) return;
         Bukkit.getMessenger().unregisterOutgoingPluginChannel(plugin);
         Bukkit.getMessenger().unregisterIncomingPluginChannel(plugin);
@@ -77,7 +83,33 @@ public final class ClientBridge implements PluginMessageListener {
     }
 
     public void forget(Player player) {
-        // Cooldowns are per player and cleared by the plugin on quit.
+        rulesSent.remove(player.getUniqueId());
+    }
+
+    /**
+     * The client's planner screen uses the same rules as the plugin's books, as with the mod's {@code BreedingRuleSync}.
+     * Rules that don't fit one plugin message are skipped, so the snapshot after them still goes out.
+     */
+    private void sendBreedingRules(Player player) {
+        if (!player.getListeningPluginChannels().contains(Payloads.BREEDING_RULES)) return;
+        DataRules rules = DataRules.server();
+        RuleSync.Step step = breedingRulesStep(rulesSent.get(player.getUniqueId()), rules, rulesTooLarge, maxMessageBytes());
+        if (step.tooLarge() && rulesTooLarge != rules) {
+            plugin.getLogger().warning("The breeding rules are too large for one plugin message (" + Payloads.BREEDING_RULES_CHARS
+                    + " characters or " + maxMessageBytes() + " bytes), so clients' planner screens use their built-in odds.");
+            rulesTooLarge = rules;
+        }
+        if (step.json() == null) return;
+        send(player, Payloads.BREEDING_RULES, Payloads.encodeBreedingRules(step.json()));
+        rulesSent.put(player.getUniqueId(), step.sent());
+    }
+
+    static RuleSync.Step breedingRulesStep(DataRules sent, DataRules current, DataRules knownTooLarge, int maxBytes) {
+        return RuleSync.next(sent, current, knownTooLarge, json -> fitsOneMessage(json, maxBytes));
+    }
+
+    static boolean fitsOneMessage(String json, int maxBytes) {
+        return json.length() <= Payloads.BREEDING_RULES_CHARS && Payloads.encodeBreedingRules(json).length <= maxBytes;
     }
 
     @Override
@@ -112,8 +144,10 @@ public final class ClientBridge implements PluginMessageListener {
 
     private void open(Player player, Payloads.OpenRequest request) {
         if (denied(player, FamilyTreePermission.USE)) reject(player, request.requestId());
-        else if (plugin.cooldowns().open(player.getUniqueId())) sendSnapshot(player, request.requestId(), request.requestAll());
-        else reject(player, request.requestId());
+        else if (plugin.cooldowns().open(player.getUniqueId())) {
+            sendBreedingRules(player);
+            sendSnapshot(player, request.requestId(), request.requestAll());
+        } else reject(player, request.requestId());
     }
 
     private void discover(Player player, Payloads.OpenRequest request) {

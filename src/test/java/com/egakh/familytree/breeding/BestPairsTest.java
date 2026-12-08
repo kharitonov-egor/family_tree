@@ -34,7 +34,7 @@ class BestPairsTest {
     }
 
     private BestPairs.Outcome rank(Herd herd, Rank rank, Relatives relatives, Owners owners) {
-        return BestPairs.rank(new ArrayList<>(records.values()), new Options(herd, rank, relatives, owners, ME), new Kinship(records), 50);
+        return BestPairs.rank(new ArrayList<>(records.values()), new Options(herd, rank, relatives, owners, ME), new Kinship(records), 50, BreedingRules.server());
     }
 
     private static Set<String> names(BestPairs.Ranked pair) {

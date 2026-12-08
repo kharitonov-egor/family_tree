@@ -36,8 +36,11 @@ public final class Payloads {
     public static final String WAYPOINT_RESULT = "familytree:waypoint_result_v1";
     public static final String RELATIVES_RESULT = "familytree:relatives_result_v1";
     public static final String APPRAISAL_RESULT = "familytree:appraisal_result_v1";
+    public static final String BREEDING_RULES = "familytree:breeding_rules_v1";
     public static final List<String> INCOMING = List.of(OPEN, DISCOVER, LOCATE, RENAME, LINK, WAYPOINT, RELATIVES, APPRAISAL);
-    public static final List<String> OUTGOING = List.of(SNAPSHOT, RENAME_RESULT, LINK_RESULT, WAYPOINT_RESULT, RELATIVES_RESULT, APPRAISAL_RESULT);
+    public static final List<String> OUTGOING = List.of(SNAPSHOT, RENAME_RESULT, LINK_RESULT, WAYPOINT_RESULT, RELATIVES_RESULT, APPRAISAL_RESULT, BREEDING_RULES);
+    /** The mod's {@code BreedingRulesPayload.MAX_CHARS}. */
+    public static final int BREEDING_RULES_CHARS = 262144;
     static final int MAX_PAGE_RECORDS = 8192;
     private static final int WAYPOINT_TEXT = 256;
     private static final int RELATIVES_TEXT = 256;
@@ -170,6 +173,14 @@ public final class Payloads {
     public static byte[] encodeWaypointResult(WaypointResult result) {
         return new Wire.Writer().uuid(result.requestId()).varInt(result.status()).string(result.name(), WAYPOINT_TEXT)
                 .string(result.dimension(), WAYPOINT_TEXT).longValue(result.position()).bytes();
+    }
+
+    public static byte[] encodeBreedingRules(String json) {
+        return new Wire.Writer().string(json, BREEDING_RULES_CHARS).bytes();
+    }
+
+    public static String decodeBreedingRules(byte[] bytes) {
+        return new Wire.Reader(bytes).string(BREEDING_RULES_CHARS);
     }
 
     public static byte[] encodeRelativesResult(RelativesResult result) {

@@ -8,6 +8,7 @@ import com.egakh.familytree.event.PetLifecycleListeners;
 import com.egakh.familytree.interaction.LinkingTool;
 import com.egakh.familytree.FamilyTreeMod;
 import com.egakh.familytree.breeding.BreedingPlan;
+import com.egakh.familytree.breeding.BreedingRules;
 import com.egakh.familytree.breeding.PlanText;
 import com.egakh.familytree.util.Kinship;
 import com.egakh.familytree.menu.Menus;
@@ -273,7 +274,7 @@ public final class FamilyTreeCommand {
         if (second == null) return 0;
         java.util.Map<java.util.UUID, AnimalRecord> visible = new java.util.HashMap<>();
         for (AnimalRecord record : state.all()) if (ServerPetAccess.canView(source, record)) visible.put(record.id(), record);
-        BreedingPlan plan = new BreedingPlan(first, second, new Kinship(visible));
+        BreedingPlan plan = new BreedingPlan(first, second, new Kinship(visible), BreedingRules.server());
         for (Component line : PlanText.lines(plan)) ServerText.success(source, () -> line, false);
         return plan.canBreed ? 1 : 0;
     }

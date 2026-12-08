@@ -1,6 +1,7 @@
 package com.egakh.familytree.neoforge;
 
 import com.egakh.familytree.FamilyTreeMod;
+import com.egakh.familytree.breeding.BreedingRuleLoader;
 import com.egakh.familytree.command.FamilyTreeCommand;
 import com.egakh.familytree.event.PetLifecycleListeners;
 import com.egakh.familytree.interaction.LinkingTool;
@@ -18,6 +19,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
@@ -42,7 +44,13 @@ public final class NeoForgeEntrypoint {
         NeoForge.EVENT_BUS.addListener(permissions::loggedOut);
         ServerPetAccess.configure(permissions);
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> FamilyTreeCommand.register(event.getDispatcher()));
-        NeoForge.EVENT_BUS.addListener((ServerStartingEvent event) -> FamilyTreeServerSettings.load());
+        NeoForge.EVENT_BUS.addListener((ServerStartingEvent event) -> {
+            FamilyTreeServerSettings.load();
+            BreedingRuleLoader.load(event.getServer());
+        });
+        NeoForge.EVENT_BUS.addListener((OnDatapackSyncEvent event) -> {
+            if (event.getPlayer() == null) BreedingRuleLoader.load(event.getPlayerList().getServer());
+        });
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (EntityJoinLevelEvent event) -> {
             if (event.getLevel() instanceof ServerLevel level) PetLifecycleListeners.onLoad(event.getEntity(), level);
         });
@@ -87,6 +95,7 @@ public final class NeoForgeEntrypoint {
         registrar.playToServer(WaypointRequest.TYPE, WaypointRequest.STREAM_CODEC, (packet, context) ->
                 FamilyTreePackets.waypoint(packet, (ServerPlayer) context.player()));
         registrar.playToClient(RelativesResult.TYPE, RelativesResult.STREAM_CODEC, (packet, context) -> context.enqueueWork(() -> LegacyClientPackets.receive(packet)));
+        registrar.playToClient(BreedingRulesPayload.TYPE, BreedingRulesPayload.STREAM_CODEC, (packet, context) -> context.enqueueWork(() -> LegacyClientPackets.receive(packet)));
         registrar.playToServer(RelativesRequest.TYPE, RelativesRequest.STREAM_CODEC, (packet, context) ->
                 FamilyTreePackets.relatives(packet, (ServerPlayer) context.player()));
         registrar.playToClient(AppraisalResult.TYPE, AppraisalResult.STREAM_CODEC, (packet, context) -> context.enqueueWork(() -> LegacyClientPackets.receive(packet)));

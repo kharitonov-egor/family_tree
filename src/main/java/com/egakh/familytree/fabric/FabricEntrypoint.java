@@ -2,6 +2,7 @@ package com.egakh.familytree.fabric;
 
 import com.egakh.familytree.FamilyTreeMod;
 import com.egakh.familytree.appraisal.MountAppraisals;
+import com.egakh.familytree.breeding.BreedingRuleLoader;
 import com.egakh.familytree.command.FamilyTreeCommand;
 import com.egakh.familytree.data.SaveNotice;
 import com.egakh.familytree.event.PetLifecycleListeners;
@@ -45,6 +46,7 @@ public final class FabricEntrypoint implements ModInitializer {
         PayloadTypeRegistry.clientboundPlay().register(WaypointResult.TYPE, WaypointResult.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(RelativesResult.TYPE, RelativesResult.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(AppraisalResult.TYPE, AppraisalResult.STREAM_CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(BreedingRulesPayload.TYPE, BreedingRulesPayload.STREAM_CODEC);
         //?} else {
         /*ServerTransport.configure((player, type) -> ServerPlayNetworking.canSend(player, type.id()),
                 (player, packet) -> ServerPlayNetworking.send(player, packet.type().id(), PayloadCodecs.encode(packet)));
@@ -54,6 +56,7 @@ public final class FabricEntrypoint implements ModInitializer {
         PayloadCodecs.register(WaypointResult.TYPE, WaypointResult.STREAM_CODEC);
         PayloadCodecs.register(RelativesResult.TYPE, RelativesResult.STREAM_CODEC);
         PayloadCodecs.register(AppraisalResult.TYPE, AppraisalResult.STREAM_CODEC);
+        PayloadCodecs.register(BreedingRulesPayload.TYPE, BreedingRulesPayload.STREAM_CODEC);
         *///?}
         register(LinkParentsRequest.TYPE, LinkParentsRequest.STREAM_CODEC, FamilyTreePackets::link);
         register(OpenFamilyTreeRequest.TYPE, OpenFamilyTreeRequest.STREAM_CODEC, FamilyTreePackets::open);
@@ -68,7 +71,13 @@ public final class FabricEntrypoint implements ModInitializer {
         ServerEntityEvents.ENTITY_UNLOAD.register(PetLifecycleListeners::onUnload);
         ServerLivingEntityEvents.AFTER_DEATH.register(PetLifecycleListeners::onDeath);
         UseEntityCallback.EVENT.register(LinkingTool::onUseEntity);
-        ServerLifecycleEvents.SERVER_STARTING.register(server -> FamilyTreeServerSettings.load());
+        ServerLifecycleEvents.SERVER_STARTING.register(server -> {
+            FamilyTreeServerSettings.load();
+            BreedingRuleLoader.load(server);
+        });
+        ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> {
+            if (success) BreedingRuleLoader.load(server);
+        });
         //? if >26.3 {
         /*ServerPetAccess.configureCommandRequirements((permission, requirement) -> net.fabricmc.fabric.api.permission.v1.PermissionPredicates.custom(
                 context -> commandSource(context) instanceof net.minecraft.commands.CommandSourceStack source && requirement.test(source),

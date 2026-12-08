@@ -2,6 +2,7 @@ package com.egakh.familytree.menu;
 
 import com.egakh.familytree.breeding.BreedingPair;
 import com.egakh.familytree.breeding.BreedingPlan;
+import com.egakh.familytree.breeding.BreedingRules;
 import com.egakh.familytree.command.FamilyTreeCommand;
 import com.egakh.familytree.data.AnimalRecord;
 import com.egakh.familytree.data.FamilyTreeState;
@@ -536,7 +537,7 @@ final class MenuSession {
             AnimalRecord record = view(id);
             if (record != null) shown.put(id, record);
         }
-        Menus.openBook(player, PlanBook.build(language(), new BreedingPlan(pet, mate, new Kinship(shown))));
+        Menus.openBook(player, PlanBook.build(language(), new BreedingPlan(pet, mate, new Kinship(shown), BreedingRules.server())));
     }
 
     // Parent picker

@@ -1,5 +1,6 @@
 package com.egakh.familytree.plugin;
 
+import com.egakh.familytree.breeding.DataRules;
 import com.egakh.familytree.permissions.FamilyTreePermission;
 import com.egakh.familytree.plugin.command.FamilyTreeCommand;
 import com.egakh.familytree.plugin.menu.MenuManager;
@@ -57,6 +58,7 @@ public final class FamilyTreePlugin extends JavaPlugin implements Listener {
     public void onEnable() {
         VanillaLang.useServerClassLoader(getServer().getClass().getClassLoader());
         reloadSettings();
+        reloadBreedingRules();
         renderer = TextRenderer.detect(getLogger());
         access = new Access(this::settings);
         chat = new Chat(renderer, this::settings,
@@ -100,6 +102,7 @@ public final class FamilyTreePlugin extends JavaPlugin implements Listener {
         if (menus != null) menus.closeAll();
         if (bridge != null) bridge.unregister();
         if (linkingStick != null) linkingStick.clear();
+        DataRules.setServer(DataRules.EMPTY);
         if (saves == null) return;
         save();
         try {
@@ -126,6 +129,10 @@ public final class FamilyTreePlugin extends JavaPlugin implements Listener {
         for (SettingProblem problem : loaded.problems())
             getLogger().warning(PluginSettings.FILE_NAME + ": " + Messages.plain(LangTables.DEFAULT, problem.message(), problem.arguments()));
         return loaded.problems();
+    }
+
+    public void reloadBreedingRules() {
+        DataRules.setServer(BreedingRuleFolder.load(getDataFolder().toPath(), getLogger()));
     }
 
     /** Encodes on the main thread, then writes on the save thread after any older write still queued. */

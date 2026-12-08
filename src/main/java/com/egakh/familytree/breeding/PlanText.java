@@ -47,6 +47,7 @@ public final class PlanText {
         }
         for (var pet : plan.missingStats) stats.add(new Line(Component.translatable("familytree.planner.stats.unknown", pet.name()), true));
         if (plan.fixedStats) stats.add(new Line(Component.translatable("familytree.planner.stats.camel"), true));
+        if (plan.ruledStats) stats.add(new Line(Component.translatable("familytree.planner.stats.rule"), true));
         if (!stats.isEmpty()) sections.add(stats);
         for (VariantOdds.Group group : plan.variants.groups()) sections.add(List.of(new Line(group(plan.foalSpecies.get(0), group), false)));
         Component note = note(plan.variants.note());
@@ -86,13 +87,17 @@ public final class PlanText {
         return Component.translatable("familytree.plan.variant", title(group.kind()), list);
     }
 
-    /** Each outcome with its chance, then the share the biome decides. */
+    /** Each outcome with its chance, then the share the biome, or whatever a breeding rule leaves open, decides. */
     public static List<MutableComponent> entries(String species, VariantOdds.Group group) {
         List<MutableComponent> entries = new ArrayList<>();
         for (VariantOdds.Chance chance : group.chances()) entries.add(chance(species, group.kind(), chance));
         if (group.unpredictable() > 0)
-            entries.add(Component.translatable("familytree.planner.variant.biome_share", KinshipText.percent(group.unpredictable())));
+            entries.add(Component.translatable(shareKey(group), KinshipText.percent(group.unpredictable())));
         return entries;
+    }
+
+    public static String shareKey(VariantOdds.Group group) {
+        return group.biome() ? "familytree.planner.variant.biome_share" : "familytree.planner.variant.other_share";
     }
 
     public static MutableComponent chance(String species, VariantOdds.Kind kind, VariantOdds.Chance chance) {
@@ -128,6 +133,7 @@ public final class PlanText {
             case RABBIT_BIOME -> Component.translatable("familytree.planner.note.rabbit");
             case MODDED -> Component.translatable("familytree.planner.note.modded");
             case UNKNOWN_PARENT -> Component.translatable("familytree.planner.note.unknown_parent");
+            case RULE -> Component.translatable("familytree.planner.note.rule");
         };
     }
 
