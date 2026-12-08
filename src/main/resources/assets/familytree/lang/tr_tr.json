@@ -571,5 +571,13 @@
   "familytree.key.grave": "%s (1'in solundaki tuş)",
   "familytree.menu.relatives": "Yakındaki akrabaları göster",
   "familytree.menu.relatives.hint": "Yakında yüklü akrabaları renkli parçacıklarla işaretler ve sohbette listeler.",
-  "familytree.menu.relatives.far": "%s senden en fazla 64 blok uzakta yüklü olmalı."
+  "familytree.menu.relatives.far": "%s senden en fazla 64 blok uzakta yüklü olmalı.",
+  "familytree.screen.settings.mount_appraisal": "Binek istatistikleri eylem çubuğunda: %s",
+  "familytree.appraisal.speed": "Hız %s b/sn",
+  "familytree.appraisal.jump": "Zıplama %s blok",
+  "familytree.appraisal.health": "Sağlık %s ♥",
+  "familytree.appraisal.strength": "Yük %s yuva",
+  "familytree.appraisal.range": "(%%%s)",
+  "familytree.appraisal.fixed": "(her devede aynı)",
+  "familytree.help.appraisal": "Bir ata, eşeğe, katıra, lamaya veya deveye bakın ya da binin; hızı, zıplaması ve sağlığı eylem çubuğunda görünür. ▲ iki ebeveynden de yüksek, ▼ ikisinden de düşük demektir. Yüzde, değerin türün en düşük ve en yüksek değeri arasında nerede olduğunu gösterir. Bunu Ayarlar'dan kapatabilirsiniz."
 }

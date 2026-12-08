@@ -55,6 +55,14 @@ class WireFormatTest {
                 bytes(RelativesResult.STREAM_CODEC, new RelativesResult(new UUID(39, 40), new UUID(41, 42), 0, "Clover", 3,
                         List.of(new RelativesResult.Relative(new UUID(43, 44), 1, "Ember"),
                                 new RelativesResult.Relative(new UUID(45, 46), 3, "Moss"))), WireFormatTest::registryBuffer));
+        assertEquals("000000000000002f000000000000003000000000000000310000000000000032",
+                bytes(AppraisalRequest.STREAM_CODEC, new AppraisalRequest(new UUID(47, 48), new UUID(49, 50)), WireFormatTest::registryBuffer));
+        assertEquals("0000000000000033000000000000003400000000000000350000000000000036000f6d696e6563726166743a686f727365"
+                        + "01013fd599999999999a013fe666666666666601403e00000000000000" + "01013fd000000000000000000000",
+                bytes(AppraisalResult.STREAM_CODEC, new AppraisalResult(new UUID(51, 52), new UUID(53, 54), 0, "minecraft:horse",
+                        Optional.of(new HorseStats(0.3375, 0.7, 30.0, null)),
+                        new AppraisalResult.Parents(Optional.of(new HorseStats(0.25, null, null, null)), Optional.empty())),
+                        WireFormatTest::registryBuffer));
     }
 
     private static <B extends ByteBuf, T> String bytes(StreamCodec<? super B, T> codec, T value, Function<ByteBuf, B> wrap) {

@@ -19,6 +19,7 @@ public enum FamilyTreePermission {
     LINKING_STICK("linkingstick", settings -> Default.EVERYONE),
     BREED("breed", settings -> Default.EVERYONE),
     RELATIVES("relatives", settings -> Default.EVERYONE),
+    APPRAISE("appraise", settings -> settings.mountAppraisal() ? Default.EVERYONE : Default.NOBODY),
     VIEW_OTHERS("others.view", settings -> switch (settings.viewPolicy()) {
         case EVERYONE_ALL -> Default.EVERYONE;
         case OP_ONLY_ALL -> Default.OPERATORS;

@@ -278,7 +278,8 @@ if (project.hasProperty('demo')) {
                 runDir "../../build/demo-${target}"
                 if (project.hasProperty('demoServer')) programArgs '--quickPlayMultiplayer', project.property('demoServer')
                 else programArgs '--quickPlaySingleplayer', 'Family Tree demo'
-                programArgs '--width', '1600', '--height', '1000'
+                def window = (project.findProperty('demoWindow') ?: '1600x1000').toString().split('x')
+                programArgs '--width', window[0], '--height', window[1]
                 if (project.hasProperty('demoUser')) programArgs '--username', project.property('demoUser')
                 if (mcVersion == '26.3' && project.hasProperty('graphicsBackend')) programArgs '--graphicsBackend', project.property('graphicsBackend')
             }

@@ -571,5 +571,13 @@
   "familytree.key.grave": "%s（1 左边的键）",
   "familytree.menu.relatives": "显示附近的亲属",
   "familytree.menu.relatives.hint": "用彩色粒子标出附近已加载的亲属，并在聊天栏中列出。",
-  "familytree.menu.relatives.far": "%s需要在你周围64格内加载。"
+  "familytree.menu.relatives.far": "%s需要在你周围64格内加载。",
+  "familytree.screen.settings.mount_appraisal": "在动作栏显示坐骑属性：%s",
+  "familytree.appraisal.speed": "速度 %s格/秒",
+  "familytree.appraisal.jump": "跳跃 %s格",
+  "familytree.appraisal.health": "生命值 %s♥",
+  "familytree.appraisal.strength": "储物 %s槽位",
+  "familytree.appraisal.range": "(%s%%)",
+  "familytree.appraisal.fixed": "（所有骆驼都相同）",
+  "familytree.help.appraisal": "看向或骑乘马、驴、骡、羊驼或骆驼时，动作栏会显示它的速度、跳跃和生命值。▲ 表示高于双亲，▼ 表示低于双亲。百分比表示该属性在该物种最低值到最高值之间的位置。可以在设置中关闭。"
 }

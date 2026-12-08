@@ -28,12 +28,14 @@ public class FamilyTreeSettingsScreen extends FamilyTreeScreen {
                     FamilyTreeClientSettings::showGeneration, FamilyTreeClientSettings::setShowGeneration),
             new Toggle("familytree.screen.settings.show_horse_stats",
                     FamilyTreeClientSettings::showHorseStats, FamilyTreeClientSettings::setShowHorseStats),
+            new Toggle("familytree.screen.settings.mount_appraisal",
+                    FamilyTreeClientSettings::mountAppraisal, FamilyTreeClientSettings::setMountAppraisal),
             new Toggle("familytree.screen.settings.show_relatives",
                     FamilyTreeClientSettings::showRelatives, FamilyTreeClientSettings::setShowRelatives),
             new Toggle("familytree.screen.settings.relative_lines",
                     FamilyTreeClientSettings::relativeLines, FamilyTreeClientSettings::setRelativeLines));
 
-    private static final int ROW = 24;
+    private static final int ROW = 22;
 
     private final Screen parent;
     private int top;
@@ -45,21 +47,22 @@ public class FamilyTreeSettingsScreen extends FamilyTreeScreen {
 
     @Override
     protected void init() {
-        int centerX = this.width / 2;
-        top = Math.max(28, this.height / 2 - (TOGGLES.size() + 1) * ROW / 2 + 6);
+        int buttonWidth = Math.min(260, this.width - 32);
+        int left = this.width / 2 - buttonWidth / 2;
+        top = Math.max(24, this.height / 2 - (TOGGLES.size() + 1) * ROW / 2 + 6);
         int y = top;
         for (Toggle toggle : TOGGLES) {
             this.addRenderableWidget(Button.builder(toggle.label(), button -> {
                         toggle.setter().accept(!toggle.value().getAsBoolean());
                         button.setMessage(toggle.label());
                     })
-                    .bounds(centerX - 100, y, 200, 20)
+                    .bounds(left, y, buttonWidth, 20)
                     .build());
             y += ROW;
         }
 
         this.addRenderableWidget(Button.builder(Component.translatable("familytree.screen.back"), button -> onClose())
-                .bounds(centerX - 100, y + 4, 200, 20)
+                .bounds(left, y + 4, buttonWidth, 20)
                 .build());
     }
 

@@ -9,4 +9,5 @@ final class LegacyClientPackets {
     static void receive(LinkParentsResult packet) { FamilyTreeClient.receive(packet); }
     static void receive(WaypointResult packet) { FamilyTreeClient.receive(packet); }
     static void receive(RelativesResult packet) { FamilyTreeClient.receive(packet); }
+    static void receive(AppraisalResult packet) { FamilyTreeClient.receive(packet); }
 }

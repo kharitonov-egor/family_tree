@@ -36,6 +36,10 @@ final class AdventureRenderer implements TextRenderer {
         ((Audience) player).openBook(Book.book(Component.text(title), Component.text(author), components));
     }
 
+    @Override public void actionBar(Player player, Text text) {
+        ((Audience) player).sendActionBar(component(text));
+    }
+
     @Override public String description() {
         return "Adventure";
     }

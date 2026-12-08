@@ -1,5 +1,6 @@
 package com.egakh.familytree.network;
 
+import com.egakh.familytree.appraisal.MountAppraisals;
 import com.egakh.familytree.command.FamilyTreeCommand;
 import com.egakh.familytree.data.AnimalRecord;
 import com.egakh.familytree.data.FamilyTreeState;
@@ -33,6 +34,7 @@ public final class FamilyTreePackets {
     private static final RequestLimiter<UUID> LOCATE = limiter(cooldowns -> cooldowns.locate());
     private static final RequestLimiter<UUID> RENAME = limiter(cooldowns -> cooldowns.edit());
     private static final RequestLimiter<UUID> RELATIVES = limiter(cooldowns -> cooldowns.relatives());
+    private static final RequestLimiter<UUID> APPRAISAL = limiter(cooldowns -> cooldowns.relatives());
     private static final RequestLimiter<MinecraftServer> SERVER_SCAN = limiter(cooldowns -> cooldowns.serverScan());
     private FamilyTreePackets() {}
 
@@ -104,6 +106,16 @@ public final class FamilyTreePackets {
             return;
         }
         ServerTransport.send(player, nearbyRelatives(player, packet.requestId(), packet.target()));
+    }
+
+    /** The client asks again while the player looks at a mount, so refusals stay out of chat. */
+    public static void appraise(AppraisalRequest packet, ServerPlayer player) {
+        AppraisalResult result = !MountAppraisals.mayAppraise(player)
+                ? AppraisalResult.empty(packet.requestId(), packet.target(), AppraisalResult.Status.NOT_ALLOWED)
+                : !APPRAISAL.allow(player.getUUID())
+                ? AppraisalResult.empty(packet.requestId(), packet.target(), AppraisalResult.Status.BUSY)
+                : MountAppraisals.answer(player, packet.requestId(), packet.target());
+        ServerTransport.send(player, result);
     }
 
     public static boolean mayShowRelatives(ServerPlayer player) {
@@ -236,11 +248,13 @@ public final class FamilyTreePackets {
 
     public static void disconnect(UUID player) {
         OPEN.remove(player); DISCOVERY.remove(player); LOCATE.remove(player); RENAME.remove(player); RELATIVES.remove(player);
+        APPRAISAL.remove(player); MountAppraisals.forget(player);
         ServerText.forget(player);
     }
 
     public static void stop() {
         OPEN.clear(); DISCOVERY.clear(); LOCATE.clear(); RENAME.clear(); RELATIVES.clear(); SERVER_SCAN.clear();
+        APPRAISAL.clear(); MountAppraisals.clear();
         ServerText.clear();
     }
 }

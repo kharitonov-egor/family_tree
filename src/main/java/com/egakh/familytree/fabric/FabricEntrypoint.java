@@ -1,6 +1,7 @@
 package com.egakh.familytree.fabric;
 
 import com.egakh.familytree.FamilyTreeMod;
+import com.egakh.familytree.appraisal.MountAppraisals;
 import com.egakh.familytree.command.FamilyTreeCommand;
 import com.egakh.familytree.data.SaveNotice;
 import com.egakh.familytree.event.PetLifecycleListeners;
@@ -17,6 +18,7 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 //? if >=1.21 {
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -42,6 +44,7 @@ public final class FabricEntrypoint implements ModInitializer {
         PayloadTypeRegistry.clientboundPlay().register(LinkParentsResult.TYPE, LinkParentsResult.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(WaypointResult.TYPE, WaypointResult.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(RelativesResult.TYPE, RelativesResult.STREAM_CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(AppraisalResult.TYPE, AppraisalResult.STREAM_CODEC);
         //?} else {
         /*ServerTransport.configure((player, type) -> ServerPlayNetworking.canSend(player, type.id()),
                 (player, packet) -> ServerPlayNetworking.send(player, packet.type().id(), PayloadCodecs.encode(packet)));
@@ -50,6 +53,7 @@ public final class FabricEntrypoint implements ModInitializer {
         PayloadCodecs.register(LinkParentsResult.TYPE, LinkParentsResult.STREAM_CODEC);
         PayloadCodecs.register(WaypointResult.TYPE, WaypointResult.STREAM_CODEC);
         PayloadCodecs.register(RelativesResult.TYPE, RelativesResult.STREAM_CODEC);
+        PayloadCodecs.register(AppraisalResult.TYPE, AppraisalResult.STREAM_CODEC);
         *///?}
         register(LinkParentsRequest.TYPE, LinkParentsRequest.STREAM_CODEC, FamilyTreePackets::link);
         register(OpenFamilyTreeRequest.TYPE, OpenFamilyTreeRequest.STREAM_CODEC, FamilyTreePackets::open);
@@ -58,6 +62,8 @@ public final class FabricEntrypoint implements ModInitializer {
         register(RenamePetRequest.TYPE, RenamePetRequest.STREAM_CODEC, FamilyTreePackets::rename);
         register(WaypointRequest.TYPE, WaypointRequest.STREAM_CODEC, FamilyTreePackets::waypoint);
         register(RelativesRequest.TYPE, RelativesRequest.STREAM_CODEC, FamilyTreePackets::relatives);
+        register(AppraisalRequest.TYPE, AppraisalRequest.STREAM_CODEC, FamilyTreePackets::appraise);
+        ServerTickEvents.END_SERVER_TICK.register(MountAppraisals::tick);
         ServerEntityEvents.ENTITY_LOAD.register(PetLifecycleListeners::onLoad);
         ServerEntityEvents.ENTITY_UNLOAD.register(PetLifecycleListeners::onUnload);
         ServerLivingEntityEvents.AFTER_DEATH.register(PetLifecycleListeners::onDeath);

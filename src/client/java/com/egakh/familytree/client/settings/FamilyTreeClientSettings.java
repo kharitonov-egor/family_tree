@@ -17,6 +17,7 @@ public final class FamilyTreeClientSettings {
     private static final String SHOW_HORSE_STATS_KEY = "showHorseStats";
     private static final String SHOW_RELATIVES_KEY = "showRelatives";
     private static final String RELATIVE_LINES_KEY = "relativeLines";
+    private static final String MOUNT_APPRAISAL_KEY = "mountAppraisal";
     private static final Path CONFIG_PATH = FamilyTreePaths.config()
             .resolve("familytree-client.properties");
 
@@ -26,6 +27,7 @@ public final class FamilyTreeClientSettings {
     private static boolean showHorseStats = true;
     private static boolean showRelatives = true;
     private static boolean relativeLines = true;
+    private static boolean mountAppraisal = true;
     private static boolean welcomeShown = false;
 
     private FamilyTreeClientSettings() {}
@@ -44,6 +46,7 @@ public final class FamilyTreeClientSettings {
         showHorseStats = Boolean.parseBoolean(properties.getProperty(SHOW_HORSE_STATS_KEY, "true"));
         showRelatives = Boolean.parseBoolean(properties.getProperty(SHOW_RELATIVES_KEY, "true"));
         relativeLines = Boolean.parseBoolean(properties.getProperty(RELATIVE_LINES_KEY, "true"));
+        mountAppraisal = Boolean.parseBoolean(properties.getProperty(MOUNT_APPRAISAL_KEY, "true"));
         welcomeShown = Boolean.parseBoolean(properties.getProperty("welcomeShown", "false"));
     }
 
@@ -55,6 +58,7 @@ public final class FamilyTreeClientSettings {
         properties.setProperty(SHOW_HORSE_STATS_KEY, Boolean.toString(showHorseStats));
         properties.setProperty(SHOW_RELATIVES_KEY, Boolean.toString(showRelatives));
         properties.setProperty(RELATIVE_LINES_KEY, Boolean.toString(relativeLines));
+        properties.setProperty(MOUNT_APPRAISAL_KEY, Boolean.toString(mountAppraisal));
         properties.setProperty("welcomeShown", Boolean.toString(welcomeShown));
         try {
             Files.createDirectories(CONFIG_PATH.getParent());
@@ -123,6 +127,15 @@ public final class FamilyTreeClientSettings {
 
     public static void setRelativeLines(boolean value) {
         relativeLines = value;
+        save();
+    }
+
+    public static boolean mountAppraisal() {
+        return mountAppraisal;
+    }
+
+    public static void setMountAppraisal(boolean value) {
+        mountAppraisal = value;
         save();
     }
 }

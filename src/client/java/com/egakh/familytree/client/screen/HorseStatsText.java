@@ -1,5 +1,6 @@
 package com.egakh.familytree.client.screen;
 
+import com.egakh.familytree.appraisal.MountAppraisal;
 import com.egakh.familytree.data.AnimalRecord;
 import com.egakh.familytree.data.HorseStats;
 import com.egakh.familytree.util.HorseStatUnits;
@@ -15,10 +16,10 @@ import java.util.function.Function;
 
 /** Player-facing horse stat text shared by tree cards, the details panel, the browser, and exports. */
 public final class HorseStatsText {
-    public static final String BEATS_MARKER = "▲";
-    public static final String TRAILS_MARKER = "▼";
-    public static final int BEATS_COLOR = 0xFF6FD26F;
-    public static final int TRAILS_COLOR = 0xFFE86B6B;
+    public static final String BEATS_MARKER = MountAppraisal.BEATS_MARKER;
+    public static final String TRAILS_MARKER = MountAppraisal.TRAILS_MARKER;
+    public static final int BEATS_COLOR = MountAppraisal.BEATS_COLOR;
+    public static final int TRAILS_COLOR = MountAppraisal.TRAILS_COLOR;
 
     public record Segment(String text, Trend trend) {}
 

@@ -571,5 +571,13 @@
   "familytree.key.grave": "%s (la tecla a la izquierda del 1)",
   "familytree.menu.relatives": "Mostrar parientes cercanos",
   "familytree.menu.relatives.hint": "Marca con partículas de colores a los parientes cargados cerca y los enumera en el chat.",
-  "familytree.menu.relatives.far": "%s debe estar cargado a menos de 64 bloques de ti."
+  "familytree.menu.relatives.far": "%s debe estar cargado a menos de 64 bloques de ti.",
+  "familytree.screen.settings.mount_appraisal": "Estadísticas de montura en la barra de acción: %s",
+  "familytree.appraisal.speed": "Velocidad %s b/s",
+  "familytree.appraisal.jump": "Salto %s bloques",
+  "familytree.appraisal.health": "Salud %s ♥",
+  "familytree.appraisal.strength": "Carga %s espacios",
+  "familytree.appraisal.range": "(%s%%)",
+  "familytree.appraisal.fixed": "(igual en todos los camellos)",
+  "familytree.help.appraisal": "Mira o monta un caballo, burro, mula, llama o camello para ver su velocidad, salto y salud en la barra de acción. ▲ significa más alto que ambos padres y ▼ más bajo que ambos. El porcentaje indica dónde está cada valor entre el mínimo y el máximo de su especie. Puedes desactivarlo en Configuración."
 }

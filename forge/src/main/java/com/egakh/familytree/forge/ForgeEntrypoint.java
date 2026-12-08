@@ -64,6 +64,9 @@ public final class ForgeEntrypoint {
             FamilyTreePackets.disconnect(event.getEntity().getUUID());
             LinkingTool.disconnect(event.getEntity().getUUID());
         });
+        events.addListener((net.minecraftforge.event.TickEvent.ServerTickEvent event) -> {
+            if (event.phase == net.minecraftforge.event.TickEvent.Phase.END) com.egakh.familytree.appraisal.MountAppraisals.tick(event.getServer());
+        });
         events.addListener((ServerStoppedEvent event) -> { FamilyTreePackets.stop(); LinkingTool.stop(); });
         if (FMLEnvironment.dist == Dist.CLIENT) ForgeClient.initialize(FMLJavaModLoadingContext.get().getModEventBus());
         FamilyTreeMod.LOGGER.info("Family Tree initialized on Forge");

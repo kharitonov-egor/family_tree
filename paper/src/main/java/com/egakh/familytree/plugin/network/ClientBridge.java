@@ -21,6 +21,7 @@ import org.bukkit.plugin.messaging.PluginMessageListener;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Level;
 
@@ -63,6 +64,18 @@ public final class ClientBridge implements PluginMessageListener {
         return registered && plugin.clientModSupport() && player.getListeningPluginChannels().contains(Payloads.SNAPSHOT);
     }
 
+    /**
+     * A modded client lists the appraisal channel whether or not this server answers on it. With client mod support
+     * off, it gets the action bar line like a vanilla client.
+     */
+    public boolean hasAppraisalChannel(Player player) {
+        return answersAppraisals(registered, plugin.clientModSupport(), player.getListeningPluginChannels());
+    }
+
+    static boolean answersAppraisals(boolean registered, boolean clientModSupport, Set<String> listening) {
+        return registered && clientModSupport && listening.contains(Payloads.APPRAISAL_RESULT);
+    }
+
     public void forget(Player player) {
         // Cooldowns are per player and cleared by the plugin on quit.
     }
@@ -83,6 +96,7 @@ public final class ClientBridge implements PluginMessageListener {
                 case Payloads.LINK -> link(player, Payloads.decodeLink(message));
                 case Payloads.WAYPOINT -> waypoint(player, Payloads.decodeWaypoint(message));
                 case Payloads.RELATIVES -> relatives(player, Payloads.decodeRelatives(message));
+                case Payloads.APPRAISAL -> appraise(player, Payloads.decodeAppraisal(message));
                 default -> { }
             }
         } catch (RuntimeException malformed) {
@@ -153,6 +167,17 @@ public final class ClientBridge implements PluginMessageListener {
                 ? Payloads.RelativesResult.empty(request.requestId(), request.target(), Payloads.RelativesResult.Status.BUSY)
                 : nearbyRelatives(player, request.requestId(), request.target());
         send(player, Payloads.RELATIVES_RESULT, Payloads.encodeRelativesResult(result));
+    }
+
+    /** The client asks again while the player looks at a mount, so refusals stay out of chat. */
+    private void appraise(Player player, Payloads.AppraisalRequest request) {
+        Appraisals appraisals = plugin.appraisals();
+        Payloads.AppraisalResult result = !appraisals.mayAppraise(player)
+                ? Payloads.AppraisalResult.empty(request.requestId(), request.target(), Payloads.AppraisalResult.Status.NOT_ALLOWED)
+                : !plugin.cooldowns().appraisal(player.getUniqueId())
+                ? Payloads.AppraisalResult.empty(request.requestId(), request.target(), Payloads.AppraisalResult.Status.BUSY)
+                : appraisals.answer(player, request.requestId(), request.target());
+        send(player, Payloads.APPRAISAL_RESULT, Payloads.encodeAppraisalResult(result));
     }
 
     public boolean mayShowRelatives(Player player) {

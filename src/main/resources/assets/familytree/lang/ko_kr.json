@@ -571,5 +571,13 @@
   "familytree.key.grave": "%s(1 왼쪽 키)",
   "familytree.menu.relatives": "근처 친족 표시",
   "familytree.menu.relatives.hint": "근처에 불러온 친족을 색 파티클로 표시하고 채팅에 나열합니다.",
-  "familytree.menu.relatives.far": "%s이(가) 내 주변 64블록 안에 불러와져 있어야 합니다."
+  "familytree.menu.relatives.far": "%s이(가) 내 주변 64블록 안에 불러와져 있어야 합니다.",
+  "familytree.screen.settings.mount_appraisal": "액션 바에 탈것 능력치 표시: %s",
+  "familytree.appraisal.speed": "속도 초당 %s블록",
+  "familytree.appraisal.jump": "점프 %s블록",
+  "familytree.appraisal.health": "체력 %s♥",
+  "familytree.appraisal.strength": "보관 %s칸",
+  "familytree.appraisal.range": "(%s%%)",
+  "familytree.appraisal.fixed": "(모든 낙타가 같음)",
+  "familytree.help.appraisal": "말, 당나귀, 노새, 라마, 낙타를 보거나 타면 속도, 점프, 체력이 액션 바에 표시됩니다. ▲는 양쪽 부모보다 높고 ▼는 양쪽 부모보다 낮다는 뜻입니다. 백분율은 그 능력치가 종의 최저값과 최고값 사이 어디에 있는지 보여 줍니다. 설정에서 끌 수 있습니다."
 }

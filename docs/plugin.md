@@ -111,7 +111,7 @@ A node no permission plugin sets falls back to the default its settings give it,
 Two differences:
 
 - `operatorLevel` doesn't apply. Bukkit tells plugins whether a player is an operator, not at which level.
-- `clientMod`, `true` by default, exists only in the plugin. `false` sends players with the client mod to the chest menu like everyone else. The change applies to players who join after a reload.
+- `clientMod`, `true` by default, exists only in the plugin. `false` gives players with the client mod the chest menu and the action bar mount stats, like everyone else. The change applies to players who join after a reload.
 
 Datapack tags work as in the mod: a datapack can add species to the `familytree:tracked` and `familytree:ignored` entity type tags.
 
@@ -124,6 +124,8 @@ The plugin registers the mod's network channels and answers with the bytes the m
 Use the client mod release that matches the plugin's version. Family Tree 1.3.0's Fabric client for 26.3 joined a Paper 26.3 server with the plugin and used the browser, the tree, rename, Locate, and Find existing pets. Add parents and waypoints from the mod's screens use the same code and checks as the chest menu and Locate, but weren't tried from a modded client, and no map mod was installed.
 
 The plugin finds players with the client mod from the channels their client announces when it joins. Family Tree 1.4.0's Fabric client for 1.20.1, 1.21.11, and 26.3, its NeoForge client for 1.21.1 and 26.3, and its Forge client for 1.20.1 each joined a plugin server, showed the welcome message, got the key hint from `/familytree`, and lit an animal's relatives with the relatives key. The relatives key follows the mod's rules: the `familytree.relatives` node, `relativesCooldownMillis`, the 64-block range, and `viewPolicy`. A pet the player can't open stays unlit, and so do animals related only through it.
+
+Mount stats work for both kinds of players. A modded client asks over `appraisal_request_v1` for the mount it looks at or rides, and the plugin answers with the same bytes as the mod. Players without the mod get the line in their action bar: every half second the plugin checks the mount under each player's crosshair within 8 blocks, stopping at blocks, and the mount they ride. The action bar was chosen over a line in the chest menu because the menu lists recorded pets, while appraisal matters most for a horse you just met, which has no record and no menu page. It also needs no click. Paper sends it through Adventure and Spigot through BungeeCord chat, in the player's language either way. The `familytree.appraise` node, `mountAppraisal`, and `viewPolicy` apply as in the mod.
 
 ## Differences from the mod
 

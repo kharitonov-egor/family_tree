@@ -49,6 +49,7 @@ public final class FamilyTreePlugin extends JavaPlugin implements Listener {
     private LinkingStick linkingStick;
     private MenuManager menus;
     private ClientBridge bridge;
+    private com.egakh.familytree.plugin.network.Appraisals appraisals;
     private FamilyTreeCommand command;
     private SaveQueue saves;
 
@@ -75,6 +76,7 @@ public final class FamilyTreePlugin extends JavaPlugin implements Listener {
         linkingStick = new LinkingStick(this, tracker);
         menus = new MenuManager(this);
         bridge = new ClientBridge(this);
+        appraisals = new com.egakh.familytree.plugin.network.Appraisals(this);
         command = new FamilyTreeCommand(this);
         command.register();
         getServer().getPluginManager().registerEvents(new TrackingListener(this, tracker), this);
@@ -89,6 +91,8 @@ public final class FamilyTreePlugin extends JavaPlugin implements Listener {
             if (settings().discoverPetsOnLoad()) tracker.scanLoadedPets(record -> true);
         });
         getServer().getScheduler().runTaskTimer(this, this::save, AUTOSAVE_TICKS, AUTOSAVE_TICKS);
+        getServer().getScheduler().runTaskTimer(this, appraisals::tick, com.egakh.familytree.plugin.network.Appraisals.INTERVAL,
+                com.egakh.familytree.plugin.network.Appraisals.INTERVAL);
     }
 
     @Override
@@ -164,6 +168,7 @@ public final class FamilyTreePlugin extends JavaPlugin implements Listener {
         linkingStick.forget(event.getPlayer().getUniqueId());
         menus.forget(event.getPlayer());
         bridge.forget(event.getPlayer());
+        appraisals.forget(event.getPlayer());
     }
 
     public void later(Runnable task) {
@@ -181,5 +186,6 @@ public final class FamilyTreePlugin extends JavaPlugin implements Listener {
     public LinkingStick linkingStick() { return linkingStick; }
     public MenuManager menus() { return menus; }
     public ClientBridge bridge() { return bridge; }
+    public com.egakh.familytree.plugin.network.Appraisals appraisals() { return appraisals; }
     public FamilyTreeCommand command() { return command; }
 }

@@ -44,6 +44,10 @@ final class BungeeRenderer implements TextRenderer {
         player.openBook(book);
     }
 
+    @Override public void actionBar(Player player, Text text) {
+        player.spigot().sendMessage(net.md_5.bungee.api.ChatMessageType.ACTION_BAR, component(text));
+    }
+
     @Override public String description() {
         return "BungeeCord chat";
     }

@@ -40,6 +40,7 @@ final class ForgeClient {
         ForgeNetwork.clientbound(RenamePetResult.TYPE, RenamePetResult.STREAM_CODEC, FamilyTreeClient::receive);
         ForgeNetwork.clientbound(WaypointResult.TYPE, WaypointResult.STREAM_CODEC, FamilyTreeClient::receive);
         ForgeNetwork.clientbound(RelativesResult.TYPE, RelativesResult.STREAM_CODEC, FamilyTreeClient::receive);
+        ForgeNetwork.clientbound(com.egakh.familytree.network.payloads.AppraisalResult.TYPE, com.egakh.familytree.network.payloads.AppraisalResult.STREAM_CODEC, FamilyTreeClient::receive);
         ModList mods = ModList.get();
         ClientEnvironment.configure(new ClientEnvironment.Versions(version(mods, "familytree"), version(mods, "minecraft"),
                 "Forge", version(mods, "forge")), mods::isLoaded);

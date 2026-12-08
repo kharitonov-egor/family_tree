@@ -27,6 +27,7 @@ Family Tree checks these nodes through fabric-permissions-api on Fabric and thro
 | `familytree.age` | everyone, or operators with `ownersCanSetAge=false` | `setage`, `setbirth` |
 | `familytree.linkingstick` | everyone | Clicking animals with the linking stick, which also adds animals other than pets |
 | `familytree.relatives` | everyone | The relatives key and **Show relatives nearby** in the chest menu. Without it the key shows the permission message and nothing lights up. |
+| `familytree.appraise` | everyone, or nobody with `mountAppraisal=false` | A mount's stats in the action bar when the player looks at or rides it, and the client mod's request for them. Without it nothing shows and nothing is sent. |
 | `familytree.breed` | everyone | `/familytree breed` and **Plan breeding** in the chest menu. The breeding planner screen works from the client's own family list, so it needs no node. |
 | `familytree.others.view` | set by `viewPolicy`: operators, everyone, or nobody | Browsing every player's pets |
 | `familytree.others.manage` | operators | Locating, renaming, and editing other players' pets. Each action also needs its own node. |
@@ -73,13 +74,14 @@ When a value can't be used, Family Tree uses the default, or the nearest allowed
 | `serverScanCooldownMillis` | `2000` | 0 to 60000 | Shared by all players: time between any two scans |
 | `locateCooldownMillis` | `250` | 0 to 60000 | Per player: `/familytree locate`, **Locate pet**, and waypoints |
 | `editCooldownMillis` | `250` | 0 to 60000 | Per player: renames, parent and age edits by command or screen, and confirming the linking stick |
-| `relativesCooldownMillis` | `200` | 0 to 60000 | Per player: the relatives key and **Show relatives nearby** |
+| `relativesCooldownMillis` | `200` | 0 to 60000 | Per player: the relatives key and **Show relatives nearby**. The client mod's mount stat requests have their own cooldown of the same length. |
 | `linkingStick` | `true` | `true`, `false` | `false` turns the linking stick off |
 | `linkingStickName` | `familytree` | 1 to 50 characters | The anvil name that makes a stick the linking stick, ignoring case |
 | `linkingSelectionSeconds` | `120` | 10 to 3600 | How long the linking stick keeps a selection |
 | `serverLanguage` | `auto` | `auto` or a language code | `auto` uses each player's language for chat and chest menus. A code such as `en_us` uses one language for everyone, with or without the client mod. Minecraft's own words, such as species names and death messages, stay in each player's language, and the client mod's screens follow the player's language. |
 | `farmLimitMessage` | `true` | `true`, `false` | Whether a breeder hears once when `farmRecordLimit` stops recording |
 | `locateTeleportLink` | `true` | `true`, `false` | Whether operators can click Locate's coordinates to fill in a teleport command |
+| `mountAppraisal` | `true` | `true`, `false` | Whether players see a mount's stats when they look at or ride a horse, donkey, mule, llama, or camel. Default for `familytree.appraise`. |
 | `discoverPetsOnLoad` | `true` | `true`, `false` | Whether tamed pets missing from the history join it when their chunk loads |
 | `trackFarmAnimals` | `true` | `true`, `false` | Cows, mooshrooms, sheep, pigs, chickens, rabbits, and goats |
 | `trackWildlife` | `true` | `true`, `false` | Foxes, axolotls, frogs, bees, turtles, pandas, and other vanilla animals |

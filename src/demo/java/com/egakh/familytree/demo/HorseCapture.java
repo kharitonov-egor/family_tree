@@ -121,11 +121,107 @@ public final class HorseCapture {
         if (step == 200) {
             runner.capture(client, "horses-export-status.png");
             if (runner.exportCount(client) <= exportsBefore) throw new AssertionError("The horse family export is missing");
+            runner.show(client, null);
+        }
+        if (step == 205) server.execute(() -> {
+            var entity = server.overworld().getEntity(foal);
+            if (entity == null) throw new AssertionError("The foal is gone before the appraisal check");
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), String.format(java.util.Locale.ROOT,
+                    "tp @a %.2f 101 %.2f", entity.getX(), Math.max(1.5, entity.getZ() - 3)));
+        });
+        if (step > 206 && step < 250) lookAt(client, foal);
+        if (step == 245) server.execute(() -> {
+            var state = FamilyTreeState.get(server);
+            var record = state.get(foal);
+            expected = com.egakh.familytree.appraisal.MountAppraisal.of(record.speciesId(),
+                    com.egakh.familytree.event.PetLifecycleListeners.statsOf(server.overworld().getEntity(foal)),
+                    state.get(comet.getUUID()).horseStats(), state.get(dusk.getUUID()).horseStats());
+        });
+        if (step == 248) runner.capture(client, "horses-appraisal-look.png");
+        if (step == 250) {
+            var shown = appraised(foal);
+            if (shown == null || shown.rows().size() != 3) throw new AssertionError("Looking at the foal showed no appraisal: " + shown);
+            for (int i = 0; i < shown.rows().size(); i++) {
+                var row = shown.rows().get(i);
+                if (row.trend() != expected.rows().get(i).trend() || row.trend() == com.egakh.familytree.util.HorseStatUnits.Trend.UNKNOWN)
+                    throw new AssertionError("The foal's " + row.stat() + " compares as " + row.trend() + ", expected " + expected.rows().get(i).trend());
+            }
+            appraisalSummary = com.egakh.familytree.appraisal.AppraisalText.line(shown).getString();
+        }
+        if (step == 255) server.execute(() -> {
+            var player = server.getPlayerList().getPlayer(client.player.getUUID());
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            comet.mobInteract(player, InteractionHand.MAIN_HAND);
+            if (player.getVehicle() != comet) throw new AssertionError("The player could not ride Comet");
+        });
+        if (step > 256 && step < 345) client.player.setXRot(-80);
+        if (step == 335) runner.capture(client, "horses-appraisal-ride.png");
+        if (step == 340) {
+            var ridden = appraised(comet.getUUID());
+            if (ridden == null || ridden.rows().isEmpty()) throw new AssertionError("Riding Comet showed no appraisal");
+            server.execute(() -> server.getPlayerList().getPlayer(client.player.getUUID()).stopRiding());
+        }
+        if (step == 345) server.execute(() -> {
+            var state = FamilyTreeState.get(server);
+            var parentA = state.get(comet.getUUID()).horseStats();
+            var parentB = state.get(dusk.getUUID()).horseStats();
+            var entity = (net.minecraft.world.entity.LivingEntity) server.overworld().getEntity(foal);
+            entity.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED)
+                    .setBaseValue(Math.max(parentA.speed(), parentB.speed()) + 0.03);
+            entity.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH)
+                    .setBaseValue(Math.min(parentA.maxHealth(), parentB.maxHealth()) - 3);
+            entity.setHealth(entity.getMaxHealth());
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), String.format(java.util.Locale.ROOT,
+                    "tp @a %.2f 101 %.2f", entity.getX(), Math.max(1.5, entity.getZ() - 3)));
+        });
+        if (step > 346 && step < 400) lookAt(client, foal);
+        if (step == 398) runner.capture(client, "horses-appraisal-markers.png");
+        if (step == 400) {
+            var shown = appraised(foal);
+            var trends = shown == null ? List.of() : shown.rows().stream().map(row -> row.trend()).toList();
+            if (!trends.equals(List.of(com.egakh.familytree.util.HorseStatUnits.Trend.BEATS_BOTH, expected.rows().get(1).trend(),
+                    com.egakh.familytree.util.HorseStatUnits.Trend.TRAILS_BOTH)))
+                throw new AssertionError("A faster, frailer foal compares as " + trends);
+            markerSummary = com.egakh.familytree.appraisal.AppraisalText.line(shown).getString();
+            runner.show(client, new com.egakh.familytree.client.screen.FamilyTreeSettingsScreen(null));
+        }
+        if (step == 420) {
+            runner.capture(client, "horses-appraisal-settings.png");
+            runner.show(client, new com.egakh.familytree.client.screen.FamilyTreeHelpScreen(null));
+        }
+        if (step == 440) {
+            runner.capture(client, "horses-appraisal-help.png");
+            runner.show(client, null);
             Files.writeString(client.gameDirectory.toPath().resolve("demo-result.txt"),
                     "PASS: horses; riding records a camel; golden carrots; AI breeding; foal and parent stats over the network;"
-                            + " browser sorted by speed; tree; PNG export\n");
+                            + " browser sorted by speed; tree; PNG export; mount appraisal while looking and riding: " + appraisalSummary
+                            + "; a faster, frailer foal: " + markerSummary + "\n");
             client.stop();
         }
+    }
+
+    private volatile com.egakh.familytree.appraisal.MountAppraisal expected;
+    private String markerSummary;
+    private String appraisalSummary;
+
+    private static void lookAt(Minecraft client, UUID id) {
+        for (var entity : client.level.entitiesForRendering()) {
+            if (!entity.getUUID().equals(id)) continue;
+            client.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+                    entity.position().add(0, entity.getBbHeight() * 0.5, 0));
+            return;
+        }
+    }
+
+    /** The line the client shows for a mount, read from the appraiser's cache of server replies. */
+    private static com.egakh.familytree.appraisal.MountAppraisal appraised(UUID id) throws Exception {
+        var field = com.egakh.familytree.client.appraisal.MountAppraiser.class.getDeclaredField("CACHE");
+        field.setAccessible(true);
+        Object cached = ((java.util.Map<?, ?>) field.get(null)).get(id);
+        if (cached == null) return null;
+        var accessor = cached.getClass().getDeclaredMethod("appraisal");
+        accessor.setAccessible(true);
+        return (com.egakh.familytree.appraisal.MountAppraisal) accessor.invoke(cached);
     }
 
     private FamilyTreeSnapshotPayload snapshot() throws Exception {

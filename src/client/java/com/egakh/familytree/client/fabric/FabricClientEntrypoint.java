@@ -8,6 +8,7 @@ import com.egakh.familytree.network.payloads.SnapshotPagePayload;
 import com.egakh.familytree.network.payloads.RenamePetResult;
 import com.egakh.familytree.network.payloads.WaypointResult;
 import com.egakh.familytree.network.payloads.RelativesResult;
+import com.egakh.familytree.network.payloads.AppraisalResult;
 import com.egakh.familytree.client.integration.MapWaypoints;
 import com.egakh.familytree.client.platform.ClientEnvironment;
 import net.fabricmc.loader.api.FabricLoader;
@@ -46,6 +47,8 @@ public final class FabricClientEntrypoint implements ClientModInitializer {
                 context.client().execute(() -> FamilyTreeClient.receive(packet)));
         ClientPlayNetworking.registerGlobalReceiver(RelativesResult.TYPE, (packet, context) ->
                 context.client().execute(() -> FamilyTreeClient.receive(packet)));
+        ClientPlayNetworking.registerGlobalReceiver(AppraisalResult.TYPE, (packet, context) ->
+                context.client().execute(() -> FamilyTreeClient.receive(packet)));
         //?} else {
         /*ClientTransport.configure(type -> ClientPlayNetworking.canSend(type.id()),
                 packet -> ClientPlayNetworking.send(packet.type().id(), PayloadCodecs.encode(packet)));
@@ -54,6 +57,7 @@ public final class FabricClientEntrypoint implements ClientModInitializer {
         receive(LinkParentsResult.TYPE, LinkParentsResult.STREAM_CODEC, FamilyTreeClient::receive);
         receive(WaypointResult.TYPE, WaypointResult.STREAM_CODEC, FamilyTreeClient::receive);
         receive(RelativesResult.TYPE, RelativesResult.STREAM_CODEC, FamilyTreeClient::receive);
+        receive(AppraisalResult.TYPE, AppraisalResult.STREAM_CODEC, FamilyTreeClient::receive);
         *///?}
         ClientTickEvents.END_CLIENT_TICK.register(client::tick);
     }

@@ -17,6 +17,8 @@ public interface TextRenderer {
 
     void openBook(Player player, String title, String author, List<Text> pages);
 
+    void actionBar(Player player, Text text);
+
     String description();
 
     static TextRenderer detect(Logger logger) {
