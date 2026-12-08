@@ -134,7 +134,7 @@ The horse runner above covers the client mod in singleplayer. A real client and 
 - Add Jade to the modded client: looking at a horse shows only Jade's tooltip, and riding still shows the action bar line.
 - Join the 26.3 server with a 1.4.0 client: it never asks for appraisals, and the server sends it the action bar line because the client doesn't listen on the appraisal channel.
 
-For 26.4, run `./gradlew :26.4-snapshot-6:runDemo -Pdemo -Phorses` after the 26.4 port lands, or the release target's name in its place, then repeat the list above with the 26.4 server and clients. 26.4 changed nothing the appraisal uses: `AbstractHorse` attributes, `ClientboundSetActionBarTextPacket`, and the overlay call that `WorldRelatives` already adapts for 26.2 and newer.
+For 26.4, run `./gradlew :26.4:runDemo -Pdemo -Phorses`, then repeat the list above with a 26.4 server and clients. 26.4 changed nothing the appraisal uses: `AbstractHorse` attributes, `ClientboundSetActionBarTextPacket`, and the overlay call that `WorldRelatives` already adapts for 26.2 and newer.
 
 ## Relatives in the world
 
