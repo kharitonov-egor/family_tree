@@ -188,7 +188,7 @@
   "familytree.variant.cat.white": "Biały",
   "familytree.variant.cat.jellie": "Jellie",
   "familytree.variant.cat.all_black": "Czarny",
-  "familytree.command.usage": "/familytree <menu|list|scan|locate <imię>|pair <rodzicA> <rodzicB> <potomek>|unpair <potomek>|breed <a> <b>|setage <imię> <dni>|setbirth <imię> <dzień>|prune <deceased|farm|species <id>>|info [imię]>",
+  "familytree.command.usage": "/familytree <menu|list|scan|locate <imię>|pair <rodzicA> <rodzicB> <potomek>|unpair <potomek>|breed <a> <b>|setage <imię> <dni>|setbirth <imię> <dzień>|prune <deceased|farm|species <id>>|map [on|off]|info [imię]>",
   "familytree.command.menu_hint": "Naciśnij %s, aby otworzyć Family Tree, lub użyj /familytree menu, aby otworzyć menu w skrzyni.",
   "familytree.command.key_hint": "Naciśnij %s, aby otworzyć Family Tree.",
   "familytree.command.list.header": "Śledzone zwierzęta:",
@@ -582,5 +582,14 @@
   "familytree.appraisal.strength": "Ładunek: sloty %s",
   "familytree.appraisal.range": "(%s%%)",
   "familytree.appraisal.fixed": "(takie same u każdego wielbłąda)",
-  "familytree.help.appraisal": "Spójrz na konia, osła, muła, lamę lub wielbłąda albo dosiądź go, aby zobaczyć jego szybkość, skok i zdrowie na pasku akcji. ▲ oznacza wartość wyższą niż u obojga rodziców, a ▼ niższą niż u obojga. Procent pokazuje, gdzie wartość leży między najniższą a najwyższą możliwą dla gatunku. Możesz to wyłączyć w ustawieniach."
+  "familytree.help.appraisal": "Spójrz na konia, osła, muła, lamę lub wielbłąda albo dosiądź go, aby zobaczyć jego szybkość, skok i zdrowie na pasku akcji. ▲ oznacza wartość wyższą niż u obojga rodziców, a ▼ niższą niż u obojga. Procent pokazuje, gdzie wartość leży między najniższą a najwyższą możliwą dla gatunku. Możesz to wyłączyć w ustawieniach.",
+  "familytree.map.players_only": "Tylko gracze mogą pokazać swoje zwierzęta na mapie internetowej.",
+  "familytree.map.disabled": "Mapa internetowa tego serwera nie pokazuje zwierząt.",
+  "familytree.map.status_shown": "Twoje żywe zwierzęta są widoczne na mapie internetowej. /familytree map off je ukrywa.",
+  "familytree.map.status_hidden": "Twoje zwierzęta nie są widoczne na mapie internetowej. /familytree map on pokaże je każdemu, kto otworzy mapę.",
+  "familytree.map.shown": "Twoje żywe zwierzęta są teraz widoczne na mapie internetowej. Każdy, kto otworzy mapę, zobaczy, gdzie widziano je ostatnio. /familytree map off je ukrywa.",
+  "familytree.map.hidden": "Twoje zwierzęta nie są już widoczne na mapie internetowej.",
+  "familytree.map.failed": "Family Tree nie zapisał twojego wyboru. Przyczyna jest w logu serwera.",
+  "familytree.map.set_label": "Zwierzęta",
+  "familytree.map.marker": "%1$s, %2$s, właściciel: %3$s"
 }

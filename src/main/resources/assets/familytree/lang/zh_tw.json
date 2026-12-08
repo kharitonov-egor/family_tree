@@ -188,7 +188,7 @@
   "familytree.variant.cat.white": "白色",
   "familytree.variant.cat.jellie": "傑麗",
   "familytree.variant.cat.all_black": "黑色",
-  "familytree.command.usage": "/familytree <menu|list|scan|locate <名稱>|pair <親代A> <親代B> <子代>|unpair <子代>|breed <a> <b>|setage <名稱> <天數>|setbirth <名稱> <遊戲日>|prune <deceased|farm|species <id>>|info [名稱]>",
+  "familytree.command.usage": "/familytree <menu|list|scan|locate <名稱>|pair <親代A> <親代B> <子代>|unpair <子代>|breed <a> <b>|setage <名稱> <天數>|setbirth <名稱> <遊戲日>|prune <deceased|farm|species <id>>|map [on|off]|info [名稱]>",
   "familytree.command.menu_hint": "按下 %s 即可開啟 Family Tree，或使用 /familytree menu 開啟儲物箱選單。",
   "familytree.command.key_hint": "按下 %s 即可開啟 Family Tree。",
   "familytree.command.list.header": "已記錄的動物：",
@@ -582,5 +582,14 @@
   "familytree.appraisal.strength": "儲物 %s 欄位",
   "familytree.appraisal.range": "(%s%%)",
   "familytree.appraisal.fixed": "（所有駱駝都相同）",
-  "familytree.help.appraisal": "看向或騎乘馬、驢、騾、羊駝或駱駝時，動作列會顯示牠的速度、跳躍和生命值。▲ 表示高於雙親，▼ 表示低於雙親。百分比表示該屬性在該物種最低值到最高值之間的位置。可以在設定中關閉。"
+  "familytree.help.appraisal": "看向或騎乘馬、驢、騾、羊駝或駱駝時，動作列會顯示牠的速度、跳躍和生命值。▲ 表示高於雙親，▼ 表示低於雙親。百分比表示該屬性在該物種最低值到最高值之間的位置。可以在設定中關閉。",
+  "familytree.map.players_only": "只有玩家才能在網頁地圖上顯示自己的動物。",
+  "familytree.map.disabled": "此伺服器的網頁地圖不顯示動物。",
+  "familytree.map.status_shown": "你活著的動物會顯示在網頁地圖上。/familytree map off 可隱藏牠們。",
+  "familytree.map.status_hidden": "你的動物沒有顯示在網頁地圖上。/familytree map on 會讓開啟地圖的任何人都能看到牠們。",
+  "familytree.map.shown": "你活著的動物現在會顯示在網頁地圖上。開啟地圖的任何人都能看到牠們最後出現的位置。/familytree map off 可隱藏牠們。",
+  "familytree.map.hidden": "你的動物不再顯示在網頁地圖上。",
+  "familytree.map.failed": "Family Tree 無法儲存你的選擇。原因記錄在伺服器日誌中。",
+  "familytree.map.set_label": "動物",
+  "familytree.map.marker": "%1$s，%2$s，飼主：%3$s"
 }

@@ -29,6 +29,7 @@ Family Tree checks these nodes through fabric-permissions-api on Fabric and thro
 | `familytree.relatives` | everyone | The relatives key and **Show relatives nearby** in the chest menu. Without it the key shows the permission message and nothing lights up. |
 | `familytree.appraise` | everyone, or nobody with `mountAppraisal=false` | A mount's stats in the action bar when the player looks at or rides it, and the client mod's request for them. Without it nothing shows and nothing is sent. |
 | `familytree.breed` | everyone | `/familytree breed` and **Plan breeding** in the chest menu. The breeding planner screen works from the client's own family list, so it needs no node. |
+| `familytree.map` | everyone, or operators with `ownersCanLocate=false` | `/familytree map on`, which puts the player's pets on the web map. It also needs `familytree.locate`. `/familytree map off` needs no node. |
 | `familytree.others.view` | set by `viewPolicy`: operators, everyone, or nobody | Browsing every player's pets |
 | `familytree.others.manage` | operators | Locating, renaming, and editing other players' pets. Each action also needs its own node. |
 | `familytree.prune` | operators | `/familytree prune deceased`, `farm`, and `species` |
@@ -73,7 +74,7 @@ When a value can't be used, Family Tree uses the default, or the nearest allowed
 | `scanCooldownMillis` | `2000` | 0 to 60000 | Per player: `/familytree scan` and **Find existing pets** |
 | `serverScanCooldownMillis` | `2000` | 0 to 60000 | Shared by all players: time between any two scans |
 | `locateCooldownMillis` | `250` | 0 to 60000 | Per player: `/familytree locate`, **Locate pet**, and waypoints |
-| `editCooldownMillis` | `250` | 0 to 60000 | Per player: renames, parent and age edits by command or screen, and confirming the linking stick |
+| `editCooldownMillis` | `250` | 0 to 60000 | Per player: renames, parent and age edits by command or screen, confirming the linking stick, and `/familytree map on` |
 | `relativesCooldownMillis` | `200` | 0 to 60000 | Per player: the relatives key and **Show relatives nearby**. The client mod's mount stat requests have their own cooldown of the same length. |
 | `linkingStick` | `true` | `true`, `false` | `false` turns the linking stick off |
 | `linkingStickName` | `familytree` | 1 to 50 characters | The anvil name that makes a stick the linking stick, ignoring case |
@@ -90,6 +91,8 @@ When a value can't be used, Family Tree uses the default, or the nearest allowed
 | `ignoredSpecies` | empty | species ids | Species to never record, including new pets |
 | `farmRecordLimit` | `5000` | 0 to 50000 | Unnamed animals other than pets the history keeps |
 | `autoPruneFarmRecords` | `false` | `true`, `false` | Back up, then delete the oldest deceased unnamed animals other than pets at the limit |
+| `mapMarkers` | `false` | `true`, `false` | Whether BlueMap shows the pets of owners who ran `/familytree map on`. See [Web map markers](#web-map-markers). |
+| `mapMarkerSeconds` | `60` | 10 to 3600 | How often the web map markers move to the pets' latest positions |
 
 Locate and edit commands from the console or a command block have no cooldown. Every cooldown accepts 0, which turns it off. The server-wide scan cooldown protects busy servers, so keep it unless scans are rare.
 
@@ -117,6 +120,25 @@ When they disagree, Family Tree decides in this order and stops at the first mat
 The settings file is the server owner's, so it wins over a modpack's tags. Like the settings, tags only decide which new animals join. They never remove history.
 
 A datapack can also give the breeding planner its own variant and stat odds from `data/<namespace>/familytree/breeding_rules/*.json`. [Breeding rules](breeding-rules.md) describes the format.
+
+## Web map markers
+
+Family Tree can put pets on [BlueMap](https://bluemap.bluecolored.de/), on the plugin and on the mod's Fabric, NeoForge, and Forge servers. It is off by default. Family Tree doesn't bundle BlueMap, and a server without it starts as usual.
+
+A web map has no login, so anyone who can open its address sees every marker on it, and Family Tree can't check a permission node for them. That is why a pet shows only when two things are true:
+
+1. The server sets `mapMarkers=true`.
+2. The pet's owner ran `/familytree map on`. That needs the `familytree.map` and `familytree.locate` nodes, so `ownersCanLocate=false` leaves it to operators. It also waits for the player's `editCooldownMillis`, which limits how often the opt-in file gets written.
+
+Then the map shows the owner's living pets and named animals, at the position Family Tree last saw them. Unnamed farm animals, dead animals, animals without an owner, and every pet of an owner who didn't opt in stay off the map. Each marker shows the pet's name, species, and owner name. Markers sit in a "Pets" layer that viewers can hide. Family Tree shows at most 2,000 markers.
+
+Players change their mind with `/familytree map off`, which needs no node, has no cooldown, and takes their pets off the map at the next update, within five seconds. `/familytree map` says whether their pets show. An owner who is online and loses `familytree.map` or `familytree.locate` drops off the map until they get it back. Bukkit and the loaders can't check nodes for offline players, so an offline owner's choice stays as it was. Setting `mapMarkers=false` and running `/familytree reload` takes every marker off at once.
+
+Family Tree keeps the list of owners who opted in at `familytree-map-owners.txt` in the world folder, one UUID per line, outside `familytree.dat`. Deleting a line and restarting takes that owner's pets off the map. The file moves with the world between the mod and the plugin.
+
+Markers update every `mapMarkerSeconds`, 60 by default. A loaded animal's marker follows it. Any other animal stays at the position saved when its chunk last unloaded, and Family Tree never loads a chunk for the map. It also updates right after a player opts in or out, after `/familytree reload`, and when BlueMap reloads. If BlueMap rejects the markers, Family Tree logs one warning and tries again at the next update. A BlueMap whose API no longer matches stops getting markers until the server restarts.
+
+To set it up, install BlueMap, set it up as its documentation says, then set `mapMarkers=true` and run `/familytree reload`. BlueMap 5 needs Java 21, also on Minecraft 1.20.1. Family Tree compiles against BlueMap API 2.6.2 and calls only methods that API 2.8.3, the newest, still has.
 
 ## Tested servers
 

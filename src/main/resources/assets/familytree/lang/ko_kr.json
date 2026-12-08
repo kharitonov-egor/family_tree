@@ -188,7 +188,7 @@
   "familytree.variant.cat.white": "흰색",
   "familytree.variant.cat.jellie": "젤리",
   "familytree.variant.cat.all_black": "검은색",
-  "familytree.command.usage": "/familytree <menu|list|scan|locate <이름>|pair <부모A> <부모B> <자식>|unpair <자식>|breed <a> <b>|setage <이름> <일수>|setbirth <이름> <날짜>|prune <deceased|farm|species <id>>|info [이름]>",
+  "familytree.command.usage": "/familytree <menu|list|scan|locate <이름>|pair <부모A> <부모B> <자식>|unpair <자식>|breed <a> <b>|setage <이름> <일수>|setbirth <이름> <날짜>|prune <deceased|farm|species <id>>|map [on|off]|info [이름]>",
   "familytree.command.menu_hint": "%s 키를 눌러 Family Tree를 열거나, /familytree menu를 입력해 상자 메뉴를 여세요.",
   "familytree.command.key_hint": "%s 키를 눌러 Family Tree를 여세요.",
   "familytree.command.list.header": "기록 중인 동물:",
@@ -582,5 +582,14 @@
   "familytree.appraisal.strength": "보관 %s칸",
   "familytree.appraisal.range": "(%s%%)",
   "familytree.appraisal.fixed": "(모든 낙타가 같음)",
-  "familytree.help.appraisal": "말, 당나귀, 노새, 라마, 낙타를 보거나 타면 속도, 점프, 체력이 액션 바에 표시됩니다. ▲는 양쪽 부모보다 높고 ▼는 양쪽 부모보다 낮다는 뜻입니다. 백분율은 그 능력치가 종의 최저값과 최고값 사이 어디에 있는지 보여 줍니다. 설정에서 끌 수 있습니다."
+  "familytree.help.appraisal": "말, 당나귀, 노새, 라마, 낙타를 보거나 타면 속도, 점프, 체력이 액션 바에 표시됩니다. ▲는 양쪽 부모보다 높고 ▼는 양쪽 부모보다 낮다는 뜻입니다. 백분율은 그 능력치가 종의 최저값과 최고값 사이 어디에 있는지 보여 줍니다. 설정에서 끌 수 있습니다.",
+  "familytree.map.players_only": "플레이어만 웹 지도에 동물을 표시할 수 있습니다.",
+  "familytree.map.disabled": "이 서버의 웹 지도에는 동물이 표시되지 않습니다.",
+  "familytree.map.status_shown": "살아 있는 동물이 웹 지도에 표시됩니다. /familytree map off로 숨길 수 있습니다.",
+  "familytree.map.status_hidden": "동물이 웹 지도에 표시되지 않습니다. /familytree map on을 사용하면 지도를 여는 누구에게나 표시됩니다.",
+  "familytree.map.shown": "이제 살아 있는 동물이 웹 지도에 표시됩니다. 지도를 여는 누구나 마지막으로 본 위치를 볼 수 있습니다. /familytree map off로 숨길 수 있습니다.",
+  "familytree.map.hidden": "동물이 더 이상 웹 지도에 표시되지 않습니다.",
+  "familytree.map.failed": "Family Tree가 선택을 저장하지 못했습니다. 이유는 서버 로그에 있습니다.",
+  "familytree.map.set_label": "동물",
+  "familytree.map.marker": "%1$s, %2$s, 주인: %3$s"
 }

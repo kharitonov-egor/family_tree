@@ -188,7 +188,7 @@
   "familytree.variant.cat.white": "白色",
   "familytree.variant.cat.jellie": "杰丽",
   "familytree.variant.cat.all_black": "黑色",
-  "familytree.command.usage": "/familytree <menu|list|scan|locate <名称>|pair <亲代A> <亲代B> <子代>|unpair <子代>|breed <a> <b>|setage <名称> <天数>|setbirth <名称> <游戏日>|prune <deceased|farm|species <id>>|info [名称]>",
+  "familytree.command.usage": "/familytree <menu|list|scan|locate <名称>|pair <亲代A> <亲代B> <子代>|unpair <子代>|breed <a> <b>|setage <名称> <天数>|setbirth <名称> <游戏日>|prune <deceased|farm|species <id>>|map [on|off]|info [名称]>",
   "familytree.command.menu_hint": "按%s打开Family Tree，或使用/familytree menu打开箱子菜单。",
   "familytree.command.key_hint": "按%s打开Family Tree。",
   "familytree.command.list.header": "已记录的动物：",
@@ -582,5 +582,14 @@
   "familytree.appraisal.strength": "储物 %s槽位",
   "familytree.appraisal.range": "(%s%%)",
   "familytree.appraisal.fixed": "（所有骆驼都相同）",
-  "familytree.help.appraisal": "看向或骑乘马、驴、骡、羊驼或骆驼时，动作栏会显示它的速度、跳跃和生命值。▲ 表示高于双亲，▼ 表示低于双亲。百分比表示该属性在该物种最低值到最高值之间的位置。可以在设置中关闭。"
+  "familytree.help.appraisal": "看向或骑乘马、驴、骡、羊驼或骆驼时，动作栏会显示它的速度、跳跃和生命值。▲ 表示高于双亲，▼ 表示低于双亲。百分比表示该属性在该物种最低值到最高值之间的位置。可以在设置中关闭。",
+  "familytree.map.players_only": "只有玩家才能在网页地图上显示自己的动物。",
+  "familytree.map.disabled": "此服务器的网页地图不显示动物。",
+  "familytree.map.status_shown": "你活着的动物会显示在网页地图上。/familytree map off 可隐藏它们。",
+  "familytree.map.status_hidden": "你的动物没有显示在网页地图上。/familytree map on 会让打开地图的任何人都能看到它们。",
+  "familytree.map.shown": "你活着的动物现在会显示在网页地图上。打开地图的任何人都能看到它们最后出现的位置。/familytree map off 可隐藏它们。",
+  "familytree.map.hidden": "你的动物不再显示在网页地图上。",
+  "familytree.map.failed": "Family Tree 无法保存你的选择。原因记录在服务器日志中。",
+  "familytree.map.set_label": "动物",
+  "familytree.map.marker": "%1$s，%2$s，主人：%3$s"
 }

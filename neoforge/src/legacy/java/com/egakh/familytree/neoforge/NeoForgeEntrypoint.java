@@ -72,6 +72,10 @@ public final class NeoForgeEntrypoint {
         });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) ->
                 com.egakh.familytree.appraisal.MountAppraisals.tick(event.getServer()));
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStartedEvent event) ->
+                com.egakh.familytree.map.ServerMapMarkers.start(event.getServer()));
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent event) ->
+                com.egakh.familytree.map.ServerMapMarkers.stop());
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event) -> { FamilyTreePackets.stop(); LinkingTool.stop(); });
         FamilyTreeMod.LOGGER.info("Family Tree initialized on NeoForge");
     }

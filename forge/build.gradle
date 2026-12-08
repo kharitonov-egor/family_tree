@@ -64,12 +64,17 @@ repositories {
         forRepository { maven { url = 'https://api.modrinth.com/maven' } }
         filter { includeGroup 'maven.modrinth' }
     }
+    exclusiveContent {
+        forRepository { maven { url = 'https://jitpack.io' } }
+        filter { includeGroup 'com.github.BlueMap-Minecraft' }
+    }
     mavenCentral()
 }
 sourceSets.stubs.compileClasspath = configurations.compileClasspath
 dependencies {
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
     modCompileOnly("maven.modrinth:jade:${integrationVersions.jade}") { transitive = false }
+    compileOnly 'com.github.BlueMap-Minecraft:BlueMapAPI:v2.6.2'
     modCompileOnly("maven.modrinth:wthit:${integrationVersions.wthit}") { transitive = false }
     (project.findProperty('integrations') ?: '').tokenize(',').each { name ->
         def coordinates = [jade: "maven.modrinth:jade:${integrationVersions.jade}",

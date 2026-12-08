@@ -24,7 +24,20 @@ repositories {
     maven { url = 'https://repo.papermc.io/repository/maven-public/' }
     maven { url = 'https://hub.spigotmc.org/nexus/content/repositories/snapshots/' }
     maven { url = 'https://hub.spigotmc.org/nexus/content/groups/public/' }
+    exclusiveContent {
+        forRepository { maven { url = 'https://repo.extendedclip.com/releases/' } }
+        filter { includeGroup 'me.clip' }
+    }
+    exclusiveContent {
+        forRepository { maven { url = 'https://jitpack.io' } }
+        filter { includeGroup 'com.github.BlueMap-Minecraft' }
+    }
 }
+
+// Optional plugins, never bundled. PlaceholderAPI 2.11.6 runs on 1.20.1. BlueMap API 2.6.2 is the newest that a
+// Java 17 build can read; later API versions keep its methods, so the same calls work with newer BlueMap releases.
+def placeholderApi = 'me.clip:placeholderapi:2.11.6'
+def blueMapApi = 'com.github.BlueMap-Minecraft:BlueMapAPI:v2.6.2'
 
 // Minecraft-free classes from the mod, compiled unchanged against the plugin's own AnimalRecord and HorseStats.
 def sharedJava = [
@@ -48,6 +61,11 @@ def sharedJava = [
         'data/BackupFiles.java',
         'data/FarmRecords.java',
         'menu/FamilyIndex.java',
+        'integration/bluemap/BlueMapLayer.java',
+        'map/MapChoice.java',
+        'map/MapLayer.java',
+        'map/MapOptIns.java',
+        'map/PetMarkers.java',
         'menu/MenuText.java',
         'naming/NameGenerator.java',
         'naming/PetRenaming.java',
@@ -74,6 +92,9 @@ def sharedJava = [
         'util/VariantRules.java',
 ]
 def sharedTests = [
+        'map/MapChoiceTest.java',
+        'map/MapOptInsTest.java',
+        'map/PetMarkersTest.java',
         'util/KinshipPedigreeTest.java',
         'util/ReviewKinshipProofTest.java',
 ]
@@ -118,9 +139,13 @@ configurations {
 dependencies {
     compileOnly spigotApi
     compileOnly 'org.slf4j:slf4j-api:2.0.9'
+    compileOnly(placeholderApi) { transitive = false }
+    testImplementation(placeholderApi) { transitive = false }
+    compileOnly blueMapApi
     paperCompileOnly paperApi
     testImplementation spigotApi
     testImplementation 'org.slf4j:slf4j-api:2.0.9'
+    testImplementation blueMapApi
     testImplementation platform('org.junit:junit-bom:5.12.2')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

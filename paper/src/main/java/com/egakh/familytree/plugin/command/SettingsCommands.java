@@ -63,13 +63,21 @@ final class SettingsCommands {
         }
         if (all || !plugin.clientModSupport()) {
             shown++;
-            plugin.chat().send(sender, Text.literal("  " + PluginSettings.CLIENT_MOD + " = ").color(Text.Color.GRAY)
-                    .append(Text.literal(Boolean.toString(plugin.clientModSupport())).color(plugin.clientModSupport() ? Text.Color.WHITE : Text.Color.AQUA)));
+            pluginLine(plugin, sender, PluginSettings.CLIENT_MOD, plugin.clientModSupport(), true);
+        }
+        if (all || plugin.placeholders()) {
+            shown++;
+            pluginLine(plugin, sender, PluginSettings.PLACEHOLDERS, plugin.placeholders(), false);
         }
         if (shown == 0) plugin.chat().send(sender, "familytree.settings.all_default");
         tagLine(plugin, sender, PetRules.TRACKED);
         tagLine(plugin, sender, PetRules.IGNORED);
         if (!all) plugin.chat().send(sender, plugin.chat().tr(sender, "familytree.settings.hint").color(Text.Color.GRAY));
+    }
+
+    private static void pluginLine(FamilyTreePlugin plugin, CommandSender sender, String key, boolean value, boolean fallback) {
+        plugin.chat().send(sender, Text.literal("  " + key + " = ").color(Text.Color.GRAY)
+                .append(Text.literal(Boolean.toString(value)).color(value == fallback ? Text.Color.WHITE : Text.Color.AQUA)));
     }
 
     private static void tagLine(FamilyTreePlugin plugin, CommandSender sender, NamespacedKey key) {

@@ -67,6 +67,10 @@ def loaderVersion = ['26.4': '0.20.1'][target] ?: project.loader_version
 def obfuscated = mcVersion.startsWith('1.')
 def javaVersion = mcVersion == '1.20.1' ? 17 : obfuscated ? 21 : 25
 
+// BlueMap's API has no Minecraft classes and is the same jar on every loader and version. 2.6.2 is the newest that
+// a Java 17 build can read; newer releases keep the methods Family Tree calls.
+def blueMapApi = 'com.github.BlueMap-Minecraft:BlueMapAPI:v2.6.2'
+
 // Optional integrations. Jade, WTHIT, and Mod Menu are compile-only; JourneyMap compiles against src/stubs.
 // Xaero's Minimap needs no API. -Pintegrations=jade,journeymap adds the listed mods to development runs.
 // fabric-permissions-api stays compile-only. LuckPerms and other permission mods bundle it.
@@ -119,6 +123,10 @@ repositories {
         forRepository { maven { url = 'https://api.modrinth.com/maven' } }
         filter { includeGroup 'maven.modrinth' }
     }
+    exclusiveContent {
+        forRepository { maven { url = 'https://jitpack.io' } }
+        filter { includeGroup 'com.github.BlueMap-Minecraft' }
+    }
     mavenCentral()
 }
 
@@ -155,6 +163,7 @@ dependencies {
     add(integrationCompile, "com.terraformersmc:modmenu:${integrationVersions.modmenu}") { transitive = false }
     if (integrationVersions.wthit) add(integrationCompile, "maven.modrinth:wthit:${integrationVersions.wthit}") { transitive = false }
     add(integrationCompile, "me.lucko:fabric-permissions-api:${permissionsApiVersion}") { transitive = false }
+    compileOnly "${blueMapApi}"
     testImplementation platform('org.junit:junit-bom:5.12.2')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

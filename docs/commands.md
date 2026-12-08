@@ -15,6 +15,7 @@ Names match either the original pet name or its custom tree name, without regard
 | `/familytree breed <a> <b>` | Predict a foal of two visible animals: each stat's range, most likely value, and chance to beat both parents, the variant odds, the foal's inbreeding coefficient, and how the two are related. Quote names that contain spaces. |
 | `/familytree setage <name> <days>` | Set age in world days. |
 | `/familytree setbirth <name> <day>` | Set the recorded birth day. |
+| `/familytree map [on\|off]` | Show your living pets on the server's web map, hide them, or say whether they show. Works only when the server turns on `mapMarkers`. [Web map markers](servers.md#web-map-markers) says who sees what. |
 | `/familytree prune deceased` | Permanently remove deceased records. Operators only by default. |
 | `/familytree prune farm` | Permanently remove deceased unnamed animals other than pets. Pets, named animals, and living animals stay. Operators only by default. |
 | `/familytree prune species <id>` | Permanently remove records for a species such as `minecraft:wolf`. Operators only by default. |

@@ -20,6 +20,7 @@ public enum FamilyTreePermission {
     BREED("breed", settings -> Default.EVERYONE),
     RELATIVES("relatives", settings -> Default.EVERYONE),
     APPRAISE("appraise", settings -> settings.mountAppraisal() ? Default.EVERYONE : Default.NOBODY),
+    MAP("map", settings -> owners(settings.ownerActions().locate())),
     VIEW_OTHERS("others.view", settings -> switch (settings.viewPolicy()) {
         case EVERYONE_ALL -> Default.EVERYONE;
         case OP_ONLY_ALL -> Default.OPERATORS;

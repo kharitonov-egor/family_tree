@@ -188,7 +188,7 @@
   "familytree.variant.cat.white": "白",
   "familytree.variant.cat.jellie": "ジェリー",
   "familytree.variant.cat.all_black": "黒",
-  "familytree.command.usage": "/familytree <menu|list|scan|locate <名前>|pair <親A> <親B> <子>|unpair <子>|breed <a> <b>|setage <名前> <日数>|setbirth <名前> <日>|prune <deceased|farm|species <id>>|info [名前]>",
+  "familytree.command.usage": "/familytree <menu|list|scan|locate <名前>|pair <親A> <親B> <子>|unpair <子>|breed <a> <b>|setage <名前> <日数>|setbirth <名前> <日>|prune <deceased|farm|species <id>>|map [on|off]|info [名前]>",
   "familytree.command.menu_hint": "%sでFamily Treeを開くか、/familytree menuでチェストメニューを開きます。",
   "familytree.command.key_hint": "%sでFamily Treeを開きます。",
   "familytree.command.list.header": "記録中の動物：",
@@ -582,5 +582,14 @@
   "familytree.appraisal.strength": "収納 %sスロット",
   "familytree.appraisal.range": "(%s%%)",
   "familytree.appraisal.fixed": "（ラクダはすべて同じ）",
-  "familytree.help.appraisal": "ウマ、ロバ、ラバ、ラマ、ラクダを見るか乗ると、速度・跳躍力・体力がアクションバーに表示されます。▲は両親より高く、▼は両親より低いことを示します。パーセントは、その種の最低値から最高値までのどこにあるかを示します。設定でオフにできます。"
+  "familytree.help.appraisal": "ウマ、ロバ、ラバ、ラマ、ラクダを見るか乗ると、速度・跳躍力・体力がアクションバーに表示されます。▲は両親より高く、▼は両親より低いことを示します。パーセントは、その種の最低値から最高値までのどこにあるかを示します。設定でオフにできます。",
+  "familytree.map.players_only": "ウェブマップにペットを表示できるのはプレイヤーだけです。",
+  "familytree.map.disabled": "このサーバーのウェブマップにはペットが表示されません。",
+  "familytree.map.status_shown": "生きているペットがウェブマップに表示されています。/familytree map off で非表示にできます。",
+  "familytree.map.status_hidden": "ペットはウェブマップに表示されていません。/familytree map on で、マップを開いた全員に表示されます。",
+  "familytree.map.shown": "生きているペットがウェブマップに表示されるようになりました。マップを開いた人は誰でも最後に見かけた場所を見られます。/familytree map off で非表示にできます。",
+  "familytree.map.hidden": "ペットはウェブマップに表示されなくなりました。",
+  "familytree.map.failed": "Family Tree は選択を保存できませんでした。理由はサーバーログにあります。",
+  "familytree.map.set_label": "ペット",
+  "familytree.map.marker": "%1$s、%2$s、飼い主: %3$s"
 }

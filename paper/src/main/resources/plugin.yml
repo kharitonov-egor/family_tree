@@ -5,10 +5,11 @@ api-version: '1.20'
 description: Keeps tamed and bred animals' family history. Players browse it in chest menus without installing anything.
 author: Egor Kharitonov
 website: https://modrinth.com/mod/familytree
+softdepend: [PlaceholderAPI, BlueMap]
 commands:
   familytree:
     description: Browse families in a chest menu, or list, locate, and edit recorded animals.
-    usage: /familytree [menu|list|scan|locate|info|pair|unpair|setage|setbirth|breed|prune|reload|settings]
+    usage: /familytree [menu|list|scan|locate|info|pair|unpair|setage|setbirth|breed|map|prune|reload|settings]
 # Every node defaults to false here because Bukkit and LuckPerms treat a plugin.yml default as a set node.
 # Family Tree applies the defaults from config.yml to nodes no permission plugin sets.
 permissions:
@@ -44,6 +45,8 @@ permissions:
     default: false
   familytree.appraise:
     description: See a looked-at or ridden mount's stats in the action bar. Everyone by default, nobody with mountAppraisal false.
+  familytree.map:
+    description: Show your pets on the server's web map with /familytree map on. Everyone by default, operators with ownersCanLocate false.
     default: false
   familytree.others.view:
     description: Browse every player's pets. Set by viewPolicy, operators by default.

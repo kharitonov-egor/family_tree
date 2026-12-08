@@ -10,7 +10,7 @@ Family Tree also comes as a server plugin for Paper, Spigot, and Paper forks suc
 
 ![The Family Tree browser on a Paper 26.3 server, seen from an unmodded client](media/plugin-chest-menu.webp)
 
-The plugin has no dependencies. It needs the Java version the server already needs: 17 for 1.20.1, 21 for 1.21.x, and 25 for 26.x.
+The plugin needs no other plugins. It needs the Java version the server already needs: 17 for 1.20.1, 21 for 1.21.x, and 25 for 26.x. [PlaceholderAPI](#placeholderapi) and [BlueMap](#web-map-markers) are optional.
 
 ## Supported servers
 
@@ -108,10 +108,11 @@ A node no permission plugin sets falls back to the default its settings give it,
 
 `plugins/FamilyTree/config.yml` holds the mod's server settings under the same names and with the same defaults, read and checked by the same code as the mod's `config/familytree-server.properties`. [Family Tree on servers](servers.md#settings) describes each one. Lists can be written either as YAML lists or as comma-separated text. `/familytree reload` reads the file again and reports each value it can't use. Family Tree rewrites the file to add missing settings and comments, keeps your text for values it couldn't use, and moves unknown keys to the end.
 
-Two differences:
+Three differences:
 
 - `operatorLevel` doesn't apply. Bukkit tells plugins whether a player is an operator, not at which level.
 - `clientMod`, `true` by default, exists only in the plugin. `false` gives players with the client mod the chest menu and the action bar mount stats, like everyone else. The change applies to players who join after a reload.
+- `placeholders`, `false` by default, exists only in the plugin. `true` adds Family Tree's [placeholders](#placeholderapi) to PlaceholderAPI. `/familytree reload` adds or removes them. `/familytree settings` lists it when it is `true`, and `/familytree settings all` always does.
 
 Datapack tags work as in the mod: a datapack can add species to the `familytree:tracked` and `familytree:ignored` entity type tags.
 
@@ -133,6 +134,41 @@ The plugin finds players with the client mod from the channels their client anno
 
 Mount stats work for both kinds of players. A modded client asks over `appraisal_request_v1` for the mount it looks at or rides, and the plugin answers with the same bytes as the mod. Players without the mod get the line in their action bar: every half second the plugin checks the mount under each player's crosshair within 8 blocks, stopping at blocks, and the mount they ride. The action bar was chosen over a line in the chest menu because the menu lists recorded pets, while appraisal matters most for a horse you just met, which has no record and no menu page. It also needs no click. Paper sends it through Adventure and Spigot through BungeeCord chat, in the player's language either way. The `familytree.appraise` node, `mountAppraisal`, and `viewPolicy` apply as in the mod.
 
+## PlaceholderAPI
+
+With [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) installed and `placeholders: true` in `config.yml`, scoreboards, tab lists, and chat plugins can show these values for the player who sees them:
+
+| Placeholder | Value | Example |
+| --- | --- | --- |
+| `%familytree_pets%` | How many animals the player owns in the history, living and dead | `12` |
+| `%familytree_pets_living%` | How many of those are alive | `9` |
+| `%familytree_location_<name>%` | Block coordinates of the player's pet called `<name>`, as Locate gives them | `%familytree_location_Biscuit%` gives `120, 64, -35` |
+| `%familytree_dimension_<name>%` | The dimension of that position | `minecraft:overworld` |
+
+The counts need `familytree.use`. They count only the player's own animals, even for an operator who may browse everyone's.
+
+The position placeholders follow Locate's rules. The player needs `familytree.locate`, and the pet must be theirs, unless `familytree.others.manage` lets them manage everyone's. A loaded pet gives its live position, and any other pet the position saved when its chunk last unloaded. A dead pet gives where it died. Names match the original or tree name without regard to case, and a pet's UUID works too.
+
+A placeholder gives an empty value whenever it can't answer: the node is missing, the name belongs to someone else's pet, no pet has that name, two of the player's pets share it, or the pet has no saved position. These cases look the same, so a placeholder never reveals whether another player has a pet by that name. Use the UUID from `/familytree locate` when two pets share a name. Offline players always get an empty value, because Bukkit can't check their nodes. Placeholders read saved data and never load chunks, so the locate cooldown doesn't apply.
+
+To check a placeholder, run `/papi parse <player> %familytree_pets%`.
+
+## Web map markers
+
+The plugin and the mod both put pets on [BlueMap](https://bluemap.bluecolored.de/) when the server sets `mapMarkers: true` and a pet's owner runs `/familytree map on`. [Family Tree on servers](servers.md#web-map-markers) describes the settings, who can see what, and setup.
+
+Family Tree supports BlueMap and not squaremap or Dynmap. Their Modrinth pages on December 6, 2026 listed:
+
+| Map | Loaders | Newest Minecraft |
+| --- | --- | --- |
+| BlueMap | Spigot, Paper, Purpur, Fabric, NeoForge, Forge, Sponge, Folia | 26.3 |
+| squaremap | Paper, Fabric, NeoForge, Forge, Sponge, Folia | 26.3 |
+| Dynmap | Spigot, Paper, Bukkit, Fabric, Forge | 1.21.11 |
+
+BlueMap is the only one that covers both the plugin's Spigot servers and the mod's three loaders, and it already runs on 26.3. Its API is also one small jar with no Minecraft classes, so the mod and the plugin share a single class, `BlueMapLayer`, that adds the markers on every Minecraft version Family Tree supports. squaremap has no Spigot build, and Dynmap has no NeoForge or 26.x build.
+
+Family Tree compiles against BlueMap API 2.6.2. Later API releases are built for Java 21 and 25, and the plugin and the 1.20.1 mod compile for Java 17, so they can't compile against them. API 2.8.3, the newest, still has every method Family Tree calls. BlueMap 5 itself needs Java 21, so a 1.20.1 server that wants BlueMap must run Java 21; Paper 1.20.1 does. BlueMap's markers aren't saved; Family Tree adds them again whenever BlueMap starts or reloads.
+
 ## Differences from the mod
 
 - **Item text on Spigot.** Spigot can't put translatable text on items, so species names, wool colors, and death messages in Spigot's chest menus are in English. Family Tree's own words still follow each player's language, and so does chat everywhere. Paper shows all of it in the player's language.
@@ -148,6 +184,7 @@ Mount stats work for both kinds of players. A modded client asks over `appraisal
 - The storage tests read two real `familytree.dat` files that the mod's smoke runs wrote on 1.21.11 and 26.3, and check that the plugin writes back exactly the NBT the mod wrote. They also cover preserved unreadable records, unknown fields, unsupported versions, unreadable files, the 26.x import, and the JSON backup.
 - `WireParityTest` encodes every payload and compares it with the expected bytes in `src/test/java/com/egakh/familytree/network/WireFormatTest.java`. It also fails when those expected bytes change, so the plugin is updated with them.
 - The settings, message, and argument tests cover `config.yml`, translation formats, and the plugin's own strings in all 15 languages.
+- `PetPlaceholdersTest` checks the placeholder values: counts, a position for the owner, empty values for denied nodes, another player's pet, an unknown or shared name, and a pet without a position. `PetMarkersTest` and `MapOptInsTest` check which pets the web map may show and the opt-in file. `BlueMapLayerTest` runs the BlueMap adapter against a fake BlueMap API, so none of them need PlaceholderAPI or BlueMap.
 
 Two scripts run real servers. Both download Paper through PaperMC's API. Spigot needs a jar built with [BuildTools](https://www.spigotmc.org/wiki/buildtools/), passed with `--server-jar`.
 

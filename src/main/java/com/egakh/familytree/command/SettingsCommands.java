@@ -1,5 +1,6 @@
 package com.egakh.familytree.command;
 
+import com.egakh.familytree.map.ServerMapMarkers;
 import com.egakh.familytree.permissions.ServerPetAccess;
 import com.egakh.familytree.settings.FamilyTreeServerSettings;
 import com.egakh.familytree.settings.ServerSettings;
@@ -39,6 +40,7 @@ final class SettingsCommands {
         for (SettingProblem note : result.notes())
             ServerText.success(source, () -> Component.translatable(note.message(), note.arguments()).withStyle(ChatFormatting.GRAY), false);
         resendCommands(source.getServer());
+        ServerMapMarkers.refresh();
         return problems.isEmpty() ? 1 : 0;
     }
 
