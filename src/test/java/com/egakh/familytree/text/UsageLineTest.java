@@ -10,13 +10,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class UsageLineTest {
     private static final Set<String> SUBCOMMANDS = Set.of("menu", "list", "scan", "locate", "pair", "unpair", "breed",
-            "setage", "setbirth", "prune", "info");
+            "setage", "setbirth", "prune", "map", "info");
 
     @Test
     void dropsTheChoicesAPlayerCannotRun() {
         String usage = LangTables.template(LangTables.DEFAULT, "familytree.command.usage");
         assertEquals("/familytree <list|scan|locate <name>|breed <a> <b>|info [name]>",
-                UsageLine.filter(usage, sub -> !Set.of("menu", "pair", "unpair", "setage", "setbirth", "prune").contains(sub)));
+                UsageLine.filter(usage, sub -> !Set.of("menu", "pair", "unpair", "setage", "setbirth", "prune", "map").contains(sub)));
         assertEquals(usage, UsageLine.filter(usage, sub -> true));
     }
 

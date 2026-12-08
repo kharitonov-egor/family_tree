@@ -70,11 +70,16 @@ repositories {
         forRepository { maven { url = 'https://api.modrinth.com/maven' } }
         filter { includeGroup 'maven.modrinth' }
     }
+    exclusiveContent {
+        forRepository { maven { url = 'https://jitpack.io' } }
+        filter { includeGroup 'com.github.BlueMap-Minecraft' }
+    }
     mavenCentral()
 }
 sourceSets.stubs.compileClasspath = configurations.compileClasspath
 dependencies {
     compileOnly("maven.modrinth:jade:${integrationVersions.jade}") { transitive = false }
+    compileOnly 'com.github.BlueMap-Minecraft:BlueMapAPI:v2.6.2'
     if (integrationVersions.wthit) compileOnly("maven.modrinth:wthit:${integrationVersions.wthit}") { transitive = false }
     testImplementation platform('org.junit:junit-bom:5.12.2')
     testImplementation 'org.junit.jupiter:junit-jupiter'

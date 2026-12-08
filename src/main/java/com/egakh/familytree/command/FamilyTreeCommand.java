@@ -10,6 +10,8 @@ import com.egakh.familytree.FamilyTreeMod;
 import com.egakh.familytree.breeding.BreedingPlan;
 import com.egakh.familytree.breeding.BreedingRules;
 import com.egakh.familytree.breeding.PlanText;
+import com.egakh.familytree.map.MapChoice;
+import com.egakh.familytree.map.ServerMapMarkers;
 import com.egakh.familytree.util.Kinship;
 import com.egakh.familytree.menu.Menus;
 import com.egakh.familytree.network.payloads.SnapshotPagePayload;
@@ -103,6 +105,9 @@ public final class FamilyTreeCommand {
                                         .executes(ctx -> runBreed(ctx.getSource(),
                                                 StringArgumentType.getString(ctx, "first"),
                                                 StringArgumentType.getString(ctx, "second"))))))
+                .then(Commands.literal("map").executes(ctx -> runMap(ctx.getSource(), null))
+                        .then(Commands.literal("on").executes(ctx -> runMap(ctx.getSource(), true)))
+                        .then(Commands.literal("off").executes(ctx -> runMap(ctx.getSource(), false))))
                 .then(Commands.literal("reload")
                         .executes(ctx -> denied(ctx.getSource(), FamilyTreePermission.RELOAD) ? 0 : SettingsCommands.reload(ctx.getSource())))
                 .then(Commands.literal("settings")
@@ -154,9 +159,54 @@ public final class FamilyTreeCommand {
             case "setage", "setbirth" -> FamilyTreePermission.AGE;
             case "breed" -> FamilyTreePermission.BREED;
             case "prune" -> FamilyTreePermission.PRUNE;
+            case "map" -> source.getPlayer() != null && FamilyTreeServerSettings.current().mapMarkers().enabled()
+                    ? FamilyTreePermission.MAP : null;
             default -> FamilyTreePermission.USE;
         };
         return permission != null && ServerPetAccess.allowed(source, permission);
+    }
+
+    /**
+     * {@code /familytree map} tells a player whether their pets show on the web map, {@code on} shows them, and
+     * {@code off} hides them. Turning it off needs no node, so a player can always take back their consent.
+     */
+    private static int runMap(CommandSourceStack source, Boolean show) {
+        ServerPlayer player = source.getPlayer();
+        if (player == null) {
+            ServerText.failure(source, Component.translatable("familytree.map.players_only"));
+            return 0;
+        }
+        boolean enabled = FamilyTreeServerSettings.current().mapMarkers().enabled();
+        if (show == null) {
+            if (!enabled) {
+                ServerText.failure(source, Component.translatable("familytree.map.disabled"));
+                return 0;
+            }
+            boolean shown = ServerMapMarkers.shown(player.getUUID());
+            ServerText.success(source, () -> Component.translatable(shown ? "familytree.map.status_shown" : "familytree.map.status_hidden"), false);
+            return 1;
+        }
+        switch (MapChoice.check(show, enabled,
+                () -> !denied(source, FamilyTreePermission.MAP) && !denied(source, FamilyTreePermission.LOCATE),
+                () -> !busy(source, FamilyTreePackets::allowEdit))) {
+            case WRITE -> {}
+            case DISABLED -> {
+                ServerText.failure(source, Component.translatable("familytree.map.disabled"));
+                return 0;
+            }
+            case DENIED, BUSY -> {
+                return 0;
+            }
+        }
+        try {
+            ServerMapMarkers.set(player.getUUID(), show);
+        } catch (java.io.IOException | RuntimeException failure) {
+            FamilyTreeMod.LOGGER.warn("Could not save {}'s web map choice", player.getName().getString(), failure);
+            ServerText.failure(source, Component.translatable("familytree.map.failed"));
+            return 0;
+        }
+        ServerText.success(source, () -> Component.translatable(show ? "familytree.map.shown" : "familytree.map.hidden"), false);
+        return 1;
     }
 
     /** Subcommands stay in the command tree for everyone, so a denied node gets this message instead of a parser error. */

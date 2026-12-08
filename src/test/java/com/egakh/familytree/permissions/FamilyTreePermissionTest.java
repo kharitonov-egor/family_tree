@@ -23,7 +23,7 @@ class FamilyTreePermissionTest {
 
     /** Without a permission mod, players get exactly what Family Tree 1.3.0 gave them by op level. */
     @Test void defaultsMatchTheOperatorLevelsOf130() {
-        Set<FamilyTreePermission> everyone = EnumSet.of(USE, MENU, SCAN, LOCATE, RENAME, PARENTS, AGE, LINKING_STICK, BREED, RELATIVES, APPRAISE);
+        Set<FamilyTreePermission> everyone = EnumSet.of(USE, MENU, SCAN, LOCATE, RENAME, PARENTS, AGE, LINKING_STICK, BREED, RELATIVES, APPRAISE, MAP);
         for (FamilyTreePermission permission : values()) {
             assertTrue(permission.fallback(ServerSettings.DEFAULT, true), permission + " must allow operators");
             assertEquals(everyone.contains(permission), permission.fallback(ServerSettings.DEFAULT, false), permission.node());
@@ -51,6 +51,7 @@ class FamilyTreePermissionTest {
         }
         assertTrue(USE.fallback(limited, false));
         assertTrue(LINKING_STICK.fallback(limited, false));
+        assertFalse(MAP.fallback(limited, false), "players who can't locate their pets can't put them on the web map either");
     }
 
     @Test void nodesAreUniqueLowercaseAndPrefixed() {

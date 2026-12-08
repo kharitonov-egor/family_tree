@@ -3,6 +3,8 @@ package com.egakh.familytree.plugin;
 import com.egakh.familytree.breeding.DataRules;
 import com.egakh.familytree.permissions.FamilyTreePermission;
 import com.egakh.familytree.plugin.command.FamilyTreeCommand;
+import com.egakh.familytree.plugin.integration.placeholderapi.FamilyTreeExpansion;
+import com.egakh.familytree.plugin.map.PluginMapMarkers;
 import com.egakh.familytree.plugin.menu.MenuManager;
 import com.egakh.familytree.plugin.network.ClientBridge;
 import com.egakh.familytree.plugin.storage.FamilyTreeStore;
@@ -53,6 +55,8 @@ public final class FamilyTreePlugin extends JavaPlugin implements Listener {
     private com.egakh.familytree.plugin.network.Appraisals appraisals;
     private FamilyTreeCommand command;
     private SaveQueue saves;
+    private PluginMapMarkers mapMarkers;
+    private Runnable removePlaceholders;
 
     @Override
     public void onEnable() {
@@ -88,6 +92,9 @@ public final class FamilyTreePlugin extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(menus, this);
         getServer().getPluginManager().registerEvents(this, this);
         bridge.register();
+        mapMarkers = new PluginMapMarkers(this);
+        mapMarkers.start(levelRoot);
+        updatePlaceholders();
 
         later(() -> {
             if (settings().discoverPetsOnLoad()) tracker.scanLoadedPets(record -> true);
@@ -99,10 +106,23 @@ public final class FamilyTreePlugin extends JavaPlugin implements Listener {
 
     @Override
     public void onDisable() {
-        if (menus != null) menus.closeAll();
-        if (bridge != null) bridge.unregister();
-        if (linkingStick != null) linkingStick.clear();
-        DataRules.setServer(DataRules.EMPTY);
+        try {
+            removePlaceholders();
+            try {
+                if (mapMarkers != null) mapMarkers.stop();
+            } catch (LinkageError | RuntimeException failure) {
+                getLogger().log(Level.WARNING, "Family Tree could not take its markers off BlueMap", failure);
+            }
+            if (menus != null) menus.closeAll();
+            if (bridge != null) bridge.unregister();
+            if (linkingStick != null) linkingStick.clear();
+            DataRules.setServer(DataRules.EMPTY);
+        } finally {
+            saveBeforeStop();
+        }
+    }
+
+    private void saveBeforeStop() {
         if (saves == null) return;
         save();
         try {
@@ -126,6 +146,8 @@ public final class FamilyTreePlugin extends JavaPlugin implements Listener {
             return null;
         }
         settings = loaded;
+        if (isEnabled() && access != null) updatePlaceholders();
+        if (mapMarkers != null) mapMarkers.refresh();
         for (SettingProblem problem : loaded.problems())
             getLogger().warning(PluginSettings.FILE_NAME + ": " + Messages.plain(LangTables.DEFAULT, problem.message(), problem.arguments()));
         return loaded.problems();
@@ -133,6 +155,33 @@ public final class FamilyTreePlugin extends JavaPlugin implements Listener {
 
     public void reloadBreedingRules() {
         DataRules.setServer(BreedingRuleFolder.load(getDataFolder().toPath(), getLogger()));
+    }
+
+    /** PlaceholderAPI's placeholders follow {@code placeholders} in config.yml, and change on reload. */
+    private void updatePlaceholders() {
+        boolean wanted = settings.placeholders() && getServer().getPluginManager().isPluginEnabled("PlaceholderAPI");
+        if (wanted && removePlaceholders == null) {
+            try {
+                removePlaceholders = FamilyTreeExpansion.register(this);
+                if (removePlaceholders != null) getLogger().info("Family Tree added its PlaceholderAPI placeholders");
+            } catch (LinkageError | RuntimeException unsupported) {
+                getLogger().log(Level.WARNING, "Family Tree could not use this PlaceholderAPI version", unsupported);
+            }
+        } else if (!wanted && removePlaceholders != null) {
+            removePlaceholders();
+        }
+    }
+
+    /** PlaceholderAPI may already be disabled when the server stops, and then it has nothing left to remove. */
+    private void removePlaceholders() {
+        Runnable remove = removePlaceholders;
+        removePlaceholders = null;
+        if (remove == null || !getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) return;
+        try {
+            remove.run();
+        } catch (LinkageError | RuntimeException failure) {
+            getLogger().log(Level.WARNING, "Family Tree could not remove its PlaceholderAPI placeholders", failure);
+        }
     }
 
     /** Encodes on the main thread, then writes on the save thread after any older write still queued. */
@@ -195,4 +244,6 @@ public final class FamilyTreePlugin extends JavaPlugin implements Listener {
     public ClientBridge bridge() { return bridge; }
     public com.egakh.familytree.plugin.network.Appraisals appraisals() { return appraisals; }
     public FamilyTreeCommand command() { return command; }
+    public PluginMapMarkers mapMarkers() { return mapMarkers; }
+    public boolean placeholders() { return settings.placeholders(); }
 }

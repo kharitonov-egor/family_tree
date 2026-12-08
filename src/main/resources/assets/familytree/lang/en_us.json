@@ -188,7 +188,7 @@
   "familytree.variant.cat.white": "White",
   "familytree.variant.cat.jellie": "Jellie",
   "familytree.variant.cat.all_black": "Black",
-  "familytree.command.usage": "/familytree <menu|list|scan|locate <name>|pair <parentA> <parentB> <child>|unpair <child>|breed <a> <b>|setage <name> <days>|setbirth <name> <day>|prune <deceased|farm|species <id>>|info [name]>",
+  "familytree.command.usage": "/familytree <menu|list|scan|locate <name>|pair <parentA> <parentB> <child>|unpair <child>|breed <a> <b>|setage <name> <days>|setbirth <name> <day>|prune <deceased|farm|species <id>>|map [on|off]|info [name]>",
   "familytree.command.menu_hint": "Press %s to open Family Tree, or use /familytree menu for the chest menu.",
   "familytree.command.key_hint": "Press %s to open Family Tree.",
   "familytree.command.list.header": "Tracked animals:",
@@ -582,5 +582,14 @@
   "familytree.appraisal.strength": "Storage %s slots",
   "familytree.appraisal.range": "(%s%%)",
   "familytree.appraisal.fixed": "(same for every camel)",
-  "familytree.help.appraisal": "Look at or ride a horse, donkey, mule, llama, or camel to see its speed, jump, and health in the action bar. ▲ means higher than both parents and ▼ lower than both. The percentage shows where a stat sits between the lowest and highest its species can have. You can turn this off in Settings."
+  "familytree.help.appraisal": "Look at or ride a horse, donkey, mule, llama, or camel to see its speed, jump, and health in the action bar. ▲ means higher than both parents and ▼ lower than both. The percentage shows where a stat sits between the lowest and highest its species can have. You can turn this off in Settings.",
+  "familytree.map.players_only": "Only players can show their pets on the web map.",
+  "familytree.map.disabled": "This server's web map doesn't show pets.",
+  "familytree.map.status_shown": "Your living pets show on the web map. /familytree map off hides them.",
+  "familytree.map.status_hidden": "Your pets don't show on the web map. /familytree map on shows them to anyone who opens it.",
+  "familytree.map.shown": "Your living pets now show on the web map. Anyone who opens the map can see where they were last seen. /familytree map off hides them.",
+  "familytree.map.hidden": "Your pets no longer show on the web map.",
+  "familytree.map.failed": "Family Tree couldn't save your choice. The server log has the reason.",
+  "familytree.map.set_label": "Pets",
+  "familytree.map.marker": "%1$s, %2$s, owned by %3$s"
 }

@@ -188,7 +188,7 @@
   "familytree.variant.cat.white": "Branco",
   "familytree.variant.cat.jellie": "Jellie",
   "familytree.variant.cat.all_black": "Preto",
-  "familytree.command.usage": "/familytree <menu|list|scan|locate <nome>|pair <genitorA> <genitorB> <filho>|unpair <filho>|breed <a> <b>|setage <nome> <dias>|setbirth <nome> <dia>|prune <deceased|farm|species <id>>|info [nome]>",
+  "familytree.command.usage": "/familytree <menu|list|scan|locate <nome>|pair <genitorA> <genitorB> <filho>|unpair <filho>|breed <a> <b>|setage <nome> <dias>|setbirth <nome> <dia>|prune <deceased|farm|species <id>>|map [on|off]|info [nome]>",
   "familytree.command.menu_hint": "Pressione %s para abrir o Family Tree ou use /familytree menu para ver o menu de baú.",
   "familytree.command.key_hint": "Pressione %s para abrir o Family Tree.",
   "familytree.command.list.header": "Animais registrados:",
@@ -582,5 +582,14 @@
   "familytree.appraisal.strength": "Carga %s espaços",
   "familytree.appraisal.range": "(%s%%)",
   "familytree.appraisal.fixed": "(igual em todo camelo)",
-  "familytree.help.appraisal": "Olhe para um cavalo, burro, mula, lhama ou camelo, ou monte nele, para ver velocidade, salto e vida na barra de ação. ▲ significa maior que os dois pais e ▼ menor que os dois. A porcentagem mostra onde o atributo fica entre o menor e o maior valor possível da espécie. Você pode desativar isso nas configurações."
+  "familytree.help.appraisal": "Olhe para um cavalo, burro, mula, lhama ou camelo, ou monte nele, para ver velocidade, salto e vida na barra de ação. ▲ significa maior que os dois pais e ▼ menor que os dois. A porcentagem mostra onde o atributo fica entre o menor e o maior valor possível da espécie. Você pode desativar isso nas configurações.",
+  "familytree.map.players_only": "Só jogadores podem mostrar seus animais no mapa web.",
+  "familytree.map.disabled": "O mapa web deste servidor não mostra animais.",
+  "familytree.map.status_shown": "Seus animais vivos aparecem no mapa web. /familytree map off os esconde.",
+  "familytree.map.status_hidden": "Seus animais não aparecem no mapa web. /familytree map on os mostra para qualquer pessoa que abrir o mapa.",
+  "familytree.map.shown": "Seus animais vivos agora aparecem no mapa web. Qualquer pessoa que abrir o mapa pode ver onde foram vistos pela última vez. /familytree map off os esconde.",
+  "familytree.map.hidden": "Seus animais não aparecem mais no mapa web.",
+  "familytree.map.failed": "O Family Tree não conseguiu salvar sua escolha. O motivo está no log do servidor.",
+  "familytree.map.set_label": "Animais",
+  "familytree.map.marker": "%1$s, %2$s, de %3$s"
 }

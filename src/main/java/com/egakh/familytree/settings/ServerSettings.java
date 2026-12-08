@@ -14,7 +14,7 @@ public record ServerSettings(ViewPolicy viewPolicy, int operatorLevel, OwnerActi
                              boolean vanillaMenu, List<String> commandAliases, int listLimit, Cooldowns cooldowns,
                              boolean linkingStick, String linkingStickName, int linkingSelectionSeconds,
                              String serverLanguage, boolean farmLimitMessage, boolean locateTeleportLink,
-                             boolean discoverPetsOnLoad, TrackingRules tracking, boolean mountAppraisal) {
+                             boolean discoverPetsOnLoad, TrackingRules tracking, boolean mountAppraisal, MapMarkers mapMarkers) {
 
     public enum ViewPolicy { OP_ONLY_ALL, EVERYONE_ALL, OWN_ONLY }
 
@@ -28,6 +28,13 @@ public record ServerSettings(ViewPolicy viewPolicy, int operatorLevel, OwnerActi
         public static final Cooldowns DEFAULT = new Cooldowns(500, 2_000, 2_000, 250, 250, 200);
     }
 
+    /** Pets on a web map such as BlueMap. Off by default, and only for owners who opt in. */
+    public record MapMarkers(boolean enabled, int seconds) {
+        public static final MapMarkers DEFAULT = new MapMarkers(false, 60);
+        public static final int MIN_SECONDS = 10;
+        public static final int MAX_SECONDS = 3_600;
+    }
+
     public static final String AUTO_LANGUAGE = "auto";
     public static final int MAX_COOLDOWN = 60_000;
     public static final int MAX_NAME_LENGTH = 50;
@@ -36,7 +43,7 @@ public record ServerSettings(ViewPolicy viewPolicy, int operatorLevel, OwnerActi
 
     public static final ServerSettings DEFAULT = new ServerSettings(ViewPolicy.OP_ONLY_ALL, 2, OwnerActions.DEFAULT,
             true, List.of(), 100, Cooldowns.DEFAULT, true, "familytree", 120, AUTO_LANGUAGE, true, true, true,
-            TrackingRules.DEFAULT, true);
+            TrackingRules.DEFAULT, true, MapMarkers.DEFAULT);
 
     public ServerSettings {
         commandAliases = List.copyOf(commandAliases);
@@ -76,13 +83,15 @@ public record ServerSettings(ViewPolicy viewPolicy, int operatorLevel, OwnerActi
         boolean discover = reader.flag("discoverPetsOnLoad", d.discoverPetsOnLoad);
         TrackingRules tracking = TrackingRules.read(reader);
         boolean appraisal = reader.flag("mountAppraisal", d.mountAppraisal);
+        MapMarkers map = new MapMarkers(reader.flag("mapMarkers", d.mapMarkers.enabled()),
+                reader.number("mapMarkerSeconds", d.mapMarkers.seconds(), MapMarkers.MIN_SECONDS, MapMarkers.MAX_SECONDS));
 
         Set<String> unknown = new TreeSet<>(properties.stringPropertyNames());
         for (Setting setting : SETTINGS) unknown.remove(setting.key());
         List<SettingProblem> problems = new ArrayList<>(reader.problems());
         for (String key : unknown) problems.add(new SettingProblem(key, "familytree.config.unknown_key", key));
         return new Parsed(new ServerSettings(view, level, owners, menu, aliases, listLimit, cooldowns, stick,
-                stickName, selection, language, farmMessage, teleport, discover, tracking, appraisal),
+                stickName, selection, language, farmMessage, teleport, discover, tracking, appraisal, map),
                 List.copyOf(problems), reader.rejected(), Set.copyOf(unknown));
     }
 
@@ -105,6 +114,7 @@ public record ServerSettings(ViewPolicy viewPolicy, int operatorLevel, OwnerActi
     private static final String STICK = "Linking stick";
     private static final String CHAT = "Chat";
     private static final String ANIMALS = "Animals";
+    private static final String MAP = "Web map";
     private static final String BOOLEAN = "true, false";
 
     public static final List<Setting> SETTINGS = List.of(
@@ -222,7 +232,15 @@ public record ServerSettings(ViewPolicy viewPolicy, int operatorLevel, OwnerActi
             new Setting(ANIMALS, TrackingRules.AUTO_PRUNE, List.of(
                     "true backs up the history to familytree-backups/, then deletes the oldest deceased unnamed animals",
                     "other than pets whenever the limit is reached. Pets, named animals, and living animals are never deleted."),
-                    BOOLEAN, s -> Boolean.toString(s.tracking.autoPruneFarm())));
+                    BOOLEAN, s -> Boolean.toString(s.tracking.autoPruneFarm())),
+            new Setting(MAP, "mapMarkers", List.of(
+                    "Whether BlueMap shows pets whose owners ran /familytree map on. Anyone who can open the web map sees",
+                    "those pets' last known positions. Other players' pets never show. Needs BlueMap on the server."),
+                    BOOLEAN, s -> Boolean.toString(s.mapMarkers.enabled())),
+            new Setting(MAP, "mapMarkerSeconds", List.of(
+                    "How often the web map markers move to the pets' latest positions. Only loaded pets move;",
+                    "Family Tree never loads chunks for this."),
+                    MapMarkers.MIN_SECONDS + " to " + MapMarkers.MAX_SECONDS, s -> Integer.toString(s.mapMarkers.seconds())));
 
     private static final List<String> HEADER = List.of(
             "Family Tree server settings",

@@ -188,7 +188,7 @@
   "familytree.variant.cat.white": "Beyaz",
   "familytree.variant.cat.jellie": "Jellie",
   "familytree.variant.cat.all_black": "Siyah",
-  "familytree.command.usage": "/familytree <menu|list|scan|locate <ad>|pair <ebeveynA> <ebeveynB> <yavru>|unpair <yavru>|breed <a> <b>|setage <ad> <gün_sayısı>|setbirth <ad> <gün>|prune <deceased|farm|species <id>>|info [ad]>",
+  "familytree.command.usage": "/familytree <menu|list|scan|locate <ad>|pair <ebeveynA> <ebeveynB> <yavru>|unpair <yavru>|breed <a> <b>|setage <ad> <gün_sayısı>|setbirth <ad> <gün>|prune <deceased|farm|species <id>>|map [on|off]|info [ad]>",
   "familytree.command.menu_hint": "Family Tree'yi açmak için %s tuşuna basın veya sandık menüsü için /familytree menu komutunu kullanın.",
   "familytree.command.key_hint": "Family Tree'yi açmak için %s tuşuna basın.",
   "familytree.command.list.header": "İzlenen hayvanlar:",
@@ -582,5 +582,14 @@
   "familytree.appraisal.strength": "Yük %s yuva",
   "familytree.appraisal.range": "(%%%s)",
   "familytree.appraisal.fixed": "(her devede aynı)",
-  "familytree.help.appraisal": "Bir ata, eşeğe, katıra, lamaya veya deveye bakın ya da binin; hızı, zıplaması ve sağlığı eylem çubuğunda görünür. ▲ iki ebeveynden de yüksek, ▼ ikisinden de düşük demektir. Yüzde, değerin türün en düşük ve en yüksek değeri arasında nerede olduğunu gösterir. Bunu Ayarlar'dan kapatabilirsiniz."
+  "familytree.help.appraisal": "Bir ata, eşeğe, katıra, lamaya veya deveye bakın ya da binin; hızı, zıplaması ve sağlığı eylem çubuğunda görünür. ▲ iki ebeveynden de yüksek, ▼ ikisinden de düşük demektir. Yüzde, değerin türün en düşük ve en yüksek değeri arasında nerede olduğunu gösterir. Bunu Ayarlar'dan kapatabilirsiniz.",
+  "familytree.map.players_only": "Hayvanlarını web haritasında yalnızca oyuncular gösterebilir.",
+  "familytree.map.disabled": "Bu sunucunun web haritası hayvanları göstermiyor.",
+  "familytree.map.status_shown": "Yaşayan hayvanların web haritasında görünüyor. /familytree map off onları gizler.",
+  "familytree.map.status_hidden": "Hayvanların web haritasında görünmüyor. /familytree map on onları haritayı açan herkese gösterir.",
+  "familytree.map.shown": "Yaşayan hayvanların artık web haritasında görünüyor. Haritayı açan herkes onların en son nerede görüldüğünü görebilir. /familytree map off onları gizler.",
+  "familytree.map.hidden": "Hayvanların artık web haritasında görünmüyor.",
+  "familytree.map.failed": "Family Tree seçimini kaydedemedi. Nedeni sunucu günlüğünde.",
+  "familytree.map.set_label": "Hayvanlar",
+  "familytree.map.marker": "%1$s, %2$s, sahibi: %3$s"
 }

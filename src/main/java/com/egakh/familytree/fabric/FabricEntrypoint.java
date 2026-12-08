@@ -7,6 +7,7 @@ import com.egakh.familytree.command.FamilyTreeCommand;
 import com.egakh.familytree.data.SaveNotice;
 import com.egakh.familytree.event.PetLifecycleListeners;
 import com.egakh.familytree.interaction.LinkingTool;
+import com.egakh.familytree.map.ServerMapMarkers;
 import com.egakh.familytree.network.FamilyTreePackets;
 import com.egakh.familytree.permissions.ServerPetAccess;
 import com.egakh.familytree.network.payloads.*;
@@ -89,6 +90,8 @@ public final class FabricEntrypoint implements ModInitializer {
             FamilyTreePackets.disconnect(handler.player.getUUID());
             LinkingTool.disconnect(handler.player.getUUID());
         });
+        ServerLifecycleEvents.SERVER_STARTED.register(ServerMapMarkers::start);
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> ServerMapMarkers.stop());
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> { FamilyTreePackets.stop(); LinkingTool.stop(); });
         FamilyTreeMod.LOGGER.info("Family Tree initialized on Fabric");
     }

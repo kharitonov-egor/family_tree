@@ -188,7 +188,7 @@
   "familytree.variant.cat.white": "Bianco",
   "familytree.variant.cat.jellie": "Jellie",
   "familytree.variant.cat.all_black": "Nero",
-  "familytree.command.usage": "/familytree <menu|list|scan|locate <nome>|pair <genitoreA> <genitoreB> <figlio>|unpair <figlio>|breed <a> <b>|setage <nome> <giorni>|setbirth <nome> <giorno>|prune <deceased|farm|species <id>>|info [nome]>",
+  "familytree.command.usage": "/familytree <menu|list|scan|locate <nome>|pair <genitoreA> <genitoreB> <figlio>|unpair <figlio>|breed <a> <b>|setage <nome> <giorni>|setbirth <nome> <giorno>|prune <deceased|farm|species <id>>|map [on|off]|info [nome]>",
   "familytree.command.menu_hint": "Premi %s per aprire Family Tree, oppure usa /familytree menu per il menù a baule.",
   "familytree.command.key_hint": "Premi %s per aprire Family Tree.",
   "familytree.command.list.header": "Animali registrati:",
@@ -582,5 +582,14 @@
   "familytree.appraisal.strength": "Carico %s caselle",
   "familytree.appraisal.range": "(%s%%)",
   "familytree.appraisal.fixed": "(uguale per ogni dromedario)",
-  "familytree.help.appraisal": "Guarda o cavalca un cavallo, un asino, un mulo, un lama o un dromedario per vederne velocità, salto e salute nella barra azioni. ▲ indica un valore più alto di entrambi i genitori e ▼ più basso di entrambi. La percentuale mostra dove si trova un valore tra il minimo e il massimo della sua specie. Puoi disattivarlo nelle impostazioni."
+  "familytree.help.appraisal": "Guarda o cavalca un cavallo, un asino, un mulo, un lama o un dromedario per vederne velocità, salto e salute nella barra azioni. ▲ indica un valore più alto di entrambi i genitori e ▼ più basso di entrambi. La percentuale mostra dove si trova un valore tra il minimo e il massimo della sua specie. Puoi disattivarlo nelle impostazioni.",
+  "familytree.map.players_only": "Solo i giocatori possono mostrare i propri animali sulla mappa web.",
+  "familytree.map.disabled": "La mappa web di questo server non mostra gli animali.",
+  "familytree.map.status_shown": "I tuoi animali vivi compaiono sulla mappa web. /familytree map off li nasconde.",
+  "familytree.map.status_hidden": "I tuoi animali non compaiono sulla mappa web. /familytree map on li mostra a chiunque apra la mappa.",
+  "familytree.map.shown": "I tuoi animali vivi ora compaiono sulla mappa web. Chiunque apra la mappa vede dove sono stati visti l'ultima volta. /familytree map off li nasconde.",
+  "familytree.map.hidden": "I tuoi animali non compaiono più sulla mappa web.",
+  "familytree.map.failed": "Family Tree non è riuscito a salvare la tua scelta. Il motivo è nel log del server.",
+  "familytree.map.set_label": "Animali",
+  "familytree.map.marker": "%1$s, %2$s, di %3$s"
 }

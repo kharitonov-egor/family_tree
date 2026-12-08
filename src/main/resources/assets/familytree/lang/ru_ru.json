@@ -188,7 +188,7 @@
   "familytree.variant.cat.white": "Белый",
   "familytree.variant.cat.jellie": "Джелли",
   "familytree.variant.cat.all_black": "Чёрный",
-  "familytree.command.usage": "/familytree <menu|list|scan|locate <имя>|pair <родитель_A> <родитель_B> <потомок>|unpair <потомок>|breed <a> <b>|setage <имя> <дни>|setbirth <имя> <день>|prune <deceased|farm|species <id>>|info [имя]>",
+  "familytree.command.usage": "/familytree <menu|list|scan|locate <имя>|pair <родитель_A> <родитель_B> <потомок>|unpair <потомок>|breed <a> <b>|setage <имя> <дни>|setbirth <имя> <день>|prune <deceased|farm|species <id>>|map [on|off]|info [имя]>",
   "familytree.command.menu_hint": "Нажмите %s, чтобы открыть Family Tree, или введите /familytree menu, чтобы открыть меню в виде сундука.",
   "familytree.command.key_hint": "Нажмите %s, чтобы открыть Family Tree.",
   "familytree.command.list.header": "Отслеживаемые животные:",
@@ -582,5 +582,14 @@
   "familytree.appraisal.strength": "Груз %s яч.",
   "familytree.appraisal.range": "(%s%%)",
   "familytree.appraisal.fixed": "(у всех верблюдов одинаково)",
-  "familytree.help.appraisal": "Посмотрите на лошадь, осла, мула, ламу или верблюда или сядьте на них, чтобы увидеть скорость, прыжок и здоровье в строке действий. ▲ значит выше, чем у обоих родителей, ▼ ниже, чем у обоих. Процент показывает, где значение находится между минимумом и максимумом для вида. Это можно отключить в настройках."
+  "familytree.help.appraisal": "Посмотрите на лошадь, осла, мула, ламу или верблюда или сядьте на них, чтобы увидеть скорость, прыжок и здоровье в строке действий. ▲ значит выше, чем у обоих родителей, ▼ ниже, чем у обоих. Процент показывает, где значение находится между минимумом и максимумом для вида. Это можно отключить в настройках.",
+  "familytree.map.players_only": "Показывать питомцев на веб-карте могут только игроки.",
+  "familytree.map.disabled": "Веб-карта этого сервера не показывает питомцев.",
+  "familytree.map.status_shown": "Ваши живые питомцы видны на веб-карте. /familytree map off скрывает их.",
+  "familytree.map.status_hidden": "Ваших питомцев нет на веб-карте. /familytree map on покажет их всем, кто откроет карту.",
+  "familytree.map.shown": "Теперь ваши живые питомцы видны на веб-карте. Любой, кто откроет карту, увидит, где их видели в последний раз. /familytree map off скрывает их.",
+  "familytree.map.hidden": "Ваших питомцев больше нет на веб-карте.",
+  "familytree.map.failed": "Family Tree не удалось сохранить ваш выбор. Причина записана в журнале сервера.",
+  "familytree.map.set_label": "Питомцы",
+  "familytree.map.marker": "%1$s, %2$s, владелец: %3$s"
 }

@@ -6,11 +6,13 @@ import com.egakh.familytree.command.PruneRequest;
 import com.egakh.familytree.data.AnimalRecord;
 import com.egakh.familytree.data.FarmRecords;
 import com.egakh.familytree.data.HorseStats;
+import com.egakh.familytree.map.MapChoice;
 import com.egakh.familytree.permissions.FamilyTreePermission;
 import com.egakh.familytree.plugin.Access;
 import com.egakh.familytree.plugin.Chat;
 import com.egakh.familytree.plugin.FamilyTreePlugin;
 import com.egakh.familytree.plugin.WorldClock;
+import com.egakh.familytree.plugin.map.PluginMapMarkers;
 import com.egakh.familytree.plugin.storage.FamilyTreeStore;
 import com.egakh.familytree.plugin.text.GameText;
 import com.egakh.familytree.plugin.text.PlanLines;
@@ -50,7 +52,7 @@ import java.util.logging.Level;
 /** {@code /familytree} with the mod's subcommands, permission nodes, and messages. */
 public final class FamilyTreeCommand implements TabExecutor {
     private static final List<String> SUBCOMMANDS = List.of("menu", "list", "scan", "locate", "info", "pair", "unpair",
-            "setage", "setbirth", "breed", "prune", "reload", "settings", "confirmlink", "cancellink");
+            "setage", "setbirth", "breed", "map", "prune", "reload", "settings", "confirmlink", "cancellink");
     private final FamilyTreePlugin plugin;
     private final Set<String> registeredAliases = new LinkedHashSet<>();
     private List<String> startupAliases;
@@ -205,6 +207,12 @@ public final class FamilyTreeCommand implements TabExecutor {
                     runPrune(sender, label, record -> record.speciesId().equalsIgnoreCase(request.species()),
                             "species " + request.species(), request.confirmed());
                 } else usage(sender, "/" + label + " prune <deceased|farm|species <id>>");
+            }
+            case "map" -> {
+                String choice = args.next();
+                if (!args.done() || choice != null && !choice.equalsIgnoreCase("on") && !choice.equalsIgnoreCase("off"))
+                    usage(sender, "/" + label + " map [on|off]");
+                else runMap(sender, choice == null ? null : choice.equalsIgnoreCase("on"));
             }
             case "reload" -> { if (!denied(sender, FamilyTreePermission.RELOAD)) SettingsCommands.reload(plugin, sender); }
             case "settings" -> {
@@ -405,6 +413,44 @@ public final class FamilyTreeCommand implements TabExecutor {
         return true;
     }
 
+    /**
+     * {@code /familytree map} tells a player whether their pets show on the web map, {@code on} shows them, and
+     * {@code off} hides them. Turning it off needs no node, so a player can always take back their consent.
+     */
+    private void runMap(CommandSender sender, Boolean show) {
+        if (!(sender instanceof Player player)) {
+            chat().fail(sender, "familytree.map.players_only");
+            return;
+        }
+        PluginMapMarkers markers = plugin.mapMarkers();
+        boolean enabled = plugin.settings().mapMarkers().enabled();
+        if (show == null) {
+            if (!enabled) chat().fail(sender, "familytree.map.disabled");
+            else chat().send(sender, markers.shown(player.getUniqueId()) ? "familytree.map.status_shown" : "familytree.map.status_hidden");
+            return;
+        }
+        switch (MapChoice.check(show, enabled,
+                () -> !denied(sender, FamilyTreePermission.MAP) && !denied(sender, FamilyTreePermission.LOCATE),
+                () -> !busy(sender, plugin.cooldowns()::edit))) {
+            case WRITE -> {}
+            case DISABLED -> {
+                chat().fail(sender, "familytree.map.disabled");
+                return;
+            }
+            case DENIED, BUSY -> {
+                return;
+            }
+        }
+        try {
+            markers.set(player.getUniqueId(), show);
+        } catch (java.io.IOException | RuntimeException failure) {
+            plugin.getLogger().log(Level.WARNING, "Could not save " + player.getName() + "'s web map choice", failure);
+            chat().fail(sender, "familytree.map.failed");
+            return;
+        }
+        chat().send(sender, show ? "familytree.map.shown" : "familytree.map.hidden");
+    }
+
     private void runScan(CommandSender sender) {
         if (readable(sender) == null) return;
         UUID player = sender instanceof Player p ? p.getUniqueId() : null;
@@ -584,6 +630,7 @@ public final class FamilyTreeCommand implements TabExecutor {
                     ? filter(new ArrayList<>(new TreeSet<>(store().all().stream().map(AnimalRecord::speciesId).toList())), last)
                     : args.length == (args[1].equalsIgnoreCase("species") ? 4 : 3) ? filter(List.of("confirm"), last) : List.of();
             case "settings" -> args.length == 2 ? filter(List.of("all"), last) : List.of();
+            case "map" -> args.length == 2 ? filter(List.of("on", "off"), last) : List.of();
             default -> List.of();
         };
     }
@@ -599,9 +646,10 @@ public final class FamilyTreeCommand implements TabExecutor {
             case "prune" -> FamilyTreePermission.PRUNE;
             case "reload" -> FamilyTreePermission.RELOAD;
             case "settings" -> FamilyTreePermission.SETTINGS;
+            case "map" -> sender instanceof Player && plugin.settings().mapMarkers().enabled() ? FamilyTreePermission.MAP : null;
             default -> FamilyTreePermission.USE;
         };
-        return access().allowed(sender, permission);
+        return permission != null && access().allowed(sender, permission);
     }
 
     private List<String> names(CommandSender sender, boolean manage, String prefix, boolean greedy) {

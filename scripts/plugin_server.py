@@ -66,6 +66,7 @@ def main():
     parser.add_argument('--software', default='paper', choices=['paper', 'purpur', 'spigot', 'fabric'])
     parser.add_argument('--mods', type=Path, help='Fabric: copy every jar in this folder into the server\'s mods folder')
     parser.add_argument('--server-jar', type=Path, help='A Spigot jar from BuildTools, or another server jar')
+    parser.add_argument('--plugin-jar', type=Path, help='Run this Family Tree jar, such as a previous release, instead of the build')
     parser.add_argument('--dir', type=Path)
     parser.add_argument('--port', type=int, default=25711)
     parser.add_argument('--xmx', default='1536M')
@@ -112,7 +113,9 @@ def main():
         plugins.mkdir(exist_ok=True)
         for old in plugins.glob('familytree-*.jar'):
             old.unlink()
-        plugin, smoke = plugin_jars()
+        plugin, smoke = plugin_jars() if args.plugin_jar is None else (args.plugin_jar, None)
+        if args.smoke and smoke is None:
+            raise SystemExit('--smoke runs with the build, not --plugin-jar')
         shutil.copy(plugin, plugins / plugin.name)
     if args.smoke:
         shutil.copy(smoke, plugins / smoke.name)
