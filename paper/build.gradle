@@ -59,6 +59,7 @@ def sharedJava = [
         'util/Genealogy.java',
         'util/HorseStatUnits.java',
         'util/Kinship.java',
+        'util/Onboarding.java',
         'util/PetNames.java',
         'util/PetRelations.java',
         'util/VariantRules.java',

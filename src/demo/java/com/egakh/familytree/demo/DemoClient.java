@@ -25,6 +25,7 @@ public final class DemoClient {
     private final MediaCapture media = new MediaCapture();
     private final RelativesCapture relatives = new RelativesCapture();
     private final RelativesServerCapture relativesServer = new RelativesServerCapture();
+    private final OnboardingCapture onboarding = new OnboardingCapture();
     private int tick;
     private int totalTicks;
     private final List<AnimalRecord> pets = new ArrayList<>();
@@ -32,6 +33,7 @@ public final class DemoClient {
     private AnimalRecord willow, cedar;
     private Screen currentScreen;
     private FamilyTreeSnapshotPayload beforeDiscovery;
+    private FamilyTreeBrowserScreen scrolledBrowser;
     private long exportsBefore;
 
     public void tick(Minecraft client) {
@@ -48,6 +50,7 @@ public final class DemoClient {
             if (!System.getProperty("familytree.demo.relativesServer", "").isEmpty()) { relativesServer.tick(client, this); return; }
             if (Boolean.getBoolean("familytree.demo.relatives")) { relatives.tick(client, this); return; }
             if (Boolean.getBoolean("familytree.demo.integrationScene")) { integrations.tick(client, this); return; }
+            if (Boolean.getBoolean("familytree.demo.onboarding")) { onboarding.tick(client, this); return; }
             tick++;
             if (tick == 1) {
                 exportsBefore = exportCount(client);
@@ -60,6 +63,21 @@ public final class DemoClient {
                 show(client, browser);
                 FamilyTreeClient.requestSnapshot(false);
             }
+            if (tick == 18) {
+                FamilyTreeSnapshotPayload received = receivedSnapshot();
+                if (received != null && com.egakh.familytree.util.Onboarding.nearEmpty(received.records())
+                        && !browserFlag("exampleShown")) throw new AssertionError("Near-empty browser did not list the example family");
+                capture(client, "browser-onboarding.png");
+            }
+            if (tick == 19) show(client, FamilyTreeViewScreen.example(browser));
+            if (tick == 23) {
+                capture(client, "example-tree.png");
+                List<String> keys = new ArrayList<>(List.of("familytree.rename.button", "familytree.locate.button",
+                        "familytree.export.button", "familytree.parents.button", "familytree.refresh", "familytree.planner.button"));
+                if (com.egakh.familytree.client.integration.MapWaypoints.available()) keys.add("familytree.waypoint.button");
+                for (String key : keys) requireInactive(tr(key));
+            }
+            if (tick == 24) show(client, browser);
             if (tick == 25) {
                 beforeDiscovery = receivedSnapshot();
                 if (beforeDiscovery == null || beforeDiscovery.records().stream().noneMatch(pet -> pet.name().equals("Network check")))
@@ -124,8 +142,23 @@ public final class DemoClient {
             if (tick == 450) {
                 capture(client, "export-success.png");
                 if (exportCount(client) <= exportsBefore) throw new AssertionError("Export did not write a PNG");
+                scrolledBrowser = scrolledBrowser(client, false);
+            }
+            if (tick == 460) {
+                capture(client, "browser-scrolled.png");
+                UUID expected = clickScrolledRow(scrolledBrowser);
+                requireTree(client, expected, "A click on a row of the scrolled list");
+                scrolledBrowser = scrolledBrowser(client, true);
+            }
+            if (tick == 470) {
+                capture(client, "browser-scrolled-example.png");
+                int exampleTop = (Integer) browserMethod("exampleTop").invoke(scrolledBrowser);
+                click(scrolledBrowser, exampleTop + 10);
+                requireTree(client, null, "A click on the example card of the scrolled list");
+            }
+            if (tick == 480) {
                 java.nio.file.Files.writeString(client.gameDirectory.toPath().resolve("demo-result.txt"),
-                        "PASS: server snapshot; discovery round trip; browser; tree; portraits; PNG export; help; parent picker; server parent edit\n");
+                        "PASS: server snapshot; example family; discovery round trip; browser; tree; portraits; PNG export; help; parent picker; server parent edit; scrolled list clicks\n");
                 client.stop();
             }
         } catch (Throwable failure) {
@@ -148,6 +181,84 @@ public final class DemoClient {
                 day, 1000, false, null, null, Minecraft.getInstance().player.getUUID(), "Alex", variant, null, null);
         pets.add(record);
         return record;
+    }
+
+    private boolean browserFlag(String name) throws Exception {
+        var field = FamilyTreeBrowserScreen.class.getDeclaredField(name);
+        field.setAccessible(true);
+        return field.getBoolean(browser);
+    }
+
+    private void requireInactive(String label) {
+        for (var widget : currentScreen.children()) {
+            if (!(widget instanceof Button button) || !button.getMessage().getString().equals(label)) continue;
+            if (button.active) throw new AssertionError(label + " is active in the example family");
+            return;
+        }
+        throw new AssertionError("Missing button in the example family: " + label);
+    }
+
+    /** Thirty owned wolves without parents, so the list scrolls and the guide and example card show. */
+    private FamilyTreeBrowserScreen scrolledBrowser(Minecraft client, boolean toBottom) throws Exception {
+        List<AnimalRecord> rows = new ArrayList<>();
+        UUID owner = client.player.getUUID();
+        for (int i = 0; i < 30; i++) {
+            String name = String.format("Row %02d", i);
+            rows.add(new AnimalRecord(UUID.nameUUIDFromBytes(("scrolled/" + name).getBytes(java.nio.charset.StandardCharsets.UTF_8)),
+                    "minecraft:wolf", name, false, null, null, i, 1000, false, null, null, owner, "Alex", "minecraft:pale", null, null));
+        }
+        var screen = new FamilyTreeBrowserScreen();
+        show(client, screen);
+        FamilyTreeBrowserScreen.deliverSnapshot(new FamilyTreeSnapshotPayload(rows, 108, 6000, true, true, true));
+        int maxScroll = (Integer) browserMethod("maxScroll").invoke(screen);
+        int scroll = toBottom ? maxScroll : 10 * 42;
+        if (maxScroll < scroll) throw new AssertionError("The thirty-row list scrolls only " + maxScroll + " pixels");
+        browserField("scroll").setInt(screen, scroll);
+        return screen;
+    }
+
+    /** Clicks the middle of the list through the screen's own click handler and returns the row that sits there. */
+    private UUID clickScrolledRow(FamilyTreeBrowserScreen screen) throws Exception {
+        int listTop = browserField("listTop").getInt(screen);
+        int scroll = browserField("scroll").getInt(screen);
+        int leadHeight = (Integer) browserMethod("leadHeight").invoke(screen);
+        if (leadHeight <= 0) throw new AssertionError("The near-empty list shows no Add parents guide");
+        int mouseY = (listTop + screen.height - 16) / 2;
+        int index = Math.floorDiv(mouseY - (listTop + 4 - scroll + leadHeight), 42);
+        @SuppressWarnings("unchecked")
+        UUID expected = ((List<AnimalRecord>) browserField("filtered").get(screen)).get(index).id();
+        click(screen, mouseY);
+        return expected;
+    }
+
+    private void click(FamilyTreeBrowserScreen screen, int mouseY) throws Exception {
+        var handler = FamilyTreeBrowserScreen.class.getDeclaredMethod("onMouseClick", double.class, double.class, int.class, boolean.class);
+        handler.setAccessible(true);
+        if (!(Boolean) handler.invoke(screen, screen.width / 2.0, (double) mouseY, com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, false))
+            throw new AssertionError("The scrolled browser ignored a click at y=" + mouseY);
+    }
+
+    /** A null id expects the example family's tree. */
+    private void requireTree(Minecraft client, UUID expected, String what) throws Exception {
+        Screen active = activeScreen(client);
+        if (!(active instanceof FamilyTreeViewScreen tree)) throw new AssertionError(what + " opened " + active);
+        var field = FamilyTreeViewScreen.class.getDeclaredField("focusId");
+        field.setAccessible(true);
+        UUID focus = (UUID) field.get(tree);
+        boolean matches = expected == null ? com.egakh.familytree.client.screen.ExampleFamily.isExample(focus) : expected.equals(focus);
+        if (!matches) throw new AssertionError(what + " opened the tree of " + focus + " instead of " + (expected == null ? "the example" : expected));
+    }
+
+    private static java.lang.reflect.Field browserField(String name) throws NoSuchFieldException {
+        var field = FamilyTreeBrowserScreen.class.getDeclaredField(name);
+        field.setAccessible(true);
+        return field;
+    }
+
+    private static java.lang.reflect.Method browserMethod(String name) throws NoSuchMethodException {
+        var method = FamilyTreeBrowserScreen.class.getDeclaredMethod(name);
+        method.setAccessible(true);
+        return method;
     }
 
     private FamilyTreeSnapshotPayload receivedSnapshot() throws Exception {
