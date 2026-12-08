@@ -274,6 +274,12 @@ class Session:
             else world / 'data' / 'familytree.dat'
 
 
+def listed_count(reply):
+    """Counts the records in a console `familytree list` reply, including the ones past the list limit."""
+    more = re.search(r'\.\.\.and (\d+) more', reply)
+    return len(re.findall(r'(?m)^\[.*?(?:\]:|\))(?: System chat:)? - ', reply)) + (int(more.group(1)) if more else 0)
+
+
 def read_records(path):
     def read(data, kind):
         if kind == 1: return struct.unpack('>b', data.read(1))[0]
@@ -478,10 +484,8 @@ def main():
         s.stop_server()
         s.start_server(fresh=False)
         if args.software == 'fabric':
-            s.console('save-all')
-            time.sleep(3)
-            reloaded = read_records(s.history_file())
-            s.check('history survives a restart', len(reloaded) == len(saved), f'{len(reloaded)} of {len(saved)}')
+            listed = listed_count(s.ask('familytree list', wait=3))
+            s.check('history survives a restart', listed == len(saved), f'{listed} of {len(saved)}')
         else:
             loaded = re.search(r'Family Tree loaded (\d+) records', s.log())
             s.check('history survives a restart', loaded is not None and int(loaded.group(1)) == len(saved),
