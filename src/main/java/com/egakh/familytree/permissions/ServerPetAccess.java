@@ -25,9 +25,10 @@ public final class ServerPetAccess {
     }
 
     /**
-     * Fabric on 26.4 rejects a plain lambda in {@code requires}, so its adapter wraps each requirement in Fabric's own
-     * type. The wrapper gets the node too, because the game also tests the requirement without a player to decide
-     * whether a chat link that runs the command needs a warning.
+     * Minecraft 26.4 rejects a plain lambda in {@code requires}, so Fabric's adapter wraps each requirement in Fabric's
+     * own type, and NeoForge's returns Minecraft's type and checks the node when the command runs. The wrapper gets the
+     * node too, because the game also tests the requirement without a player to decide whether a chat link that runs
+     * the command needs a warning.
      */
     public static void configureCommandRequirements(
             BiFunction<FamilyTreePermission, Predicate<CommandSourceStack>, Predicate<CommandSourceStack>> wrapper) {

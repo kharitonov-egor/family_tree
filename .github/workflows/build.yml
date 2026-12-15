@@ -33,6 +33,7 @@ jobs:
           - {loader: neoforge, minecraft: '1.21.11'}
           - {loader: neoforge, minecraft: '26.2'}
           - {loader: neoforge, minecraft: '26.3'}
+          - {loader: neoforge, minecraft: '26.4'}
           - {loader: forge, minecraft: '1.20.1'}
           - {loader: plugin, minecraft: 'paper'}
     steps:

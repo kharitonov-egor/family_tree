@@ -76,6 +76,26 @@ class PreviewGameVersions(unittest.TestCase):
         self.assertIn(release_manifest.GAME_VERSION_PROPERTIES['26.4'] + '=', properties)
         self.assertIn('26.4', release_manifest.TARGETS['fabric'])
 
+    def test_a_fabric_preview_leaves_the_neoforge_jar_alone(self):
+        properties = {'minecraft_26_4': '26.4-rc-1'}
+        self.assertEqual(release_manifest.game_version('fabric', '26.4', properties), '26.4-rc-1')
+        self.assertEqual(release_manifest.game_version('neoforge', '26.4', properties), '26.4')
+
+
+class NeoForgeLoaders(unittest.TestCase):
+    def test_the_manifest_names_the_loaders_the_build_uses(self):
+        build = (SCRIPTS.parent / 'neoforge' / 'build.gradle').read_text()
+        self.assertEqual(sorted(release_manifest.NEOFORGE), sorted(release_manifest.TARGETS['neoforge']))
+        for target, loader in release_manifest.NEOFORGE.items():
+            self.assertIn(f"'{target}': '{loader}'", build)
+
+    def test_a_beta_loader_publishes_as_beta(self):
+        self.assertEqual(release_manifest.release_type('neoforge', '26.4'), 'beta')
+        self.assertEqual(release_manifest.release_type('neoforge', '26.3'), 'beta')
+        self.assertEqual(release_manifest.release_type('neoforge', '26.2'), 'release')
+        self.assertEqual(release_manifest.release_type('fabric', '26.4'), 'release')
+        self.assertEqual(release_manifest.release_type('fabric', '26.4-snapshot-6'), 'alpha')
+
 
 class CurseForgeFirstUploadGuard(unittest.TestCase):
     def test_a_missing_record_needs_the_flag(self):

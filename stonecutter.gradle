@@ -12,7 +12,7 @@ tasks.register('buildAll') {
             'buildNeoForge', 'buildForge', 'buildPlugin'
 }
 
-def neoForgeTargets = ['1.21.1', '1.21.4', '1.21.5', '1.21.8', '1.21.10', '1.21.11', '26.2', '26.3']
+def neoForgeTargets = ['1.21.1', '1.21.4', '1.21.5', '1.21.8', '1.21.10', '1.21.11', '26.2', '26.3', '26.4']
 neoForgeTargets.eachWithIndex { target, index ->
     tasks.register("buildNeoForge${target.replace('.', '_')}", Exec) {
         dependsOn ":${target}:stonecutterGenerate", ":${target}:stonecutterGenerateClient"
@@ -29,7 +29,7 @@ tasks.register('buildNeoForge') {
 
 tasks.register('buildForge1_20_1', Exec) {
     dependsOn ':1.20.1:stonecutterGenerate', ':1.20.1:stonecutterGenerateClient', ':1.20.1:stonecutterGenerateTest'
-    mustRunAfter 'buildNeoForge26_3'
+    mustRunAfter 'buildNeoForge26_4'
     workingDir rootProject.projectDir
     def wrapper = rootProject.file(System.getProperty('os.name').toLowerCase().contains('windows') ? 'gradlew.bat' : 'gradlew')
     def arguments = [wrapper.absolutePath, '-p', 'forge', 'build', '-Pminecraft=1.20.1', '-PsharedSourcesReady', '--console=plain']

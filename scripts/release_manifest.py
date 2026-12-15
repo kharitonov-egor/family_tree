@@ -12,14 +12,15 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 TARGETS = {'fabric': ['1.20.1', '1.21.1', '1.21.4', '1.21.5', '1.21.8', '1.21.10', '1.21.11',
                       '26.1.1', '26.1.2', '26.2', '26.3', '26.4'],
-           'neoforge': ['1.21.1', '1.21.4', '1.21.5', '1.21.8', '1.21.10', '1.21.11', '26.2', '26.3'],
+           'neoforge': ['1.21.1', '1.21.4', '1.21.5', '1.21.8', '1.21.10', '1.21.11', '26.2', '26.3', '26.4'],
            'forge': ['1.20.1']}
 NEOFORGE = {'1.21.1': '21.1.252', '1.21.4': '21.4.161', '1.21.5': '21.5.101', '1.21.8': '21.8.57',
-            '1.21.10': '21.10.64', '1.21.11': '21.11.48', '26.2': '26.2.0.88', '26.3': '26.3.0.37-beta'}
+            '1.21.10': '21.10.64', '1.21.11': '21.11.48', '26.2': '26.2.0.88', '26.3': '26.3.0.37-beta',
+            '26.4': '26.4.0.34-beta'}
 FORGE = {'1.20.1': '47.1.0'}
 # Earlier patches the Fabric 1.21.8 and 1.21.10 jars ran on. build.gradle declares the same ranges.
 ALSO_RUNS_ON = {'1.21.8': ['1.21.6', '1.21.7'], '1.21.10': ['1.21.9']}
-# Targets that build a game version set in gradle.properties. A snapshot, pre-release, or release candidate
+# Fabric targets that build a game version set in gradle.properties. A snapshot, pre-release, or release candidate
 # stays out of releases unless --snapshots asks for it. Snapshots then publish as alpha, the others as beta.
 GAME_VERSION_PROPERTIES = {'26.4': 'minecraft_26_4'}
 # The one plugin jar runs on these servers. List a version only after docs/plugin.md's checks pass on it.
@@ -41,6 +42,17 @@ def preview_type(game_version):
     return 'beta' if re.search(r'-(pre|rc)-\d+$', game_version) else None
 
 
+def game_version(loader, target, properties):
+    if loader == 'fabric' and target in GAME_VERSION_PROPERTIES:
+        return properties[GAME_VERSION_PROPERTIES[target]]
+    return target
+
+
+def release_type(loader, mc):
+    beta_loader = loader == 'neoforge' and NEOFORGE[mc].endswith('-beta')
+    return preview_type(mc) or ('beta' if beta_loader else 'release')
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--output', type=Path)
@@ -59,9 +71,8 @@ def main():
     files = []
     for loader, targets in TARGETS.items():
         for target in targets:
-            mc = properties[GAME_VERSION_PROPERTIES[target]] if target in GAME_VERSION_PROPERTIES else target
-            preview = preview_type(mc)
-            if preview and not args.snapshots:
+            mc = game_version(loader, target, properties)
+            if preview_type(mc) and not args.snapshots:
                 continue
             release_version = f'{version}+{mc}' + ('' if loader == 'fabric' else f'-{loader}')
             base = ROOT / ('versions' if loader == 'fabric' else f'{loader}/build') / target
@@ -113,7 +124,7 @@ def main():
             files.append({'filename': path.name, 'version': release_version, 'minecraft': mc,
                 'game_versions': game_versions, 'loader': loader,
                 'minimum_loader': minimum_loader, 'java': java, 'dependencies': dependencies,
-                'release_type': preview or ('beta' if loader == 'neoforge' and mc == '26.3' else 'release'),
+                'release_type': release_type(loader, mc),
                 'sha512': hashlib.sha512(destination.read_bytes()).hexdigest(), 'size': destination.stat().st_size})
             source = folder / f'familytree-{release_version}-sources.jar'
             shutil.copyfile(source, output / source.name)
