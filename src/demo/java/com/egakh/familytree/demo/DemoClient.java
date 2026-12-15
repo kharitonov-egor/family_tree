@@ -23,6 +23,7 @@ public final class DemoClient {
     private final IntegrationCapture integrations = new IntegrationCapture();
     private final PlannerCapture planner = new PlannerCapture();
     private final RulesCapture rules = new RulesCapture();
+    private final ModdedRulesCapture moddedRules = new ModdedRulesCapture();
     private final MediaCapture media = new MediaCapture();
     private final RelativesCapture relatives = new RelativesCapture();
     private final RelativesServerCapture relativesServer = new RelativesServerCapture();
@@ -45,7 +46,11 @@ public final class DemoClient {
             if (Boolean.getBoolean("familytree.demo.gameplay")) { gameplay.tick(client, this); return; }
             if (Boolean.getBoolean("familytree.demo.horses")) { horses.tick(client, this); return; }
             if (Boolean.getBoolean("familytree.demo.planner")) { planner.tick(client, this); return; }
-            if (Boolean.getBoolean("familytree.demo.rules")) { rules.tick(client, this); return; }
+            if (Boolean.getBoolean("familytree.demo.rules")) {
+                if (ModdedRulesCapture.SPECIES.isEmpty()) rules.tick(client, this);
+                else moddedRules.tick(client, this);
+                return;
+            }
             if (Boolean.getBoolean("familytree.demo.animals")) { animals.tick(client, this); return; }
             if (Boolean.getBoolean("familytree.demo.farm")) { farm.tick(client, this); return; }
             if (Boolean.getBoolean("familytree.demo.media")) { media.tick(client, this); return; }

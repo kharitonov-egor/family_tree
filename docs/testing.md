@@ -139,6 +139,29 @@ Give the pack a `pack.mcmeta` whose format matches the game version, such as `{"
 
 On Linux without a free display, run the client under Xvfb: `xvfb-run -a -s "-screen 0 1600x1000x24" ./gradlew ...`. Unset `WAYLAND_DISPLAY` first so the window cannot open on a desktop session. Minecraft 26.3 opens its window through SDL; set `SDL_VIDEO_DRIVER=x11` so SDL uses Xvfb. To test GUI scale 4, set `guiScale:4` in the run directory's `options.txt`. Fabric runners take `-PdemoWindow=1280x720` for a smaller window. Minecraft lowers the GUI scale until the screen is at least 320x240, so 1280x720 runs at scale 3 even with `guiScale:4`. Before trusting a run, read `DISPLAY` from the game process's `/proc/<pid>/environ` to confirm it uses the Xvfb display.
 
+### Breeding rules for a modded animal
+
+Put the mod and its dependencies in the run directory's `mods/` folder and the data pack in the demo world's `datapacks/` folder. Then name the species and two variants to plan:
+
+```sh
+./gradlew :26.3:runDemo -Pdemo -Prules -PmoddedAnimal=wilderwild:moobloom -PmoddedVariants=wilderwild:dandelion,wilderwild:poppy
+./gradlew -p neoforge runDemo -Pdemo -Prules -PmoddedAnimal=wilderwild:moobloom -PmoddedVariants=wilderwild:dandelion,wilderwild:poppy -Pminecraft=26.2
+```
+
+The runner names one animal after each variant, captures the planner and `/familytree breed`, feeds the pair `-PmoddedFood` (wheat by default), and captures the tree of the baby that vanilla AI breeds. Then it takes every variant in the game's registries that the species accepts. For each pair of variants it calls the mod's `getBreedOffspring` 2,000 times, with each animal as the first parent half the time, and compares the babies with the client planner's odds. `rules-modded-odds.txt` has one line per pair. The run fails when an outcome's count is more than five standard deviations from its odds, or when a baby has a variant the planner leaves out. Without a data pack, the file shows what the mod breeds, which helps when you write a rule. The variants must be in a registry, so species with a fixed list of variants in code can't use this runner.
+
+Rerun it when Wilder Wild updates, before you change the `description` or `max_format` of the [example pack](breeding-rules.md#example-pack-for-wilder-wild). These runs passed with odds for all 120 pairs of the 15 mooblooms:
+
+| Game | Wilder Wild | FrozenLib |
+| --- | --- | --- |
+| Fabric 26.3 | 4.3.3 | 3.0.3 |
+| Fabric 26.2 | 4.3.3 | 3.0.3 |
+| Fabric 26.1.2 | 4.2.9 | 2.4.4 |
+| NeoForge 26.3, loader 26.3.0.84 | 4.3.3 | 3.0.3 |
+| NeoForge 26.2, loader 26.2.0.88 | 4.3.3 | 3.0.3 |
+
+FrozenLib 3.0.3 crashes at startup on 26.3.0.37-beta, the NeoForge 26.3 version that `neoforge/build.gradle` uses. For a 26.3 run, set that version to 26.3.0.84 and change it back afterwards.
+
 ## Mount appraisal
 
 The horse runner above covers the client mod in singleplayer. A real client and server cover the rest. On 26.3, start a Fabric or Paper dedicated server with `online-mode=false` and the release jar or plugin, and join it with one client that has the mod and one without, as in [Several players](#several-players-permission-mods-and-server-mods).

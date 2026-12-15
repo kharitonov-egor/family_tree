@@ -1,0 +1,15 @@
+{
+  "species": "wilderwild:moobloom",
+  "description": "Moobloom calves in Wilder Wild 4.2.9 and 4.3.3. When the dyes of the parents' flowers mix, the calf gets a flower of the mixed color. Otherwise it gets one parent's flower.",
+  "variants": [
+    { "parents": ["wilderwild:dandelion", "wilderwild:poppy"], "offspring": { "wilderwild:marigold": 1, "wilderwild:orange_tulip": 1 } },
+    { "parents": ["wilderwild:dandelion", "wilderwild:red_tulip"], "offspring": { "wilderwild:marigold": 1, "wilderwild:orange_tulip": 1 } },
+    { "parents": ["wilderwild:lily_of_the_valley", "wilderwild:poppy"], "offspring": { "wilderwild:pink_tulip": 1 } },
+    { "parents": ["wilderwild:lily_of_the_valley", "wilderwild:red_tulip"], "offspring": { "wilderwild:pink_tulip": 1 } },
+    { "parents": ["wilderwild:cornflower", "wilderwild:poppy"], "offspring": { "wilderwild:pasqueflower": 1 } },
+    { "parents": ["wilderwild:cornflower", "wilderwild:red_tulip"], "offspring": { "wilderwild:pasqueflower": 1 } },
+    { "parents": ["wilderwild:cornflower", "wilderwild:lily_of_the_valley"], "offspring": { "wilderwild:blue_orchid": 1 } },
+    { "parents": ["wilderwild:pasqueflower", "wilderwild:pink_tulip"], "offspring": { "wilderwild:allium": 1, "wilderwild:carnation": 1 } },
+    { "parents": ["*", "*"], "offspring": { "$parents": 1 } }
+  ]
+}
