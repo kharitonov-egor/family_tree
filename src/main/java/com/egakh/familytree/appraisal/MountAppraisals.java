@@ -101,7 +101,7 @@ public final class MountAppraisals {
         if (now % INTERVAL != 0) return;
         AppraisalOptOuts off = optOuts(server);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            if (clientAsks(player) || off.contains(player.getUUID()) || !mayAppraise(player)) {
+            if (!off.showsLine(player.getUUID(), clientAsks(player), () -> mayAppraise(player))) {
                 RIDES.remove(player.getUUID());
                 continue;
             }

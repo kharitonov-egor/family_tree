@@ -42,6 +42,15 @@ class AppraisalOptOutsTest {
         assertFalse(restarted.contains(BOB));
     }
 
+    @Test void theServerSendsTheLineOnlyToPlayersWhoWantItMaySeeItAndDontAskThemselves() throws Exception {
+        AppraisalOptOuts optOuts = load();
+        optOuts.set(BOB, true);
+        assertTrue(optOuts.showsLine(ALICE, false, () -> true));
+        assertFalse(optOuts.showsLine(ALICE, false, () -> false));
+        assertFalse(optOuts.showsLine(ALICE, true, () -> true));
+        assertFalse(optOuts.showsLine(BOB, false, () -> true));
+    }
+
     @Test void onlyItsOwnFileChanges() throws Exception {
         Path data = Files.createDirectories(world.resolve("data"));
         Files.writeString(data.resolve("familytree.dat"), "history");

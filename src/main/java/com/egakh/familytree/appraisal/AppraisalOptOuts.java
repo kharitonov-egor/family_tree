@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.BiConsumer;
+import java.util.function.BooleanSupplier;
 
 /**
  * The players who ran {@code /familytree appraise off}, one UUID per line in {@value #FILE_NAME} at the world's root.
@@ -40,6 +41,11 @@ public final class AppraisalOptOuts {
 
     public boolean contains(UUID player) {
         return players != null && players.contains(player);
+    }
+
+    /** Whether the server sends this player the line. {@code clientAsks} is a client that asks for the stats itself. */
+    public boolean showsLine(UUID player, boolean clientAsks, BooleanSupplier allowed) {
+        return !clientAsks && !contains(player) && allowed.getAsBoolean();
     }
 
     /** Throws when the file can't be written, and the player's earlier choice stays. */

@@ -100,7 +100,7 @@ public final class Appraisals {
     public void tick() {
         ticks += INTERVAL;
         for (Player player : Bukkit.getOnlinePlayers()) {
-            if (plugin.bridge().hasAppraisalChannel(player) || lineOff(player) || !mayAppraise(player)) {
+            if (!optOuts.showsLine(player.getUniqueId(), plugin.bridge().hasAppraisalChannel(player), () -> mayAppraise(player))) {
                 rides.remove(player.getUniqueId());
                 continue;
             }
