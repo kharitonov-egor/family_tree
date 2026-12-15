@@ -51,9 +51,15 @@ public final class FamilyTreePackets {
     public static void open(OpenFamilyTreeRequest packet, ServerPlayer player) {
         if (denied(player, FamilyTreePermission.USE)) reject(player, packet.requestId());
         else if (OPEN.allow(player.getUUID())) {
-            BreedingRuleSync.beforeSnapshot(player);
+            BreedingRuleSync.update(player);
             sendSnapshot(player, packet.requestId(), packet.requestAll());
         } else reject(player, packet.requestId());
+    }
+
+    /** The player list doesn't exist yet when a dedicated Fabric server loads its rules for the first time. */
+    public static void breedingRulesLoaded(MinecraftServer server) {
+        if (server.getPlayerList() == null) return;
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) BreedingRuleSync.update(player);
     }
 
     public static void discover(DiscoverPetsRequest packet, ServerPlayer player) {

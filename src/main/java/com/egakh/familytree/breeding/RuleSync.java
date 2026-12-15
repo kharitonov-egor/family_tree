@@ -9,8 +9,8 @@ import java.util.function.Predicate;
  */
 public final class RuleSync {
     /**
-     * {@code json} is what to send, or null to send nothing. {@code sent} is what the client holds afterwards, and
-     * {@code tooLarge} says the server's current rules didn't fit.
+     * {@code json} is what to send, or null to send nothing, as after a reload that changed no rule. {@code sent} is
+     * what the client holds afterwards, and {@code tooLarge} says the server's current rules didn't fit.
      */
     public record Step(String json, DataRules sent, boolean tooLarge) {}
 
@@ -21,6 +21,7 @@ public final class RuleSync {
         if (sent == current) return new Step(null, sent, false);
         if (current != knownTooLarge) {
             String json = current.toSyncJson();
+            if (sent != null && json.equals(sent.toSyncJson())) return new Step(null, current, false);
             if (fits.test(json)) return new Step(json, current, false);
         }
         if (sent != null && !sent.isEmpty()) return new Step(DataRules.EMPTY.toSyncJson(), DataRules.EMPTY, true);

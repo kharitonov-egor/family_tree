@@ -127,7 +127,9 @@ The planner runner fences five pens and breeds seven horses, a donkey, and two l
 ./gradlew -p forge runDemo -Pdemo -Prules -Pminecraft=1.20.1
 ```
 
-The breeding rules runner stages two horses with fixed speed, jump, and health and two named frogs, then captures the planner for both pairs, **Best pairs**, and pages of the chest menu's plan book as `rules-*.png`. Fixed stats make its screenshots comparable between builds. Run it once without rules and once with a [breeding rule](breeding-rules.md) data pack in the demo world's `datapacks/` folder. A pack with these three files under `data/demo/familytree/breeding_rules/` changes both captures, and the server should skip `broken.json` with a warning:
+The breeding rules runner stages two horses with fixed speed, jump, and health and two named frogs, then captures the planner for both pairs, **Best pairs**, and pages of the chest menu's plan book as `rules-*.png`. Fixed stats make its screenshots comparable between builds. Last, it installs a data pack with a horse rule while the planner is open and runs `/reload`, then removes the pack while **Best pairs** is open and reloads again. Both screens must show the new odds without being reopened, and `rules-reload-*.png` shows them before and after. On 1.4.1 this step fails, because that release sends changed rules only with the browser's next snapshot.
+
+Run the scene once without rules and once with a [breeding rule](breeding-rules.md) data pack in the demo world's `datapacks/` folder. A pack with these three files under `data/demo/familytree/breeding_rules/` changes both captures, and the server should skip `broken.json` with a warning:
 
 ```text
 # frogs.json

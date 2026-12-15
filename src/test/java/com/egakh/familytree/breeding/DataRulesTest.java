@@ -162,6 +162,22 @@ class DataRulesTest {
     }
 
     @Test
+    void aReloadSendsOnlyRulesThatChanged() {
+        DataRules before = DataRules.of(List.of(parse("examplemod:moths", MOTHS)));
+        DataRules unchanged = DataRules.of(List.of(parse("examplemod:moths", MOTHS)));
+        DataRules changed = DataRules.of(List.of(parse("examplemod:moths", MOTHS), parse("test:small", offspring(1))));
+
+        RuleSync.Step same = RuleSync.next(before, unchanged, null, json -> true);
+        assertNull(same.json());
+        assertSame(unchanged, same.sent());
+        assertFalse(same.tooLarge());
+
+        assertEquals(changed.toSyncJson(), RuleSync.next(before, changed, null, json -> true).json());
+        assertEquals("{\"rules\":[]}", RuleSync.next(before, DataRules.of(List.of()), null, json -> true).json());
+        assertEquals("{\"rules\":[]}", RuleSync.next(null, DataRules.of(List.of()), null, json -> true).json());
+    }
+
+    @Test
     void ruleSyncSendsTheRulesOnceAndClearsRulesThatNoLongerFit() {
         DataRules small = DataRules.of(List.of(parse("examplemod:moths", MOTHS)));
         DataRules large = DataRules.of(List.of(parse("examplemod:moths", MOTHS), parse("test:full", offspring(DataRules.MAX_OUTCOMES))));

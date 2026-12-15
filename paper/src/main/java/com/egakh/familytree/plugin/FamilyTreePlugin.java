@@ -92,6 +92,7 @@ public final class FamilyTreePlugin extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(menus, this);
         getServer().getPluginManager().registerEvents(this, this);
         bridge.register();
+        bridge.sendBreedingRules();
         mapMarkers = new PluginMapMarkers(this);
         mapMarkers.start(levelRoot);
         updatePlaceholders();

@@ -12,8 +12,9 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Sends the server's data pack breeding rules to a client before its first snapshot, and again after a reload. The
- * planner screen opens only from the browser, which always asks for a snapshot first.
+ * Sends the server's data pack breeding rules to a client before its first snapshot. The planner screen opens only
+ * from the browser, which always asks for a snapshot first. A reload sends changed rules to everyone online, so a
+ * planner that is already open follows them.
  */
 final class BreedingRuleSync {
     private static final Map<UUID, DataRules> SENT = new ConcurrentHashMap<>();
@@ -21,7 +22,7 @@ final class BreedingRuleSync {
 
     private BreedingRuleSync() {}
 
-    static void beforeSnapshot(ServerPlayer player) {
+    static void update(ServerPlayer player) {
         if (!ServerTransport.canSend(player, BreedingRulesPayload.TYPE)) return;
         DataRules rules = DataRules.server();
         RuleSync.Step step = RuleSync.next(SENT.get(player.getUUID()), rules, tooLarge,
@@ -32,9 +33,8 @@ final class BreedingRuleSync {
                     BreedingRulesPayload.MAX_CHARS);
             tooLarge = rules;
         }
-        if (step.json() == null) return;
-        ServerTransport.send(player, new BreedingRulesPayload(step.json()));
-        SENT.put(player.getUUID(), step.sent());
+        if (step.json() != null) ServerTransport.send(player, new BreedingRulesPayload(step.json()));
+        if (step.sent() != null) SENT.put(player.getUUID(), step.sent());
     }
 
     static void forget(UUID player) {
