@@ -1,0 +1,120 @@
+OK wilderwild:allium + wilderwild:allium: planned {wilderwild:allium=1.0}, born {wilderwild:allium=2000}
+OK wilderwild:allium + wilderwild:azure_bluet: planned {wilderwild:allium=0.5, wilderwild:azure_bluet=0.5}, born {wilderwild:allium=1011, wilderwild:azure_bluet=989}
+OK wilderwild:allium + wilderwild:blue_orchid: planned {wilderwild:allium=0.5, wilderwild:blue_orchid=0.5}, born {wilderwild:allium=996, wilderwild:blue_orchid=1004}
+OK wilderwild:allium + wilderwild:carnation: planned {wilderwild:allium=0.5, wilderwild:carnation=0.5}, born {wilderwild:allium=998, wilderwild:carnation=1002}
+OK wilderwild:allium + wilderwild:cornflower: planned {wilderwild:allium=0.5, wilderwild:cornflower=0.5}, born {wilderwild:allium=990, wilderwild:cornflower=1010}
+OK wilderwild:allium + wilderwild:dandelion: planned {wilderwild:allium=0.5, wilderwild:dandelion=0.5}, born {wilderwild:allium=1016, wilderwild:dandelion=984}
+OK wilderwild:allium + wilderwild:lily_of_the_valley: planned {wilderwild:allium=0.5, wilderwild:lily_of_the_valley=0.5}, born {wilderwild:allium=1011, wilderwild:lily_of_the_valley=989}
+OK wilderwild:allium + wilderwild:marigold: planned {wilderwild:allium=0.5, wilderwild:marigold=0.5}, born {wilderwild:allium=994, wilderwild:marigold=1006}
+OK wilderwild:allium + wilderwild:orange_tulip: planned {wilderwild:allium=0.5, wilderwild:orange_tulip=0.5}, born {wilderwild:allium=1044, wilderwild:orange_tulip=956}
+OK wilderwild:allium + wilderwild:oxeye_daisy: planned {wilderwild:allium=0.5, wilderwild:oxeye_daisy=0.5}, born {wilderwild:allium=993, wilderwild:oxeye_daisy=1007}
+OK wilderwild:allium + wilderwild:pasqueflower: planned {wilderwild:allium=0.5, wilderwild:pasqueflower=0.5}, born {wilderwild:allium=1000, wilderwild:pasqueflower=1000}
+OK wilderwild:allium + wilderwild:pink_tulip: planned {wilderwild:allium=0.5, wilderwild:pink_tulip=0.5}, born {wilderwild:allium=1027, wilderwild:pink_tulip=973}
+OK wilderwild:allium + wilderwild:poppy: planned {wilderwild:allium=0.5, wilderwild:poppy=0.5}, born {wilderwild:allium=991, wilderwild:poppy=1009}
+OK wilderwild:allium + wilderwild:red_tulip: planned {wilderwild:allium=0.5, wilderwild:red_tulip=0.5}, born {wilderwild:allium=1024, wilderwild:red_tulip=976}
+OK wilderwild:allium + wilderwild:white_tulip: planned {wilderwild:allium=0.5, wilderwild:white_tulip=0.5}, born {wilderwild:allium=1012, wilderwild:white_tulip=988}
+OK wilderwild:azure_bluet + wilderwild:azure_bluet: planned {wilderwild:azure_bluet=1.0}, born {wilderwild:azure_bluet=2000}
+OK wilderwild:azure_bluet + wilderwild:blue_orchid: planned {wilderwild:azure_bluet=0.5, wilderwild:blue_orchid=0.5}, born {wilderwild:azure_bluet=1020, wilderwild:blue_orchid=980}
+OK wilderwild:azure_bluet + wilderwild:carnation: planned {wilderwild:azure_bluet=0.5, wilderwild:carnation=0.5}, born {wilderwild:azure_bluet=1023, wilderwild:carnation=977}
+OK wilderwild:azure_bluet + wilderwild:cornflower: planned {wilderwild:azure_bluet=0.5, wilderwild:cornflower=0.5}, born {wilderwild:azure_bluet=1049, wilderwild:cornflower=951}
+OK wilderwild:azure_bluet + wilderwild:dandelion: planned {wilderwild:azure_bluet=0.5, wilderwild:dandelion=0.5}, born {wilderwild:azure_bluet=1014, wilderwild:dandelion=986}
+OK wilderwild:azure_bluet + wilderwild:lily_of_the_valley: planned {wilderwild:azure_bluet=0.5, wilderwild:lily_of_the_valley=0.5}, born {wilderwild:azure_bluet=1010, wilderwild:lily_of_the_valley=990}
+OK wilderwild:azure_bluet + wilderwild:marigold: planned {wilderwild:azure_bluet=0.5, wilderwild:marigold=0.5}, born {wilderwild:azure_bluet=1032, wilderwild:marigold=968}
+OK wilderwild:azure_bluet + wilderwild:orange_tulip: planned {wilderwild:azure_bluet=0.5, wilderwild:orange_tulip=0.5}, born {wilderwild:azure_bluet=997, wilderwild:orange_tulip=1003}
+OK wilderwild:azure_bluet + wilderwild:oxeye_daisy: planned {wilderwild:azure_bluet=0.5, wilderwild:oxeye_daisy=0.5}, born {wilderwild:azure_bluet=987, wilderwild:oxeye_daisy=1013}
+OK wilderwild:azure_bluet + wilderwild:pasqueflower: planned {wilderwild:azure_bluet=0.5, wilderwild:pasqueflower=0.5}, born {wilderwild:azure_bluet=979, wilderwild:pasqueflower=1021}
+OK wilderwild:azure_bluet + wilderwild:pink_tulip: planned {wilderwild:azure_bluet=0.5, wilderwild:pink_tulip=0.5}, born {wilderwild:azure_bluet=1004, wilderwild:pink_tulip=996}
+OK wilderwild:azure_bluet + wilderwild:poppy: planned {wilderwild:azure_bluet=0.5, wilderwild:poppy=0.5}, born {wilderwild:azure_bluet=961, wilderwild:poppy=1039}
+OK wilderwild:azure_bluet + wilderwild:red_tulip: planned {wilderwild:azure_bluet=0.5, wilderwild:red_tulip=0.5}, born {wilderwild:azure_bluet=985, wilderwild:red_tulip=1015}
+OK wilderwild:azure_bluet + wilderwild:white_tulip: planned {wilderwild:azure_bluet=0.5, wilderwild:white_tulip=0.5}, born {wilderwild:azure_bluet=1028, wilderwild:white_tulip=972}
+OK wilderwild:blue_orchid + wilderwild:blue_orchid: planned {wilderwild:blue_orchid=1.0}, born {wilderwild:blue_orchid=2000}
+OK wilderwild:blue_orchid + wilderwild:carnation: planned {wilderwild:blue_orchid=0.5, wilderwild:carnation=0.5}, born {wilderwild:blue_orchid=1024, wilderwild:carnation=976}
+OK wilderwild:blue_orchid + wilderwild:cornflower: planned {wilderwild:blue_orchid=0.5, wilderwild:cornflower=0.5}, born {wilderwild:blue_orchid=1021, wilderwild:cornflower=979}
+OK wilderwild:blue_orchid + wilderwild:dandelion: planned {wilderwild:blue_orchid=0.5, wilderwild:dandelion=0.5}, born {wilderwild:blue_orchid=967, wilderwild:dandelion=1033}
+OK wilderwild:blue_orchid + wilderwild:lily_of_the_valley: planned {wilderwild:blue_orchid=0.5, wilderwild:lily_of_the_valley=0.5}, born {wilderwild:blue_orchid=1007, wilderwild:lily_of_the_valley=993}
+OK wilderwild:blue_orchid + wilderwild:marigold: planned {wilderwild:blue_orchid=0.5, wilderwild:marigold=0.5}, born {wilderwild:blue_orchid=987, wilderwild:marigold=1013}
+OK wilderwild:blue_orchid + wilderwild:orange_tulip: planned {wilderwild:blue_orchid=0.5, wilderwild:orange_tulip=0.5}, born {wilderwild:blue_orchid=971, wilderwild:orange_tulip=1029}
+OK wilderwild:blue_orchid + wilderwild:oxeye_daisy: planned {wilderwild:blue_orchid=0.5, wilderwild:oxeye_daisy=0.5}, born {wilderwild:blue_orchid=992, wilderwild:oxeye_daisy=1008}
+OK wilderwild:blue_orchid + wilderwild:pasqueflower: planned {wilderwild:blue_orchid=0.5, wilderwild:pasqueflower=0.5}, born {wilderwild:blue_orchid=1022, wilderwild:pasqueflower=978}
+OK wilderwild:blue_orchid + wilderwild:pink_tulip: planned {wilderwild:blue_orchid=0.5, wilderwild:pink_tulip=0.5}, born {wilderwild:blue_orchid=1025, wilderwild:pink_tulip=975}
+OK wilderwild:blue_orchid + wilderwild:poppy: planned {wilderwild:blue_orchid=0.5, wilderwild:poppy=0.5}, born {wilderwild:blue_orchid=991, wilderwild:poppy=1009}
+OK wilderwild:blue_orchid + wilderwild:red_tulip: planned {wilderwild:blue_orchid=0.5, wilderwild:red_tulip=0.5}, born {wilderwild:blue_orchid=978, wilderwild:red_tulip=1022}
+OK wilderwild:blue_orchid + wilderwild:white_tulip: planned {wilderwild:blue_orchid=0.5, wilderwild:white_tulip=0.5}, born {wilderwild:blue_orchid=990, wilderwild:white_tulip=1010}
+OK wilderwild:carnation + wilderwild:carnation: planned {wilderwild:carnation=1.0}, born {wilderwild:carnation=2000}
+OK wilderwild:carnation + wilderwild:cornflower: planned {wilderwild:carnation=0.5, wilderwild:cornflower=0.5}, born {wilderwild:carnation=1008, wilderwild:cornflower=992}
+OK wilderwild:carnation + wilderwild:dandelion: planned {wilderwild:carnation=0.5, wilderwild:dandelion=0.5}, born {wilderwild:carnation=991, wilderwild:dandelion=1009}
+OK wilderwild:carnation + wilderwild:lily_of_the_valley: planned {wilderwild:carnation=0.5, wilderwild:lily_of_the_valley=0.5}, born {wilderwild:carnation=1009, wilderwild:lily_of_the_valley=991}
+OK wilderwild:carnation + wilderwild:marigold: planned {wilderwild:carnation=0.5, wilderwild:marigold=0.5}, born {wilderwild:carnation=963, wilderwild:marigold=1037}
+OK wilderwild:carnation + wilderwild:orange_tulip: planned {wilderwild:carnation=0.5, wilderwild:orange_tulip=0.5}, born {wilderwild:carnation=1001, wilderwild:orange_tulip=999}
+OK wilderwild:carnation + wilderwild:oxeye_daisy: planned {wilderwild:carnation=0.5, wilderwild:oxeye_daisy=0.5}, born {wilderwild:carnation=1025, wilderwild:oxeye_daisy=975}
+OK wilderwild:carnation + wilderwild:pasqueflower: planned {wilderwild:carnation=0.5, wilderwild:pasqueflower=0.5}, born {wilderwild:carnation=980, wilderwild:pasqueflower=1020}
+OK wilderwild:carnation + wilderwild:pink_tulip: planned {wilderwild:carnation=0.5, wilderwild:pink_tulip=0.5}, born {wilderwild:carnation=1015, wilderwild:pink_tulip=985}
+OK wilderwild:carnation + wilderwild:poppy: planned {wilderwild:carnation=0.5, wilderwild:poppy=0.5}, born {wilderwild:carnation=991, wilderwild:poppy=1009}
+OK wilderwild:carnation + wilderwild:red_tulip: planned {wilderwild:carnation=0.5, wilderwild:red_tulip=0.5}, born {wilderwild:carnation=1027, wilderwild:red_tulip=973}
+OK wilderwild:carnation + wilderwild:white_tulip: planned {wilderwild:carnation=0.5, wilderwild:white_tulip=0.5}, born {wilderwild:carnation=973, wilderwild:white_tulip=1027}
+OK wilderwild:cornflower + wilderwild:cornflower: planned {wilderwild:cornflower=1.0}, born {wilderwild:cornflower=2000}
+OK wilderwild:cornflower + wilderwild:dandelion: planned {wilderwild:cornflower=0.5, wilderwild:dandelion=0.5}, born {wilderwild:cornflower=1035, wilderwild:dandelion=965}
+OK wilderwild:cornflower + wilderwild:lily_of_the_valley: planned {wilderwild:blue_orchid=1.0}, born {wilderwild:blue_orchid=2000}
+OK wilderwild:cornflower + wilderwild:marigold: planned {wilderwild:cornflower=0.5, wilderwild:marigold=0.5}, born {wilderwild:cornflower=998, wilderwild:marigold=1002}
+OK wilderwild:cornflower + wilderwild:orange_tulip: planned {wilderwild:cornflower=0.5, wilderwild:orange_tulip=0.5}, born {wilderwild:cornflower=1009, wilderwild:orange_tulip=991}
+OK wilderwild:cornflower + wilderwild:oxeye_daisy: planned {wilderwild:cornflower=0.5, wilderwild:oxeye_daisy=0.5}, born {wilderwild:cornflower=1026, wilderwild:oxeye_daisy=974}
+OK wilderwild:cornflower + wilderwild:pasqueflower: planned {wilderwild:cornflower=0.5, wilderwild:pasqueflower=0.5}, born {wilderwild:cornflower=1005, wilderwild:pasqueflower=995}
+OK wilderwild:cornflower + wilderwild:pink_tulip: planned {wilderwild:cornflower=0.5, wilderwild:pink_tulip=0.5}, born {wilderwild:cornflower=991, wilderwild:pink_tulip=1009}
+OK wilderwild:cornflower + wilderwild:poppy: planned {wilderwild:pasqueflower=1.0}, born {wilderwild:pasqueflower=2000}
+OK wilderwild:cornflower + wilderwild:red_tulip: planned {wilderwild:pasqueflower=1.0}, born {wilderwild:pasqueflower=2000}
+OK wilderwild:cornflower + wilderwild:white_tulip: planned {wilderwild:cornflower=0.5, wilderwild:white_tulip=0.5}, born {wilderwild:cornflower=1003, wilderwild:white_tulip=997}
+OK wilderwild:dandelion + wilderwild:dandelion: planned {wilderwild:dandelion=1.0}, born {wilderwild:dandelion=2000}
+OK wilderwild:dandelion + wilderwild:lily_of_the_valley: planned {wilderwild:dandelion=0.5, wilderwild:lily_of_the_valley=0.5}, born {wilderwild:dandelion=966, wilderwild:lily_of_the_valley=1034}
+OK wilderwild:dandelion + wilderwild:marigold: planned {wilderwild:dandelion=0.5, wilderwild:marigold=0.5}, born {wilderwild:dandelion=1048, wilderwild:marigold=952}
+OK wilderwild:dandelion + wilderwild:orange_tulip: planned {wilderwild:dandelion=0.5, wilderwild:orange_tulip=0.5}, born {wilderwild:dandelion=1000, wilderwild:orange_tulip=1000}
+OK wilderwild:dandelion + wilderwild:oxeye_daisy: planned {wilderwild:dandelion=0.5, wilderwild:oxeye_daisy=0.5}, born {wilderwild:dandelion=994, wilderwild:oxeye_daisy=1006}
+OK wilderwild:dandelion + wilderwild:pasqueflower: planned {wilderwild:dandelion=0.5, wilderwild:pasqueflower=0.5}, born {wilderwild:dandelion=954, wilderwild:pasqueflower=1046}
+OK wilderwild:dandelion + wilderwild:pink_tulip: planned {wilderwild:dandelion=0.5, wilderwild:pink_tulip=0.5}, born {wilderwild:dandelion=1000, wilderwild:pink_tulip=1000}
+OK wilderwild:dandelion + wilderwild:poppy: planned {wilderwild:marigold=0.5, wilderwild:orange_tulip=0.5}, born {wilderwild:marigold=933, wilderwild:orange_tulip=1067}
+OK wilderwild:dandelion + wilderwild:red_tulip: planned {wilderwild:marigold=0.5, wilderwild:orange_tulip=0.5}, born {wilderwild:marigold=1007, wilderwild:orange_tulip=993}
+OK wilderwild:dandelion + wilderwild:white_tulip: planned {wilderwild:dandelion=0.5, wilderwild:white_tulip=0.5}, born {wilderwild:dandelion=1016, wilderwild:white_tulip=984}
+OK wilderwild:lily_of_the_valley + wilderwild:lily_of_the_valley: planned {wilderwild:lily_of_the_valley=1.0}, born {wilderwild:lily_of_the_valley=2000}
+OK wilderwild:lily_of_the_valley + wilderwild:marigold: planned {wilderwild:lily_of_the_valley=0.5, wilderwild:marigold=0.5}, born {wilderwild:lily_of_the_valley=1011, wilderwild:marigold=989}
+OK wilderwild:lily_of_the_valley + wilderwild:orange_tulip: planned {wilderwild:lily_of_the_valley=0.5, wilderwild:orange_tulip=0.5}, born {wilderwild:lily_of_the_valley=997, wilderwild:orange_tulip=1003}
+OK wilderwild:lily_of_the_valley + wilderwild:oxeye_daisy: planned {wilderwild:lily_of_the_valley=0.5, wilderwild:oxeye_daisy=0.5}, born {wilderwild:lily_of_the_valley=1049, wilderwild:oxeye_daisy=951}
+OK wilderwild:lily_of_the_valley + wilderwild:pasqueflower: planned {wilderwild:lily_of_the_valley=0.5, wilderwild:pasqueflower=0.5}, born {wilderwild:lily_of_the_valley=1060, wilderwild:pasqueflower=940}
+OK wilderwild:lily_of_the_valley + wilderwild:pink_tulip: planned {wilderwild:lily_of_the_valley=0.5, wilderwild:pink_tulip=0.5}, born {wilderwild:lily_of_the_valley=998, wilderwild:pink_tulip=1002}
+OK wilderwild:lily_of_the_valley + wilderwild:poppy: planned {wilderwild:pink_tulip=1.0}, born {wilderwild:pink_tulip=2000}
+OK wilderwild:lily_of_the_valley + wilderwild:red_tulip: planned {wilderwild:pink_tulip=1.0}, born {wilderwild:pink_tulip=2000}
+OK wilderwild:lily_of_the_valley + wilderwild:white_tulip: planned {wilderwild:lily_of_the_valley=0.5, wilderwild:white_tulip=0.5}, born {wilderwild:lily_of_the_valley=987, wilderwild:white_tulip=1013}
+OK wilderwild:marigold + wilderwild:marigold: planned {wilderwild:marigold=1.0}, born {wilderwild:marigold=2000}
+OK wilderwild:marigold + wilderwild:orange_tulip: planned {wilderwild:marigold=0.5, wilderwild:orange_tulip=0.5}, born {wilderwild:marigold=1010, wilderwild:orange_tulip=990}
+OK wilderwild:marigold + wilderwild:oxeye_daisy: planned {wilderwild:marigold=0.5, wilderwild:oxeye_daisy=0.5}, born {wilderwild:marigold=977, wilderwild:oxeye_daisy=1023}
+OK wilderwild:marigold + wilderwild:pasqueflower: planned {wilderwild:marigold=0.5, wilderwild:pasqueflower=0.5}, born {wilderwild:marigold=1023, wilderwild:pasqueflower=977}
+OK wilderwild:marigold + wilderwild:pink_tulip: planned {wilderwild:marigold=0.5, wilderwild:pink_tulip=0.5}, born {wilderwild:marigold=999, wilderwild:pink_tulip=1001}
+OK wilderwild:marigold + wilderwild:poppy: planned {wilderwild:marigold=0.5, wilderwild:poppy=0.5}, born {wilderwild:marigold=1050, wilderwild:poppy=950}
+OK wilderwild:marigold + wilderwild:red_tulip: planned {wilderwild:marigold=0.5, wilderwild:red_tulip=0.5}, born {wilderwild:marigold=1028, wilderwild:red_tulip=972}
+OK wilderwild:marigold + wilderwild:white_tulip: planned {wilderwild:marigold=0.5, wilderwild:white_tulip=0.5}, born {wilderwild:marigold=963, wilderwild:white_tulip=1037}
+OK wilderwild:orange_tulip + wilderwild:orange_tulip: planned {wilderwild:orange_tulip=1.0}, born {wilderwild:orange_tulip=2000}
+OK wilderwild:orange_tulip + wilderwild:oxeye_daisy: planned {wilderwild:orange_tulip=0.5, wilderwild:oxeye_daisy=0.5}, born {wilderwild:orange_tulip=1009, wilderwild:oxeye_daisy=991}
+OK wilderwild:orange_tulip + wilderwild:pasqueflower: planned {wilderwild:orange_tulip=0.5, wilderwild:pasqueflower=0.5}, born {wilderwild:orange_tulip=1006, wilderwild:pasqueflower=994}
+OK wilderwild:orange_tulip + wilderwild:pink_tulip: planned {wilderwild:orange_tulip=0.5, wilderwild:pink_tulip=0.5}, born {wilderwild:orange_tulip=1035, wilderwild:pink_tulip=965}
+OK wilderwild:orange_tulip + wilderwild:poppy: planned {wilderwild:orange_tulip=0.5, wilderwild:poppy=0.5}, born {wilderwild:orange_tulip=1048, wilderwild:poppy=952}
+OK wilderwild:orange_tulip + wilderwild:red_tulip: planned {wilderwild:orange_tulip=0.5, wilderwild:red_tulip=0.5}, born {wilderwild:orange_tulip=1017, wilderwild:red_tulip=983}
+OK wilderwild:orange_tulip + wilderwild:white_tulip: planned {wilderwild:orange_tulip=0.5, wilderwild:white_tulip=0.5}, born {wilderwild:orange_tulip=1011, wilderwild:white_tulip=989}
+OK wilderwild:oxeye_daisy + wilderwild:oxeye_daisy: planned {wilderwild:oxeye_daisy=1.0}, born {wilderwild:oxeye_daisy=2000}
+OK wilderwild:oxeye_daisy + wilderwild:pasqueflower: planned {wilderwild:oxeye_daisy=0.5, wilderwild:pasqueflower=0.5}, born {wilderwild:oxeye_daisy=980, wilderwild:pasqueflower=1020}
+OK wilderwild:oxeye_daisy + wilderwild:pink_tulip: planned {wilderwild:oxeye_daisy=0.5, wilderwild:pink_tulip=0.5}, born {wilderwild:oxeye_daisy=1002, wilderwild:pink_tulip=998}
+OK wilderwild:oxeye_daisy + wilderwild:poppy: planned {wilderwild:oxeye_daisy=0.5, wilderwild:poppy=0.5}, born {wilderwild:oxeye_daisy=1032, wilderwild:poppy=968}
+OK wilderwild:oxeye_daisy + wilderwild:red_tulip: planned {wilderwild:oxeye_daisy=0.5, wilderwild:red_tulip=0.5}, born {wilderwild:oxeye_daisy=996, wilderwild:red_tulip=1004}
+OK wilderwild:oxeye_daisy + wilderwild:white_tulip: planned {wilderwild:oxeye_daisy=0.5, wilderwild:white_tulip=0.5}, born {wilderwild:oxeye_daisy=987, wilderwild:white_tulip=1013}
+OK wilderwild:pasqueflower + wilderwild:pasqueflower: planned {wilderwild:pasqueflower=1.0}, born {wilderwild:pasqueflower=2000}
+OK wilderwild:pasqueflower + wilderwild:pink_tulip: planned {wilderwild:allium=0.5, wilderwild:carnation=0.5}, born {wilderwild:allium=1014, wilderwild:carnation=986}
+OK wilderwild:pasqueflower + wilderwild:poppy: planned {wilderwild:pasqueflower=0.5, wilderwild:poppy=0.5}, born {wilderwild:pasqueflower=979, wilderwild:poppy=1021}
+OK wilderwild:pasqueflower + wilderwild:red_tulip: planned {wilderwild:pasqueflower=0.5, wilderwild:red_tulip=0.5}, born {wilderwild:pasqueflower=1007, wilderwild:red_tulip=993}
+OK wilderwild:pasqueflower + wilderwild:white_tulip: planned {wilderwild:pasqueflower=0.5, wilderwild:white_tulip=0.5}, born {wilderwild:pasqueflower=1001, wilderwild:white_tulip=999}
+OK wilderwild:pink_tulip + wilderwild:pink_tulip: planned {wilderwild:pink_tulip=1.0}, born {wilderwild:pink_tulip=2000}
+OK wilderwild:pink_tulip + wilderwild:poppy: planned {wilderwild:pink_tulip=0.5, wilderwild:poppy=0.5}, born {wilderwild:pink_tulip=1000, wilderwild:poppy=1000}
+OK wilderwild:pink_tulip + wilderwild:red_tulip: planned {wilderwild:pink_tulip=0.5, wilderwild:red_tulip=0.5}, born {wilderwild:pink_tulip=997, wilderwild:red_tulip=1003}
+OK wilderwild:pink_tulip + wilderwild:white_tulip: planned {wilderwild:pink_tulip=0.5, wilderwild:white_tulip=0.5}, born {wilderwild:pink_tulip=1000, wilderwild:white_tulip=1000}
+OK wilderwild:poppy + wilderwild:poppy: planned {wilderwild:poppy=1.0}, born {wilderwild:poppy=2000}
+OK wilderwild:poppy + wilderwild:red_tulip: planned {wilderwild:poppy=0.5, wilderwild:red_tulip=0.5}, born {wilderwild:poppy=992, wilderwild:red_tulip=1008}
+OK wilderwild:poppy + wilderwild:white_tulip: planned {wilderwild:poppy=0.5, wilderwild:white_tulip=0.5}, born {wilderwild:poppy=1024, wilderwild:white_tulip=976}
+OK wilderwild:red_tulip + wilderwild:red_tulip: planned {wilderwild:red_tulip=1.0}, born {wilderwild:red_tulip=2000}
+OK wilderwild:red_tulip + wilderwild:white_tulip: planned {wilderwild:red_tulip=0.5, wilderwild:white_tulip=0.5}, born {wilderwild:red_tulip=990, wilderwild:white_tulip=1010}
+OK wilderwild:white_tulip + wilderwild:white_tulip: planned {wilderwild:white_tulip=1.0}, born {wilderwild:white_tulip=2000}
