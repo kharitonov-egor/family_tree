@@ -576,6 +576,7 @@
   "familytree.menu.relatives.hint": "Marks relatives loaded nearby with colored particles and lists them in chat.",
   "familytree.menu.relatives.far": "%s needs to be loaded within 64 blocks of you.",
   "familytree.screen.settings.mount_appraisal": "Mount stats in the action bar: %s",
+  "familytree.screen.settings.show_example": "Show example family: %s",
   "familytree.appraisal.speed": "Speed %s b/s",
   "familytree.appraisal.jump": "Jump %s blocks",
   "familytree.appraisal.health": "Health %s ♥",

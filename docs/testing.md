@@ -68,7 +68,7 @@ On this laptop, Minecraft 26.3 crashed in the Intel OpenGL driver before opening
 ./gradlew -p forge runDemo -Pdemo -Ponboarding -Pminecraft=1.20.1
 ```
 
-The onboarding runner clears the demo world's Family Tree records and captures `onboarding-empty.png`. It then adds three owned wolves with unknown parents to the server's history and captures `onboarding-near-empty.png`, the example family in `onboarding-example-tree.png`, and `/familytree menu` with the cursor over the info item in `onboarding-menu-info.png`. It uses no API newer than 1.4.0, so copying `src/demo` into a 1.4.0 checkout captures the same scene from that release. That build has no example family, so its run skips that image.
+The onboarding runner clears the demo world's Family Tree records and captures `onboarding-empty.png`. It then adds three owned wolves with unknown parents to the server's history and captures `onboarding-near-empty.png`, the example family in `onboarding-example-tree.png`, and `/familytree menu` with the cursor over the info item in `onboarding-menu-info.png`. In between it opens Settings, turns **Show example family** off, and checks that the browser drops the example and keeps the Add parents line, then turns it on again and checks that the example is back. `onboarding-settings.png`, `onboarding-settings-off.png`, and `onboarding-example-off.png` show those steps. The scene uses no API newer than 1.4.0, so copying `src/demo` into an older checkout captures the same steps from that release. 1.4.0 has no example family and 1.4.1 no setting for it, so `demo-result.txt` says which of the two the build lacks.
 
 ## Animals other than pets
 

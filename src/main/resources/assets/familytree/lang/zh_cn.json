@@ -576,6 +576,7 @@
   "familytree.menu.relatives.hint": "用彩色粒子标出附近已加载的亲属，并在聊天栏中列出。",
   "familytree.menu.relatives.far": "%s需要在你周围64格内加载。",
   "familytree.screen.settings.mount_appraisal": "在动作栏显示坐骑属性：%s",
+  "familytree.screen.settings.show_example": "显示示例家族：%s",
   "familytree.appraisal.speed": "速度 %s格/秒",
   "familytree.appraisal.jump": "跳跃 %s格",
   "familytree.appraisal.health": "生命值 %s♥",

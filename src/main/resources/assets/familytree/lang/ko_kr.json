@@ -576,6 +576,7 @@
   "familytree.menu.relatives.hint": "근처에 불러온 친족을 색 파티클로 표시하고 채팅에 나열합니다.",
   "familytree.menu.relatives.far": "%s이(가) 내 주변 64블록 안에 불러와져 있어야 합니다.",
   "familytree.screen.settings.mount_appraisal": "액션 바에 탈것 능력치 표시: %s",
+  "familytree.screen.settings.show_example": "예시 가족 표시: %s",
   "familytree.appraisal.speed": "속도 초당 %s블록",
   "familytree.appraisal.jump": "점프 %s블록",
   "familytree.appraisal.health": "체력 %s♥",

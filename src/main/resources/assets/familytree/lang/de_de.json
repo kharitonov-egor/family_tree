@@ -576,6 +576,7 @@
   "familytree.menu.relatives.hint": "Markiert geladene Verwandte in der Nähe mit farbigen Partikeln und listet sie im Chat auf.",
   "familytree.menu.relatives.far": "%s muss im Umkreis von 64 Blöcken um dich geladen sein.",
   "familytree.screen.settings.mount_appraisal": "Reittierwerte in der Aktionsleiste: %s",
+  "familytree.screen.settings.show_example": "Beispielfamilie anzeigen: %s",
   "familytree.appraisal.speed": "Tempo %s B/s",
   "familytree.appraisal.jump": "Sprung %s Blöcke",
   "familytree.appraisal.health": "Gesundheit %s ♥",

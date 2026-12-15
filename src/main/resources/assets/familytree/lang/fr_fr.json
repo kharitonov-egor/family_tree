@@ -576,6 +576,7 @@
   "familytree.menu.relatives.hint": "Marque la parenté chargée à proximité avec des particules colorées et la liste dans le chat.",
   "familytree.menu.relatives.far": "%s doit être chargé à moins de 64 blocs de vous.",
   "familytree.screen.settings.mount_appraisal": "Stats de monture dans la barre d'action : %s",
+  "familytree.screen.settings.show_example": "Afficher la famille d'exemple : %s",
   "familytree.appraisal.speed": "Vitesse %s b/s",
   "familytree.appraisal.jump": "Saut %s blocs",
   "familytree.appraisal.health": "Vie %s ♥",

@@ -576,6 +576,7 @@
   "familytree.menu.relatives.hint": "Oznacza kolorowymi cząsteczkami wczytanych krewnych w pobliżu i wypisuje ich na czacie.",
   "familytree.menu.relatives.far": "%s musi być wczytany w promieniu 64 bloków od ciebie.",
   "familytree.screen.settings.mount_appraisal": "Statystyki wierzchowca na pasku akcji: %s",
+  "familytree.screen.settings.show_example": "Pokazuj przykładową rodzinę: %s",
   "familytree.appraisal.speed": "Szybkość %s bl./s",
   "familytree.appraisal.jump": "Skok %s bloku",
   "familytree.appraisal.health": "Zdrowie %s ♥",

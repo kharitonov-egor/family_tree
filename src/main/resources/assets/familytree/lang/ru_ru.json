@@ -576,6 +576,7 @@
   "familytree.menu.relatives.hint": "Отмечает загруженную родню поблизости цветными частицами и перечисляет её в чате.",
   "familytree.menu.relatives.far": "%s должен быть загружен в пределах 64 блоков от вас.",
   "familytree.screen.settings.mount_appraisal": "Характеристики верхового животного в строке действий: %s",
+  "familytree.screen.settings.show_example": "Пример семьи: %s",
   "familytree.appraisal.speed": "Скорость %s бл./с",
   "familytree.appraisal.jump": "Прыжок %s бл.",
   "familytree.appraisal.health": "Здоровье %s ♥",

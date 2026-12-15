@@ -576,6 +576,7 @@
   "familytree.menu.relatives.hint": "近くに読み込まれている親族を色付きのパーティクルで示し、チャットに一覧表示します。",
   "familytree.menu.relatives.far": "%sがあなたから64ブロック以内に読み込まれている必要があります。",
   "familytree.screen.settings.mount_appraisal": "アクションバーに乗り物のステータス：%s",
+  "familytree.screen.settings.show_example": "サンプルの家族を表示：%s",
   "familytree.appraisal.speed": "速度 %sブロック/秒",
   "familytree.appraisal.jump": "跳躍 %sブロック",
   "familytree.appraisal.health": "体力 %s♥",

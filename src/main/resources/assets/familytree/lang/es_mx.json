@@ -576,6 +576,7 @@
   "familytree.menu.relatives.hint": "Marca con partículas de colores a los parientes cargados cerca y los enumera en el chat.",
   "familytree.menu.relatives.far": "%s debe estar cargado a menos de 64 bloques de ti.",
   "familytree.screen.settings.mount_appraisal": "Estadísticas de montura en la barra de acción: %s",
+  "familytree.screen.settings.show_example": "Mostrar familia de ejemplo: %s",
   "familytree.appraisal.speed": "Velocidad %s b/s",
   "familytree.appraisal.jump": "Salto %s bloques",
   "familytree.appraisal.health": "Salud %s ♥",

@@ -356,7 +356,7 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
     /** The lines above the rows: why the list is empty, then the Add parents guidance for a near-empty history. */
     private void updateOnboarding(String query) {
         leadLines.clear();
-        exampleShown = Onboarding.showExample(snapshot.records(), query);
+        exampleShown = FamilyTreeClientSettings.showExample() && Onboarding.showExample(snapshot.records(), query);
         var player = this.minecraft == null ? null : this.minecraft.player;
         Predicate<AnimalRecord> editable = player == null ? pet -> false
                 : pet -> PetAccess.canManage(pet, player.getUUID(), snapshot.mayManageAll());

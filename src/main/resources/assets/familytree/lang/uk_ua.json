@@ -576,6 +576,7 @@
   "familytree.menu.relatives.hint": "Позначає завантажених родичів поблизу кольоровими частинками й перелічує їх у чаті.",
   "familytree.menu.relatives.far": "%s має бути завантажений у межах 64 блоків від вас.",
   "familytree.screen.settings.mount_appraisal": "Характеристики верхової тварини в рядку дій: %s",
+  "familytree.screen.settings.show_example": "Приклад родини: %s",
   "familytree.appraisal.speed": "Швидкість %s бл./с",
   "familytree.appraisal.jump": "Стрибок %s бл.",
   "familytree.appraisal.health": "Здоров’я %s ♥",
