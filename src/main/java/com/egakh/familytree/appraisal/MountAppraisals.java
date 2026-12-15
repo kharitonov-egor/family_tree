@@ -1,5 +1,6 @@
 package com.egakh.familytree.appraisal;
 
+import com.egakh.familytree.FamilyTreeMod;
 import com.egakh.familytree.data.AnimalRecord;
 import com.egakh.familytree.data.FamilyTreeState;
 import com.egakh.familytree.event.PetLifecycleListeners;
@@ -15,7 +16,9 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.level.storage.LevelResource;
 
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,6 +39,7 @@ public final class MountAppraisals {
     private record Ride(UUID mount, long since) {}
 
     private static final Map<UUID, Ride> RIDES = new HashMap<>();
+    private static AppraisalOptOuts optOuts;
 
     private MountAppraisals() {}
 
@@ -72,12 +76,32 @@ public final class MountAppraisals {
         return appraisal.isEmpty() ? null : appraisal;
     }
 
-    /** Runs every server tick. Players with the client mod ask for themselves, so they never get this line. */
+    /** Players with the client mod ask for themselves, and their own setting turns the line off. */
+    public static boolean clientAsks(ServerPlayer player) {
+        return ServerTransport.canSend(player, AppraisalResult.TYPE);
+    }
+
+    public static boolean lineOff(ServerPlayer player) {
+        return optOuts(player.level().getServer()).contains(player.getUUID());
+    }
+
+    public static void setLineOff(ServerPlayer player, boolean off) throws IOException {
+        optOuts(player.level().getServer()).set(player.getUUID(), off);
+    }
+
+    private static AppraisalOptOuts optOuts(MinecraftServer server) {
+        if (optOuts == null) optOuts = AppraisalOptOuts.load(server.getWorldPath(LevelResource.ROOT), (file, failure) ->
+                FamilyTreeMod.LOGGER.warn("Could not read {}. Players who turned mount stats off see them until it can be read.", file, failure));
+        return optOuts;
+    }
+
+    /** Runs every server tick, and leaves out players who ask for themselves or ran {@code /familytree appraise off}. */
     public static void tick(MinecraftServer server) {
         long now = server.getTickCount();
         if (now % INTERVAL != 0) return;
+        AppraisalOptOuts off = optOuts(server);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            if (ServerTransport.canSend(player, AppraisalResult.TYPE) || !mayAppraise(player)) {
+            if (clientAsks(player) || off.contains(player.getUUID()) || !mayAppraise(player)) {
                 RIDES.remove(player.getUUID());
                 continue;
             }
@@ -114,5 +138,6 @@ public final class MountAppraisals {
 
     public static void clear() {
         RIDES.clear();
+        optOuts = null;
     }
 }

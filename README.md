@@ -86,7 +86,7 @@ Look at a horse, donkey, mule, llama, or camel within 8 blocks, or ride one, and
 
 Only you see it. The server sends the numbers and applies the same `viewPolicy` as the screens, so another player's horse you can't open shows nothing, and a parent you can't see counts as unknown. Nothing in the line names a place. With Jade or WTHIT installed, their tooltip already shows a looked-at animal's Family Tree stats, so the action bar line appears only while riding. Settings can turn it off, and servers can turn it off with `mountAppraisal=false` or the `familytree.appraise` node.
 
-Players without the client mod get the same line in the action bar from the server.
+Players without the client mod get the same line in the action bar from the server. `/familytree appraise off` hides it for the player who runs it, and `/familytree appraise on` shows it again.
 
 ## Players without the client mod
 

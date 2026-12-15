@@ -1,6 +1,7 @@
 package com.egakh.familytree.plugin.network;
 
 import com.egakh.familytree.appraisal.AppraisalAccess;
+import com.egakh.familytree.appraisal.AppraisalOptOuts;
 import com.egakh.familytree.appraisal.MountAppraisal;
 import com.egakh.familytree.data.AnimalRecord;
 import com.egakh.familytree.permissions.FamilyTreePermission;
@@ -17,9 +18,12 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.util.RayTraceResult;
 
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.logging.Level;
 
 /**
  * The mod's {@code MountAppraisals}: answers the client mod's appraisal channel, and every half second shows players
@@ -36,11 +40,22 @@ public final class Appraisals {
     private record Ride(UUID mount, long since) {}
 
     private final FamilyTreePlugin plugin;
+    private final AppraisalOptOuts optOuts;
     private final Map<UUID, Ride> rides = new HashMap<>();
     private long ticks;
 
-    public Appraisals(FamilyTreePlugin plugin) {
+    public Appraisals(FamilyTreePlugin plugin, Path levelRoot) {
         this.plugin = plugin;
+        optOuts = AppraisalOptOuts.load(levelRoot, (file, failure) -> plugin.getLogger().log(Level.WARNING,
+                "Could not read " + file + ". Players who turned mount stats off see them until it can be read.", failure));
+    }
+
+    public boolean lineOff(Player player) {
+        return optOuts.contains(player.getUniqueId());
+    }
+
+    public void setLineOff(Player player, boolean off) throws IOException {
+        optOuts.set(player.getUniqueId(), off);
     }
 
     public boolean mayAppraise(Player player) {
@@ -78,11 +93,14 @@ public final class Appraisals {
         return appraisal.isEmpty() ? null : appraisal;
     }
 
-    /** Runs every {@link #INTERVAL} ticks. Players with the client mod ask through the channel instead. */
+    /**
+     * Runs every {@link #INTERVAL} ticks. Players with the client mod ask through the channel instead, and players who
+     * ran {@code /familytree appraise off} get no line.
+     */
     public void tick() {
         ticks += INTERVAL;
         for (Player player : Bukkit.getOnlinePlayers()) {
-            if (plugin.bridge().hasAppraisalChannel(player) || !mayAppraise(player)) {
+            if (plugin.bridge().hasAppraisalChannel(player) || lineOff(player) || !mayAppraise(player)) {
                 rides.remove(player.getUniqueId());
                 continue;
             }

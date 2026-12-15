@@ -7,6 +7,8 @@ import com.egakh.familytree.data.HorseStats;
 import com.egakh.familytree.event.PetLifecycleListeners;
 import com.egakh.familytree.interaction.LinkingTool;
 import com.egakh.familytree.FamilyTreeMod;
+import com.egakh.familytree.appraisal.AppraisalChoice;
+import com.egakh.familytree.appraisal.MountAppraisals;
 import com.egakh.familytree.breeding.BreedingPlan;
 import com.egakh.familytree.breeding.BreedingRules;
 import com.egakh.familytree.breeding.PlanText;
@@ -108,6 +110,9 @@ public final class FamilyTreeCommand {
                 .then(Commands.literal("map").executes(ctx -> runMap(ctx.getSource(), null))
                         .then(Commands.literal("on").executes(ctx -> runMap(ctx.getSource(), true)))
                         .then(Commands.literal("off").executes(ctx -> runMap(ctx.getSource(), false))))
+                .then(Commands.literal("appraise").executes(ctx -> runAppraise(ctx.getSource(), null))
+                        .then(Commands.literal("on").executes(ctx -> runAppraise(ctx.getSource(), true)))
+                        .then(Commands.literal("off").executes(ctx -> runAppraise(ctx.getSource(), false))))
                 .then(Commands.literal("reload")
                         .executes(ctx -> denied(ctx.getSource(), FamilyTreePermission.RELOAD) ? 0 : SettingsCommands.reload(ctx.getSource())))
                 .then(Commands.literal("settings")
@@ -161,6 +166,8 @@ public final class FamilyTreeCommand {
             case "prune" -> FamilyTreePermission.PRUNE;
             case "map" -> source.getPlayer() != null && FamilyTreeServerSettings.current().mapMarkers().enabled()
                     ? FamilyTreePermission.MAP : null;
+            case "appraise" -> source.getPlayer() != null && !MountAppraisals.clientAsks(source.getPlayer())
+                    ? FamilyTreePermission.APPRAISE : null;
             default -> FamilyTreePermission.USE;
         };
         return permission != null && ServerPetAccess.allowed(source, permission);
@@ -206,6 +213,45 @@ public final class FamilyTreeCommand {
             return 0;
         }
         ServerText.success(source, () -> Component.translatable(show ? "familytree.map.shown" : "familytree.map.hidden"), false);
+        return 1;
+    }
+
+    /**
+     * {@code /familytree appraise} tells a player whether their action bar shows mount stats, and {@code on} and
+     * {@code off} change it. Clients with the mod have their own setting, which this command points to.
+     */
+    private static int runAppraise(CommandSourceStack source, Boolean show) {
+        ServerPlayer player = source.getPlayer();
+        if (player == null) {
+            ServerText.failure(source, Component.translatable("familytree.appraise.players_only"));
+            return 0;
+        }
+        Component refusal = switch (AppraisalChoice.check(show != null, MountAppraisals.mayAppraise(player),
+                FamilyTreeServerSettings.current().mountAppraisal(), MountAppraisals.clientAsks(player),
+                () -> FamilyTreePackets.allowEdit(player))) {
+            case OK -> null;
+            case DISABLED -> Component.translatable("familytree.appraise.disabled");
+            case DENIED -> Component.translatable("familytree.permission.denied", FamilyTreePermission.APPRAISE.node());
+            case CLIENT_SETTING -> Component.translatable("familytree.appraise.client_setting");
+            case BUSY -> Component.translatable("familytree.command.cooldown");
+        };
+        if (refusal != null) {
+            ServerText.failure(source, refusal);
+            return 0;
+        }
+        if (show == null) {
+            boolean off = MountAppraisals.lineOff(player);
+            ServerText.success(source, () -> Component.translatable(off ? "familytree.appraise.status_off" : "familytree.appraise.status_on"), false);
+            return 1;
+        }
+        try {
+            MountAppraisals.setLineOff(player, !show);
+        } catch (java.io.IOException | RuntimeException failure) {
+            FamilyTreeMod.LOGGER.warn("Could not save {}'s mount stats choice", player.getName().getString(), failure);
+            ServerText.failure(source, Component.translatable("familytree.map.failed"));
+            return 0;
+        }
+        ServerText.success(source, () -> Component.translatable(show ? "familytree.appraise.on" : "familytree.appraise.off"), false);
         return 1;
     }
 
