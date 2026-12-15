@@ -41,7 +41,7 @@ Choose the file that matches both your Minecraft version and mod loader.
 | 26.2 | Fabric | 25 or newer | Fabric API for 26.2 |
 | 26.2 | NeoForge 26.2.0.88 or newer within 26.2 | 25 or newer | None |
 | 26.3 | Fabric | 25 or newer | Fabric API for 26.3 |
-| 26.3 | NeoForge 26.3.0.37-beta or newer within 26.3 | 25 or newer | Beta loader |
+| 26.3 | NeoForge 26.3.0.37-beta or newer within 26.3 | 25 or newer | Built on a beta loader |
 | 26.4 | Fabric | 25 or newer | Fabric API for 26.4 |
 | 26.4 | NeoForge 26.4.0.34-beta or newer within 26.4 | 25 or newer | Beta loader |
 
@@ -198,7 +198,7 @@ These mods are optional. Family Tree doesn't bundle them and starts without them
 | [Xaero's Minimap](https://modrinth.com/mod/xaeros-minimap) | **Waypoint** shares the pet's position in chat. Xaero's **Add** link opens its waypoint form, filled in with the pet's name and position | Xaero's Minimap 26.6.6 on NeoForge 26.4, 26.6.2 on Fabric 26.3, 26.6.0 on Fabric 1.21.8, NeoForge 1.21.1, and Forge 1.20.1, 26.5.0 on NeoForge 1.21.4 |
 | [Mod Menu](https://modrinth.com/mod/modmenu) | Its Configure button opens Family Tree's settings | Mod Menu 21.0.0 on Fabric 26.3, 17.0.1 on Fabric 1.21.11, 15.0.2 on Fabric 1.21.8 |
 
-NeoForge's and Forge's mod list Config button opens the same settings. Family Tree compiles against Jade, WTHIT, Mod Menu, and the JourneyMap API for every target where those mods exist. WTHIT has no build for NeoForge on 26.4 yet, and Family Tree's 26.3 files don't support it. JourneyMap's builds for 1.21.4 to 1.21.10 and 26.1.1 are 6.0.0 betas with an older API, which Family Tree also supports.
+NeoForge's and Forge's mod list Config button opens the same settings. Family Tree compiles against Jade, WTHIT, Mod Menu, and the JourneyMap API for most targets where those mods exist. Family Tree's 26.3 and 26.4 files don't support WTHIT. JourneyMap's builds for 1.21.4 to 1.21.10 and 26.1.1 are 6.0.0 betas with an older API, which Family Tree also supports.
 
 Tooltips show only what the player could open in Family Tree's own screens: pets the server's `viewPolicy` hides stay hidden, and coordinates never appear. Waypoints follow the same rule as **Locate pet**, so only the pet's owner or an operator can add one.
 
@@ -265,7 +265,7 @@ Install JDK 25, JDK 21, and JDK 17, then use the included Gradle wrapper. The 1.
 ./gradlew -p paper build
 ```
 
-Fabric jars are in `versions/<minecraft>/build/libs/`, NeoForge jars in `neoforge/build/<minecraft>/libs/`, Forge jars in `forge/build/<minecraft>/libs/`, and the Paper and Spigot plugin in `paper/build/libs/`. `buildAll` runs the shared tests for all twenty-one targets, including the Fabric 26.4 build, which `./gradlew :26.4:build` builds alone and which needs Fabric Loader 0.20.1. `minecraft_26_4` in `gradle.properties` picks its game version. Stonecutter generates Fabric sources for each version. NeoForge and Forge compile the generated sources for their selected target with their own event and networking entrypoints. Do not edit generated files under `versions/`.
+Fabric jars are in `versions/<minecraft>/build/libs/`, NeoForge jars in `neoforge/build/<minecraft>/libs/`, Forge jars in `forge/build/<minecraft>/libs/`, and the Paper and Spigot plugin in `paper/build/libs/`. `buildAll` runs the shared tests for all twenty-two targets, including the Fabric 26.4 build, which `./gradlew :26.4:build` builds alone and which needs Fabric Loader 0.20.1. `minecraft_26_4` in `gradle.properties` picks its game version. Stonecutter generates Fabric sources for each version. NeoForge and Forge compile the generated sources for their selected target with their own event and networking entrypoints. Do not edit generated files under `versions/`.
 
 See [runtime validation](docs/testing.md) for the separate server smoke tests and client demo. [CLAUDE.md](CLAUDE.md) covers the source layout and save compatibility rules.
 
