@@ -4,7 +4,7 @@ These are draft notes for the release after 1.4.1. Rename the file to `<version>
 
 ## Other mods on Minecraft 26.4
 
-WTHIT works on 26.4 again. Look at a recorded animal, and WTHIT's tooltip shows its Family Tree name, parents, and generation, a horse's stats beside its parents', and a variant such as a sheep's wool color.
+WTHIT works on 26.4 again. Look at a recorded animal, and WTHIT's tooltip shows its Family Tree name, parents, and generation, a horse's health beside its parents', and a variant such as a sheep's wool color. WTHIT already shows a horse's speed and jump on lines of its own.
 
 1.4.1 left WTHIT out of the 26.4 file, because WTHIT only had builds for 26.4 previews. With WTHIT installed, 1.4.1 also hid its own action bar stats for a mount you look at, since the tooltip normally shows them. So WTHIT players on 26.4 saw no Family Tree stats until they rode the horse.
 

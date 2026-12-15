@@ -194,17 +194,17 @@ python scripts/plugin_server.py --minecraft 26.3 --smoke --fresh
 python scripts/plugin_server.py --minecraft 1.21.11 --software spigot --server-jar spigot-1.21.11.jar --smoke --fresh
 python scripts/plugin_server.py --minecraft 1.21.11 --smoke --fresh --seed path/to/mod/world/data/familytree.dat --history 14
 python scripts/plugin_client_check.py --minecraft 26.3 --display :66
-python scripts/plugin_integrations_check.py --minecraft 26.4 --plugins path/to/jars --display :66 --fresh
+python scripts/plugin_integrations_check.py --minecraft 26.4 --plugins path/to/jars --display :66
 ```
 
 The smoke run loads the development plugin from `paper/src/smoke`, which never enters the release jar. It forces a few chunks to load, spawns owned horses, a camel, an ownerless skeleton horse, sheep, and frogs, and lets vanilla AI breed them. It checks the scan, the animals that must stay out, owners and horse stats, a recorded family that keeps growing without a player, a mixed wool color saved at birth, a suffocation recorded as `inWall`, a name change, and `save-all`. `--history` requires that many records at startup, which checks a restart or a mod world loaded with `--seed`.
 
 The client check starts a server and a vanilla client through portablemc on an Xvfb display and drives the client with xdotool. The player tames two wolves with bones and breeds them with beef, names three sheep with name tags, searches the chest menu, renames a sheep in an anvil, and adds its parents through the picker and confirmation. It then tries shift-click, number keys, double-click, dragging, `Q`, `F`, and closing over the menu, and compares the inventory and offhand before and after. Next it adds a wolf owned by someone else, takes away the player's op, applies `viewPolicy: EVERYONE_ALL` with `/familytree reload`, and checks that the menu offers no Locate, Rename, or Add parents for it and that commands refuse it. Finally it restarts the server and checks the history, names, and parents. Results go to `client-check.txt`, and screenshots to `shots/`.
 
-The integrations check covers PlaceholderAPI, BlueMap, and LuckPerms with a vanilla client that isn't an operator. `--plugins` names a folder with their jars for that Minecraft version, and the script skips the checks of a jar that is missing. With `--software fabric` it runs the mod instead: `--server-jar` is Fabric's server launcher, and `--mods` holds the release jar, Fabric API, BlueMap, and LuckPerms. The script summons five animals for the player and a wolf for another owner, then checks:
+The integrations check covers PlaceholderAPI, BlueMap, and LuckPerms with a vanilla client that isn't an operator. `--plugins` names a folder with their jars for that Minecraft version, and the script skips the checks of a jar that is missing, lists it as SKIP, and stops if it finds none of them. Every run starts a new server and world. With `--software fabric` it runs the mod instead: `--server-jar` is Fabric's server launcher, and `--mods` holds the release jar, Fabric API, BlueMap, and LuckPerms. The script summons five animals for the player and a wolf for another owner, then checks:
 
 - the placeholders through `papi parse`, with `familytree.locate` taken away, and after a reload that turns them off.
-- BlueMap's live marker file before the player opts in, after `/familytree map on` and `off`, without `familytree.locate`, and after a restart while the player is offline. The other owner's wolf must never appear.
+- BlueMap's live marker file before the player opts in, after `/familytree map on` and `off`, with `ownersCanLocate` off, without `familytree.map` or `familytree.locate`, and after a restart while the player is offline. The other owner's wolf must never appear.
 - all 17 permission nodes. LuckPerms denies each one a player has by default and grants each one only operators have, and the script reads the chat reply, the chest menu, the action bar, or the map.
 
 Results go to `integrations-check.txt`. BlueMap downloads Minecraft's client jar for its textures, and the script accepts that download in BlueMap's config. BlueMap's web server listens on every network interface while the script runs.
@@ -236,9 +236,9 @@ Results on December 15, 2026, on 26.4:
 
 | Server | Smoke | Client check | Integrations check |
 | --- | --- | --- | --- |
-| Paper 26.4 build 70, an alpha | Pass | Pass | Pass, 51 checks |
-| Purpur 26.4 build 2665, experimental | Pass | Pass | Pass, 51 checks |
-| Fabric 26.4 with the mod | `runSmoke` covers it | Pass | Pass, 42 checks |
+| Paper 26.4 build 70, an alpha | Pass | Pass | Pass, 52 checks |
+| Purpur 26.4 build 2665, experimental | Pass | Pass | Pass, 52 checks |
+| Fabric 26.4 with the mod | `runSmoke` covers it | Pass | Pass, 43 checks |
 
 The integrations check ran with PlaceholderAPI 2.12.3, BlueMap 5.31, and LuckPerms 5.5.95. Fabric has no PlaceholderAPI, so nine checks don't apply there. Spigot 26.4 wasn't tested.
 
