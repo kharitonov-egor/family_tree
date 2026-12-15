@@ -314,7 +314,8 @@ def read_records(path):
         return read(data, 10)['data']['records']
 
 
-def main():
+def session_parser():
+    """The options Session reads. plugin_integrations_check.py adds its own to them."""
     parser = argparse.ArgumentParser()
     parser.add_argument('--minecraft', required=True)
     parser.add_argument('--software', default='paper', choices=['paper', 'purpur', 'spigot', 'fabric'])
@@ -323,6 +324,11 @@ def main():
     parser.add_argument('--dir', type=Path)
     parser.add_argument('--port', type=int, default=25714)
     parser.add_argument('--display', default=':66')
+    return parser
+
+
+def main():
+    parser = session_parser()
     parser.add_argument('--keep', action='store_true', help='Leave the server and client running at the end')
     args = parser.parse_args()
     s = Session(args)

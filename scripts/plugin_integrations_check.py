@@ -1,17 +1,24 @@
-"""Check PlaceholderAPI placeholders and BlueMap markers on a real Paper server with a vanilla client.
+"""Check PlaceholderAPI placeholders, BlueMap markers, and LuckPerms nodes on a real server with a vanilla client.
 
-Put the PlaceholderAPI and BlueMap jars for that Minecraft version in one folder and pass it with --plugins. The
-script starts a disposable server through plugin_client_check.py's Session, lets BlueMap write its config, turns on
-`placeholders` and `mapMarkers`, joins a client named Tester, summons wolves for Tester and for another owner, and
-checks `papi parse` and BlueMap's live markers.json before and after `/familytree map on` and `off`. See docs/plugin.md.
+For Paper, Purpur, or Spigot, put the PlaceholderAPI, BlueMap, and LuckPerms jars for that Minecraft version in one
+folder and pass it with --plugins. For Fabric, pass its server launcher with --server-jar and a folder with the mod,
+Fabric API, BlueMap, and LuckPerms with --mods. The script skips the checks of an integration whose jar is missing.
+
+It starts a disposable server through plugin_client_check.py's Session, lets BlueMap write its config, turns on
+`placeholders` and `mapMarkers`, and joins a client named Tester who isn't an operator. It summons animals for Tester
+and a wolf for another owner, then checks `papi parse`, BlueMap's live markers around `/familytree map on` and `off` and
+after a restart, and every `familytree.*` node while LuckPerms denies or grants it. See docs/plugin.md.
 
     python scripts/plugin_integrations_check.py --minecraft 26.3 --plugins path/to/jars --display :93 --fresh
+    python scripts/plugin_integrations_check.py --minecraft 26.4 --software fabric --server-jar fabric-server.jar \\
+        --mods path/to/mods --display :93 --fresh
 """
-import argparse
+import hashlib
 import json
 from pathlib import Path
 import re
 import shutil
+import subprocess
 import sys
 import time
 import urllib.request
@@ -21,128 +28,324 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import plugin_client_check as pcc  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
+OWN_ANIMALS = [('wolf', 3.5, 'Biscuit'), ('wolf', 5.5, 'Twin'), ('wolf', 7.5, 'Twin'), ('wolf', 11.5, 'Juniper'),
+               ('horse', 14.5, 'Comet')]
+STRANGERS_WOLF = 9.5
+TESTER = uuid.UUID(bytes=hashlib.md5(b'OfflinePlayer:Tester').digest(), version=3)
+
+# Each node with a command that needs it and part of the reply when the player may run it.
+OWNER_NODES = [
+    ('scan', '/familytree scan', 'scan complete'),
+    ('locate', '/familytree locate Biscuit', 'Biscuit is at'),
+    ('parents', '/familytree unpair Biscuit', 'Cleared parent links for Biscuit'),
+    ('age', '/familytree setage Biscuit 0', 'Set Biscuit to 0 days old'),
+    ('breed', '/familytree breed Biscuit Juniper', 'inbreeding coefficient'),
+    ('map', '/familytree map on', 'now show on the web map'),
+    ('use', '/familytree list', 'Tracked animals'),
+]
+OPERATOR_NODES = [
+    ('others.view', '/familytree info Rover', 'generation:'),
+    ('others.manage', '/familytree locate Rover', 'Rover is at'),
+    ('prune', '/familytree prune deceased', 'nothing was removed'),
+    ('reload', '/familytree reload', 'Reloaded Family Tree settings'),
+    ('settings', '/familytree settings', 'Family Tree settings from'),
+]
+REFUSALS = {'others.view': ["No record for 'Rover'"], 'others.manage': ["Only a pet's owner or a server operator"]}
+# A family page's buttons, each with a slot of its row that stays empty. Only the bottom row fills empty slots with panes.
+LOCATE, RENAME, RELATIVES = (47, 45), (48, 45), (20, 19)
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--minecraft', default='26.3')
-    parser.add_argument('--plugins', type=Path, required=True, help='Folder with the PlaceholderAPI and BlueMap jars')
-    parser.add_argument('--display', default=':93')
-    parser.add_argument('--port', type=int, default=25793)
-    parser.add_argument('--web-port', type=int, default=8193)
-    parser.add_argument('--dir', type=Path)
-    parser.add_argument('--fresh', action='store_true')
-    options = parser.parse_args()
+class Integrations(pcc.Session):
+    def __init__(self, options):
+        super().__init__(options)
+        self.fabric = options.software == 'fabric'
+        self.web_port = options.web_port
+        self.jars = options.mods if self.fabric else options.plugins
+        self.bluemap = self.server_dir / ('config/bluemap' if self.fabric else 'plugins/BlueMap')
+        self.settings = self.server_dir / ('config/familytree-server.properties' if self.fabric else 'plugins/FamilyTree/config.yml')
+        self.opt_ins = self.server_dir / 'world' / 'familytree-map-owners.txt'
 
-    run = options.dir or ROOT / 'paper' / 'run' / f'integrations-{options.minecraft}'
-    args = argparse.Namespace(minecraft=options.minecraft, software='paper', server_jar=None, dir=run,
-                              port=options.port, display=options.display)
-    s = pcc.Session(args)
-    plugins = s.server_dir / 'plugins'
-    modern_names = pcc.version_tuple(options.minecraft) >= (1, 21, 5) if options.minecraft.startswith('1.') else True
+    def has(self, name):
+        return any(name in jar.name.lower() for jar in self.jars.glob('*.jar'))
 
-    def name(text):
-        return f'"{text}"' if modern_names else "'\"" + text + "\"'"
+    def configure(self, values):
+        text = self.settings.read_text()
+        for key, value in values.items():
+            text, count = re.subn(rf'(?m)^{key}(: |=).*$', rf'{key}\g<1>{value}', text)
+            if count != 1:
+                raise SystemExit(f'{key} missing from {self.settings}')
+        self.settings.write_text(text)
 
-    def papi(placeholder):
-        out = s.ask(f'papi parse Tester {placeholder}', 2)
+    def reload(self, values):
+        self.configure(values)
+        self.console('familytree reload')
+        time.sleep(2)
+
+    def prepare(self):
+        if not self.fabric:
+            plugins = self.server_dir / 'plugins'
+            plugins.mkdir(parents=True, exist_ok=True)
+            for jar in self.jars.glob('*.jar'):
+                shutil.copy(jar, plugins / jar.name)
+        self.run.mkdir(parents=True, exist_ok=True)
+        first = not self.settings.exists()
+        self.start_server(fresh=first)
+        if not first:
+            return
+        self.stop_server()
+        if self.has('bluemap'):
+            core, web = self.bluemap / 'core.conf', self.bluemap / 'webserver.conf'
+            core.write_text(core.read_text().replace('accept-download: false', 'accept-download: true'))
+            web.write_text(re.sub(r'(?m)^port: \d+', f'port: {self.web_port}', web.read_text()))
+        self.configure({'mapMarkers': 'true', 'mapMarkerSeconds': '10'})
+        if self.has('placeholderapi'):
+            self.configure({'placeholders': 'true'})
+        self.start_server(fresh=False)
+
+    def until(self, condition, seconds=25):
+        deadline = time.time() + seconds
+        while not condition():
+            if time.time() > deadline:
+                return False
+            time.sleep(1)
+        return True
+
+    def heard(self, action, wait=1.0):
+        """What Tester's chat shows while `action` runs and shortly after."""
+        start = self.client_log.stat().st_size
+        action()
+        time.sleep(wait)
+        with open(self.client_log, errors='replace') as log:
+            log.seek(start)
+            return ' / '.join(line.split('[CHAT] ', 1)[1].strip() for line in log if '[CHAT] ' in line)
+
+    def summon(self, kind, x, name, owner):
+        quoted = f'"{name}"' if pcc.version_tuple(self.minecraft) >= (1, 21, 5) else "'\"" + name + "\"'"
+        self.console(f'summon {kind} {x} -60 3.5 {{NoAI:1b,Tame:1b,Owner:[I;{owner}],CustomName:{quoted}}}')
+
+    # PlaceholderAPI
+
+    def papi(self, placeholder):
+        out = self.ask(f'papi parse Tester {placeholder}', 2)
         lines = [line for line in out.splitlines() if 'INFO]' in line and 'papi parse' not in line]
         return lines[-1].split('INFO]:', 1)[-1].strip() if lines else '<none>'
 
-    def markers():
+    def check_placeholders(self):
+        count = str(len(OWN_ANIMALS))
+        self.check('placeholders count the player\'s animals',
+                   self.papi('%familytree_pets%') == count and self.papi('%familytree_pets_living%') == count)
+        location = self.papi('%familytree_location_Biscuit%')
+        self.check('placeholder gives an own pet\'s location', location == '4, -60, 4', location)
+        self.check('placeholder gives an own pet\'s dimension', self.papi('%familytree_dimension_Biscuit%') == 'minecraft:overworld')
+        for pet, why in [('Rover', 'another player\'s pet'), ('Twin', 'a shared name'), ('Nobody', 'an unknown name')]:
+            value = self.papi(f'%familytree_location_{pet}%')
+            self.check(f'placeholder is empty for {why}', value == '', value)
+        self.reload({'ownersCanLocate': 'false'})
+        self.check('placeholder is empty without familytree.locate', self.papi('%familytree_location_Biscuit%') == '')
+        self.reload({'placeholders': 'false', 'ownersCanLocate': 'true'})
+        value = self.papi('%familytree_pets%')
+        self.check('a reload removes the placeholders', value in ('%familytree_pets%', '<none>'), value)
+
+    # BlueMap
+
+    def web(self, path):
+        with urllib.request.urlopen(f'http://127.0.0.1:{self.web_port}/{path}', timeout=10) as response:
+            return json.load(response)
+
+    def markers(self):
+        """The live markers of every map, or None while BlueMap doesn't answer."""
         try:
-            url = f'http://127.0.0.1:{options.web_port}/maps/world/live/markers.json'
-            with urllib.request.urlopen(url, timeout=10) as response:
-                return json.dumps(json.load(response))
-        except Exception as failure:
-            return f'error: {failure}'
+            return json.dumps([self.web(f'maps/{name}/live/markers.json') for name in self.web('settings.json')['maps']])
+        except (OSError, ValueError, KeyError):
+            return None
 
-    def config(values):
-        path = plugins / 'FamilyTree' / 'config.yml'
-        text = path.read_text()
-        for key, value in values.items():
-            text, count = re.subn(rf'(?m)^{key}: .*$', f'{key}: {value}', text)
-            if count != 1:
-                raise SystemExit(f'{key} missing from {path}')
-        path.write_text(text)
+    def shows_pets(self):
+        shown = self.markers() or ''
+        return all(f'"{name}"' in shown for _, _, name in OWN_ANIMALS)
 
+    def shows_none(self):
+        shown = self.markers()
+        return shown is not None and 'familytree-' not in shown
+
+    def opted_in(self):
+        return self.opt_ins.exists() and str(TESTER) in self.opt_ins.read_text()
+
+    def check_markers(self):
+        self.check('BlueMap shows no pets before an opt-in', self.until(lambda: self.markers() is not None, 180) and self.shows_none())
+        said = self.heard(lambda: self.chat('/familytree map on'))
+        self.check('/familytree map on saves the opt-in', 'now show on the web map' in said and self.opted_in(), said)
+        self.check('BlueMap shows the owner\'s pets', self.until(self.shows_pets), (self.markers() or 'no answer')[:300])
+        self.check('BlueMap hides the other player\'s pet', 'Rover' not in (self.markers() or 'Rover'))
+        self.chat('/familytree map off')
+        self.check('/familytree map off removes the markers', self.until(self.shows_none) and not self.opted_in())
+        self.reload({'ownersCanLocate': 'false'})
+        self.chat('/familytree map on')
+        self.check('map on is refused without familytree.locate', not self.opted_in())
+        self.reload({'ownersCanLocate': 'true'})
+
+    def check_markers_after_restart(self):
+        self.chat('/familytree map on')
+        self.until(self.opted_in)
+        self.stop_client()
+        self.stop_server()
+        self.start_server(fresh=False)
+        self.check('the opt-in survives a restart with its owner offline', self.until(self.shows_pets, 180))
+
+    # LuckPerms
+
+    def node(self, path, value=None):
+        """True grants a node, False denies it, and None leaves it to Family Tree's default."""
+        change = 'unset' if value is None else 'set'
+        self.console(f'lp user Tester permission {change} familytree.{path}' + ('' if value is None else f' {str(value).lower()}'))
+        time.sleep(2)
+
+    def refused(self, path, reply):
+        if path in REFUSALS:
+            texts = REFUSALS[path]
+        elif self.fabric and path == 'use':
+            texts = ['Unknown or incomplete command', 'Incorrect argument for command']
+        else:
+            texts = [f"You don't have permission for that (familytree.{path})."]
+        return any(text in reply for text in texts)
+
+    def family_page(self, shot):
+        self.chat('/familytree')
+        self.slot(0)
+        self.move(20, 20)
+        self.shot(shot)
+        self.key('Escape')
+        return lambda button: not self.same_slot(shot, button[1], button[0])
+
+    def action_bar(self, shot):
+        """Counts bright pixels where the action bar draws its text. Grass alone has none."""
+        self.look(OWN_ANIMALS[-1][1], 3.5)
+        time.sleep(4)
+        self.shot(shot)
+        x, y = self.point(pcc.WIDTH / pcc.GUI_SCALE / 2 - 160, pcc.HEIGHT / pcc.GUI_SCALE - 74)
+        result = subprocess.run(['convert', str(self.shots / f'{shot}.png'), '-crop', f'640x28+{x}+{y}', '+repage', '-colorspace', 'Gray',
+                                 '-threshold', '85%', '-format', '%[fx:w*h*mean]', 'info:'], capture_output=True, text=True)
+        return float(result.stdout)
+
+    def check_nodes(self):
+        for path, command, allowed in OWNER_NODES:
+            self.node(path, False)
+            reply = self.heard(lambda: self.chat(command))
+            self.check(f'LuckPerms denies familytree.{path}', self.refused(path, reply) and allowed not in reply, reply)
+            self.node(path)
+            reply = self.heard(lambda: self.chat(command))
+            self.check(f'familytree.{path} is allowed again once unset', allowed in reply, reply)
+        for path, command, allowed in OPERATOR_NODES:
+            reply = self.heard(lambda: self.chat(command))
+            self.check(f'familytree.{path} is refused by default', self.refused(path, reply) and allowed not in reply, reply)
+            self.node(path, True)
+            reply = self.heard(lambda: self.chat(command))
+            self.check(f'LuckPerms grants familytree.{path}', allowed in reply, reply)
+        for path, _, _ in OPERATOR_NODES:
+            self.node(path)
+
+        shows = self.family_page('nodes-family')
+        self.check('the chest menu has Locate, Rename, and Show relatives by default', shows(LOCATE) and shows(RENAME) and shows(RELATIVES))
+        self.node('rename', False)
+        self.node('relatives', False)
+        shows = self.family_page('nodes-family-denied')
+        self.check('LuckPerms denies familytree.rename and familytree.relatives',
+                   shows(LOCATE) and not shows(RENAME) and not shows(RELATIVES))
+        self.node('rename')
+        self.node('relatives')
+        self.node('menu', False)
+        reply = self.heard(lambda: self.chat('/familytree menu'))
+        self.check('LuckPerms denies familytree.menu', self.refused('menu', reply), reply)
+        self.node('menu')
+
+        self.console('clear Tester')
+        self.console(f'give Tester {self.name_tag("familytree").replace("name_tag", "stick", 1)}')
+        self.look(OWN_ANIMALS[0][1], 3.5)
+        self.node('linkingstick', False)
+        reply = self.heard(self.use)
+        self.check('LuckPerms denies familytree.linkingstick', self.refused('linkingstick', reply), reply)
+        self.node('linkingstick')
+        reply = self.heard(self.use)
+        self.check('familytree.linkingstick is allowed again once unset', 'Selected Biscuit as' in reply, reply)
+        self.console('clear Tester')
+
+        bright = self.action_bar('nodes-appraise')
+        self.check('looking at a horse shows its stats by default', bright > 100, bright)
+        self.node('appraise', False)
+        bright = self.action_bar('nodes-appraise-denied')
+        self.check('LuckPerms denies familytree.appraise', bright == 0, bright)
+        self.node('appraise')
+
+    def check_map_node(self):
+        self.chat('/familytree map on')
+        shown = self.until(self.shows_pets)
+        self.node('map', False)
+        self.check('an online owner who loses familytree.map leaves BlueMap', shown and self.until(self.shows_none) and self.opted_in())
+        self.node('map')
+        self.check('the markers return with familytree.map', self.until(self.shows_pets))
+
+    def play(self):
+        self.prepare()
+        log = self.log()
+        if self.has('placeholderapi'):
+            self.check('placeholders registered', 'Family Tree added its PlaceholderAPI placeholders' in log)
+        if self.has('bluemap'):
+            self.check('BlueMap found', 'Family Tree found BlueMap' in log)
+        self.check('no Family Tree errors at startup',
+                   'Error occurred while enabling FamilyTree' not in log and 'Family Tree could not' not in log)
+
+        self.start_client()
+        owner = ','.join(str(int.from_bytes(TESTER.bytes[i:i + 4], 'big', signed=True)) for i in range(0, 16, 4))
+        self.console('gamemode creative Tester')
+        self.console('time set day')
+        self.console('tp Tester 0 -60 0')
+        time.sleep(2)
+        for kind, x, name in OWN_ANIMALS:
+            self.summon(kind, x, name, owner)
+        self.summon('wolf', STRANGERS_WOLF, 'Rover', '1,2,3,4')
+        time.sleep(2)
+        self.console('familytree scan')
+        time.sleep(2)
+
+        if self.has('placeholderapi'):
+            self.check_placeholders()
+        if self.has('bluemap'):
+            self.check_markers()
+        if self.has('luckperms'):
+            self.check_nodes()
+            if self.has('bluemap'):
+                self.check_map_node()
+        if self.has('bluemap'):
+            self.check_markers_after_restart()
+
+
+def main():
+    parser = pcc.session_parser()
+    parser.set_defaults(display=':93', port=25793)
+    parser.add_argument('--plugins', type=Path, help='Paper, Purpur, Spigot: folder with the integration jars')
+    parser.add_argument('--web-port', type=int, default=8193)
+    parser.add_argument('--fresh', action='store_true')
+    options = parser.parse_args()
+    if (options.mods if options.software == 'fabric' else options.plugins) is None:
+        parser.error('Fabric needs --mods, and the other servers need --plugins')
+    name = 'integrations' if options.software == 'paper' else f'integrations-{options.software}'
+    options.dir = options.dir or ROOT / 'paper' / 'run' / f'{name}-{options.minecraft}'
     if options.fresh:
-        shutil.rmtree(run, ignore_errors=True)
-    plugins.mkdir(parents=True, exist_ok=True)
-    for jar in options.plugins.glob('*.jar'):
-        shutil.copy(jar, plugins / jar.name)
+        shutil.rmtree(options.dir, ignore_errors=True)
 
-    first = not (plugins / 'BlueMap' / 'core.conf').exists()
-    s.start_server(fresh=first)
-    if first:
-        s.stop_server()
-        core = plugins / 'BlueMap' / 'core.conf'
-        core.write_text(core.read_text().replace('accept-download: false', 'accept-download: true'))
-        web = plugins / 'BlueMap' / 'webserver.conf'
-        web.write_text(re.sub(r'(?m)^port: \d+', f'port: {options.web_port}', web.read_text()))
-        config({'placeholders': 'true', 'mapMarkers': 'true', 'mapMarkerSeconds': '10'})
-        s.start_server(fresh=False)
-
-    log = s.log()
-    s.check('placeholders registered', 'Family Tree added its PlaceholderAPI placeholders' in log)
-    s.check('BlueMap found', 'Family Tree found BlueMap' in log)
-    s.check('no Family Tree errors at startup',
-            'Error occurred while enabling FamilyTree' not in log and 'Family Tree could not' not in log)
-
-    s.start_client()
-    tester = uuid.UUID(re.search(r'UUID of player Tester is ([0-9a-f-]+)', s.log()).group(1))
-    ints = [int.from_bytes(tester.bytes[i:i + 4], 'big', signed=True) for i in range(0, 16, 4)]
-    owner = f'[I;{ints[0]},{ints[1]},{ints[2]},{ints[3]}]'
-    s.console('gamemode creative Tester')
-    s.console('tp Tester 0 -60 0')
-    time.sleep(2)
-    for x, pet in [(3.5, 'Biscuit'), (5.5, 'Twin'), (7.5, 'Twin')]:
-        s.console(f'summon wolf {x} -60 3.5 {{NoAI:1b,Owner:{owner},CustomName:{name(pet)}}}')
-    s.console(f'summon wolf 9.5 -60 3.5 {{NoAI:1b,Owner:[I;1,2,3,4],CustomName:{name("Rover")}}}')
-    time.sleep(2)
-    s.console('familytree scan')
-    time.sleep(2)
-
-    s.check('pets counts the player\'s three wolves', papi('%familytree_pets%') == '3')
-    s.check('pets_living', papi('%familytree_pets_living%') == '3')
-    location = papi('%familytree_location_Biscuit%')
-    s.check('location of own pet', location == '4, -60, 4', location)
-    s.check('dimension of own pet', papi('%familytree_dimension_Biscuit%') == 'minecraft:overworld')
-    for pet in ['Rover', 'Twin', 'Nobody']:
-        value = papi(f'%familytree_location_{pet}%')
-        s.check(f'location of {pet} is empty', value == '', value)
-
-    s.check('no markers before opt-in', 'familytree-pets' not in markers())
-    s.chat('/familytree map on')
-    time.sleep(8)
-    optins = s.server_dir / 'world' / 'familytree-map-owners.txt'
-    s.check('opt-in saved', optins.exists() and str(tester) in optins.read_text())
-    shown = markers()
-    s.check('BlueMap shows the owner\'s pets', 'familytree-pets' in shown and 'Biscuit' in shown and shown.count('"Twin"') >= 2,
-            shown[:300])
-    s.check('BlueMap hides the other player\'s pet', 'Rover' not in shown)
-    s.chat('/familytree map off')
-    time.sleep(8)
-    s.check('opting out removes the markers', 'Biscuit' not in markers())
-
-    config({'ownersCanLocate': 'false'})
-    s.console('familytree reload')
-    time.sleep(2)
-    s.check('location empty without familytree.locate', papi('%familytree_location_Biscuit%') == '')
-    s.chat('/familytree map on')
-    time.sleep(3)
-    s.check('map on refused without familytree.locate', str(tester) not in optins.read_text())
-    config({'placeholders': 'false', 'ownersCanLocate': 'true'})
-    s.console('familytree reload')
-    time.sleep(2)
-    value = papi('%familytree_pets%')
-    s.check('reload removes the placeholders', value in ('%familytree_pets%', '<none>'), value)
-
-    s.stop_client()
-    s.stop_server()
-    (run / 'integrations-check.txt').write_text('\n'.join(s.results) + '\n')
-    print('\n'.join(s.results))
-    sys.exit(0 if all(line.startswith('PASS') for line in s.results) else 1)
+    s = Integrations(options)
+    finished = False
+    try:
+        s.play()
+        finished = True
+    finally:
+        s.stop_client()
+        if s.server and s.server.poll() is None:
+            s.stop_server()
+        passed = finished and all(line.startswith('PASS') for line in s.results)
+        s.results.append('RESULT PASS' if passed else 'RESULT FAIL')
+        (s.run / 'integrations-check.txt').write_text('\n'.join(s.results) + '\n')
+        print('\n'.join(s.results))
+    sys.exit(0 if passed else 1)
 
 
 if __name__ == '__main__':
