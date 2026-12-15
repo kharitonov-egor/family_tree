@@ -180,14 +180,17 @@ public final class RulesCapture {
     private void reload(MinecraftServer server, boolean installed) {
         server.execute(() -> {
             try {
-                Path pack = server.getWorldPath(LevelResource.DATAPACK_DIR).resolve("familytree-demo-reload");
-                if (installed) install(pack);
-                else remove(pack);
+                if (installed) install(pack(server));
+                else remove(pack(server));
                 server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "reload");
             } catch (IOException error) {
                 failure = error.toString();
             }
         });
+    }
+
+    private static Path pack(MinecraftServer server) {
+        return server.getWorldPath(LevelResource.DATAPACK_DIR).resolve("familytree-demo-reload");
     }
 
     private static void install(Path pack) throws IOException {
@@ -207,6 +210,8 @@ public final class RulesCapture {
 
     private void setup(MinecraftServer server, UUID playerId) throws Exception {
         ServerPlayer player = server.getPlayerList().getPlayer(playerId);
+        // A run that failed, as on 1.4.1, leaves its pack in the world.
+        if (Files.exists(pack(server))) reload(server, false);
         for (String command : new String[]{"gamemode creative @a", "time set day", "gamerule doDaylightCycle false", "weather clear",
                 "kill @e[type=!minecraft:player]", "fill -12 100 -6 12 100 12 grass_block", "fill -12 101 -6 12 106 12 air",
                 "tp @a 0 103 -6 0 25"})
