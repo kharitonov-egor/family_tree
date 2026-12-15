@@ -200,8 +200,8 @@ class DataRulesTest {
         assertTrue(again.tooLarge());
 
         RuleSync.Step neverSent = RuleSync.next(null, large, null, json -> json.length() <= limit);
-        assertNull(neverSent.json());
-        assertNull(neverSent.sent());
+        assertEquals("{\"rules\":[]}", neverSent.json(), "the client may hold rules from before Bukkit's /reload");
+        assertSame(DataRules.EMPTY, neverSent.sent());
 
         RuleSync.Step back = RuleSync.next(DataRules.EMPTY, small, large, json -> json.length() <= limit);
         assertEquals(small.toSyncJson(), back.json());

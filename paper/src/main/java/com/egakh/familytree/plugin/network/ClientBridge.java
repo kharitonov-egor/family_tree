@@ -109,7 +109,7 @@ public final class ClientBridge implements PluginMessageListener {
             rulesTooLarge = rules;
         }
         if (step.json() != null) send(player, Payloads.BREEDING_RULES, Payloads.encodeBreedingRules(step.json()));
-        if (step.sent() != null) rulesSent.put(player.getUniqueId(), step.sent());
+        rulesSent.put(player.getUniqueId(), step.sent());
     }
 
     static RuleSync.Step breedingRulesStep(DataRules sent, DataRules current, DataRules knownTooLarge, int maxBytes) {

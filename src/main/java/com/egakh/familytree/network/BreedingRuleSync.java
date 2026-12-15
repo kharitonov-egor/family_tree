@@ -34,7 +34,7 @@ final class BreedingRuleSync {
             tooLarge = rules;
         }
         if (step.json() != null) ServerTransport.send(player, new BreedingRulesPayload(step.json()));
-        if (step.sent() != null) SENT.put(player.getUUID(), step.sent());
+        SENT.put(player.getUUID(), step.sent());
     }
 
     static void forget(UUID player) {

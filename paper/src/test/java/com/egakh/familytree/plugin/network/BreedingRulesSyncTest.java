@@ -27,7 +27,7 @@ class BreedingRulesSyncTest {
         assertFalse(ClientBridge.fitsOneMessage("x".repeat(Payloads.BREEDING_RULES_CHARS + 1), Integer.MAX_VALUE));
     }
 
-    @Test void oversizedRulesClearAClientsOldRulesOnceAndOtherwiseSendNothing() {
+    @Test void oversizedRulesClearAClientsRulesOnce() {
         DataRules small = rules("small"), large = rules("é".repeat(20000));
 
         RuleSync.Step first = ClientBridge.breedingRulesStep(null, small, null, SPIGOT_1_20_1);
@@ -45,7 +45,8 @@ class BreedingRulesSyncTest {
         assertTrue(after.tooLarge());
 
         RuleSync.Step newPlayer = ClientBridge.breedingRulesStep(null, large, large, SPIGOT_1_20_1);
-        assertNull(newPlayer.json());
+        assertEquals("{\"rules\":[]}", newPlayer.json(), "after Bukkit's /reload the plugin doesn't know what a client holds");
+        assertSame(DataRules.EMPTY, newPlayer.sent());
 
         RuleSync.Step paper = ClientBridge.breedingRulesStep(first.sent(), large, null, 1 << 20);
         assertEquals(large.toSyncJson(), paper.json());
