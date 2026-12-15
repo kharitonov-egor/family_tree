@@ -122,6 +122,7 @@ The planner runner fences five pens and breeds seven horses, a donkey, and two l
 
 ```sh
 ./gradlew :26.3:runDemo -Pdemo -Prules
+./gradlew -p forge runDemo -Pdemo -Prules -Pminecraft=1.20.1
 ```
 
 The breeding rules runner stages two horses with fixed speed, jump, and health and two named frogs, then captures the planner for both pairs, **Best pairs**, and pages of the chest menu's plan book as `rules-*.png`. Fixed stats make its screenshots comparable between builds. Run it once without rules and once with a [breeding rule](breeding-rules.md) data pack in the demo world's `datapacks/` folder. A pack with these three files under `data/demo/familytree/breeding_rules/` changes both captures, and the server should skip `broken.json` with a warning:
@@ -148,7 +149,9 @@ Put the mod and its dependencies in the run directory's `mods/` folder and the d
 ./gradlew -p neoforge runDemo -Pdemo -Prules -PmoddedAnimal=wilderwild:moobloom -PmoddedVariants=wilderwild:dandelion,wilderwild:poppy -Pminecraft=26.2
 ```
 
-The runner names one animal after each variant, captures the planner and `/familytree breed`, feeds the pair `-PmoddedFood` (wheat by default), and captures the tree of the baby that vanilla AI breeds. Then it takes every variant in the game's registries that the species accepts. For each pair of variants it calls the mod's `getBreedOffspring` 2,000 times, with each animal as the first parent half the time, and compares the babies with the client planner's odds. `rules-modded-odds.txt` has one line per pair. The run fails when an outcome's count is more than five standard deviations from its odds, or when a baby has a variant the planner leaves out. Without a data pack, the file shows what the mod breeds, which helps when you write a rule. The variants must be in a registry, so species with a fixed list of variants in code can't use this runner.
+The runner names one animal after each variant, captures the planner and `/familytree breed`, feeds the pair `-PmoddedFood` (wheat by default), and captures the tree of the baby that vanilla AI breeds. Then it takes every variant in the game's registries that the species accepts. For each pair of variants it calls the mod's `getBreedOffspring` 2,000 times, with each animal as the first parent half the time, and compares the babies with the client planner's odds. `rules-modded-odds.txt` has one line per pair. The run fails when the planner has no odds for a pair, when an outcome's count is more than five standard deviations from its odds, or when a baby has a variant the planner leaves out. Five standard deviations is a wide margin: an outcome planned at 50% passes from 44.4% to 55.6%, and one planned at 1.2% or less passes even if the mod never breeds it. Raise `BABIES` in `ModdedRulesCapture` before you trust it for rare variants.
+
+To run without a data pack, add `-PwithoutRule`. The run then fails if the planner has odds for any pair, and the file shows what the mod breeds, which helps when you write a rule. The variants must be in a registry, so species with a fixed list of variants in code can't use this runner.
 
 Rerun it when Wilder Wild updates, before you change the `description` or `max_format` of the [example pack](breeding-rules.md#example-pack-for-wilder-wild). These runs passed with odds for all 120 pairs of the 15 mooblooms:
 

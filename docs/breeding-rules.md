@@ -92,7 +92,7 @@ Other files still load. A skipped file never stops the server or `/reload`.
 
 ### Example pack for Wilder Wild
 
-[`examples/wilder-wild-breeding-rules`](../examples/wilder-wild-breeding-rules) gives the planner the odds for moobloom calves in [Wilder Wild](https://github.com/FrozenBlock/WilderWild) by FrozenBlock. It isn't in the Family Tree jars. Add it if you play with Wilder Wild and have Family Tree 1.4.1 or newer.
+[`examples/wilder-wild-breeding-rules`](../examples/wilder-wild-breeding-rules) gives the planner the odds for moobloom calves in [Wilder Wild](https://github.com/FrozenBlock/WilderWild) by FrozenBlock. It isn't in the Family Tree jars. Add it if you play with Wilder Wild on Minecraft 26.1 to 26.3 and have Family Tree 1.4.1 or newer. Wilder Wild's 1.21 releases breed mooblooms the same way, but this pack isn't tested there, and Minecraft 1.21.8 and older can't load it.
 
 1. Download this repository from GitHub with **Code**, **Download ZIP**, and unpack it.
 2. Copy the `wilder-wild-breeding-rules` folder from `examples/` into the `datapacks` folder of your world. On a server, players don't need a copy.

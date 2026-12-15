@@ -283,6 +283,7 @@ if (project.hasProperty('demo')) {
                 if (project.hasProperty('moddedAnimal')) vmArg "-Dfamilytree.demo.moddedAnimal=${project.property('moddedAnimal')}"
                 if (project.hasProperty('moddedFood')) vmArg "-Dfamilytree.demo.moddedFood=${project.property('moddedFood')}"
                 if (project.hasProperty('moddedVariants')) vmArg "-Dfamilytree.demo.moddedVariants=${project.property('moddedVariants')}"
+                vmArg "-Dfamilytree.demo.withoutRule=${project.hasProperty('withoutRule')}"
                 vmArg "-Dfamilytree.demo.integrationScene=${project.hasProperty('integrationScene') || project.hasProperty('integrations')}"
                 vmArg "-Dfamilytree.demo.integrations=${project.findProperty('integrations') ?: ''}"
                 vmArg "-Dfamilytree.demo.sendFeedback=${project.hasProperty('sendFeedback')}"

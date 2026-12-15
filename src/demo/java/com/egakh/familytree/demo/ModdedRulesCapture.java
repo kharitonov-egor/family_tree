@@ -36,6 +36,7 @@ public final class ModdedRulesCapture {
     static final String SPECIES = System.getProperty("familytree.demo.moddedAnimal", "");
     private static final String FOOD = System.getProperty("familytree.demo.moddedFood", "minecraft:wheat");
     private static final String PAIR = System.getProperty("familytree.demo.moddedVariants", "");
+    private static final boolean WITHOUT_RULE = Boolean.getBoolean("familytree.demo.withoutRule");
     private static final int BABIES = 2000;
 
     private record Scene(Animal first, Animal second, List<String> variants) {}
@@ -113,6 +114,8 @@ public final class ModdedRulesCapture {
         String result = String.format("%s; %d variants; the planner has odds for %d of %d pairs; %d babies per pair",
                 SPECIES, scene.variants().size(), planned, pairs.size(), BABIES);
         if (wrong > 0) throw new AssertionError(result + "; " + wrong + " pairs don't fit the odds, see rules-modded-odds.txt");
+        if (planned != (WITHOUT_RULE ? 0 : pairs.size())) throw new AssertionError(result + "; "
+                + (WITHOUT_RULE ? "-PwithoutRule expects none" : "use -PwithoutRule if no rule is installed"));
         Files.writeString(client.gameDirectory.toPath().resolve("demo-result.txt"), "PASS: rules for " + result + "\n");
         client.stop();
     }
@@ -139,14 +142,13 @@ public final class ModdedRulesCapture {
         return animal;
     }
 
-    /** Every ID in the game's variant registries that this species accepts. */
+    /** Every registry ID that this species accepts as a variant. */
     private static List<String> variants(ServerLevel world) throws Exception {
         Animal probe = AnimalCapture.create(world, SPECIES);
         TreeSet<String> accepted = new TreeSet<>();
-        world.registryAccess().registries().filter(registry -> registry.key().toString().contains("variant"))
-                .forEach(registry -> registry.value().keySet().forEach(id -> {
-                    if (EntityVariants.apply(probe, id.toString(), world.registryAccess())) accepted.add(id.toString());
-                }));
+        world.registryAccess().registries().forEach(registry -> registry.value().keySet().forEach(id -> {
+            if (EntityVariants.apply(probe, id.toString(), world.registryAccess())) accepted.add(id.toString());
+        }));
         return List.copyOf(accepted);
     }
 

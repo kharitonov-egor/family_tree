@@ -2,11 +2,13 @@ package com.egakh.familytree.breeding;
 
 import com.egakh.familytree.data.AnimalRecord;
 import com.egakh.familytree.util.Kinship;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
 
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -18,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /** Checks the data pack in {@code examples/} against the breeding code of the mod it describes. */
 class ExamplePackTest {
     private static final String MOOBLOOM = "wilderwild:moobloom";
+    private static final String PACK = "wilder-wild-breeding-rules/";
     private static final String RULE_FILE = "data/familytree_wilder_wild/familytree/breeding_rules/mooblooms.json";
     /** Every moobloom variant in Wilder Wild 4.3.3 and the dye its flower crafts into. */
     private static final Map<String, String> FLOWER_DYES = new TreeMap<>(Map.ofEntries(
@@ -52,8 +55,19 @@ class ExamplePackTest {
     }
 
     @Test
-    void theModDoesNotBundleThePack() {
+    void theModDoesNotBundleThePack() throws Exception {
         assertNull(ExamplePackTest.class.getResource("/" + RULE_FILE));
+        for (String file : List.of("pack.mcmeta", RULE_FILE))
+            assertEquals(1, Collections.list(ExamplePackTest.class.getClassLoader().getResources(PACK + file)).size(),
+                    file + " should be in the test resources only");
+    }
+
+    @Test
+    void thePackLoadsFrom26_1To26_3() throws Exception {
+        var pack = json("pack.mcmeta").getAsJsonObject("pack");
+        assertFalse(pack.get("description").getAsString().isEmpty());
+        assertEquals(101, pack.get("min_format").getAsInt());
+        assertEquals(121, pack.get("max_format").getAsInt());
     }
 
     /**
@@ -84,10 +98,13 @@ class ExamplePackTest {
     }
 
     private static DataRules.Rule moobloomRule() throws Exception {
-        try (var file = ExamplePackTest.class.getResourceAsStream("/wilder-wild-breeding-rules/" + RULE_FILE)) {
+        return DataRules.parse("familytree_wilder_wild:mooblooms", json(RULE_FILE));
+    }
+
+    private static JsonObject json(String name) throws Exception {
+        try (var file = ExamplePackTest.class.getClassLoader().getResourceAsStream(PACK + name)) {
             assertNotNull(file, "The examples folder is not on the test classpath");
-            return DataRules.parse("familytree_wilder_wild:mooblooms",
-                    JsonParser.parseReader(new InputStreamReader(file, StandardCharsets.UTF_8)));
+            return JsonParser.parseReader(new InputStreamReader(file, StandardCharsets.UTF_8)).getAsJsonObject();
         }
     }
 }
