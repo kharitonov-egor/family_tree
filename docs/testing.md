@@ -368,6 +368,15 @@ The NeoForge 26.4 target ran these checks on 2026-12-15 with NeoForge 26.4.0.34-
 
 A dedicated server pauses after 60 seconds without players. Set `pause-when-empty-seconds=0` in `server.properties` when console commands breed animals and nobody is online.
 
+## 1.5.0 release checks
+
+These ran on 2026-12-15 with the 1.5.0 jars that `buildAll` produced.
+
+- Server smokes passed on all 22 Fabric, NeoForge, and Forge targets. The Fabric 26.4 and NeoForge 26.4 runs started from fresh 26.3 smoke worlds with `-PsmokeHistory=18` and kept all 18 records.
+- Saves: one world per Minecraft version, on Fabric 26.3 and 1.21.1, with 37 records that use every saved field. The published 1.4.0 and 1.4.1 jars, 1.5.0, 1.4.1 again, 1.4.0 again, and 1.5.0 again each started on it. Every build listed all 37, left them as it found them, and wrote no `familytree.dat.unreadable-*` copy.
+- Protocol 4, on Fabric 26.3: 1.4.0 and 1.4.1 clients on a 1.5.0 server, and a 1.5.0 client on 1.4.0 and 1.4.1 servers. Each opened the browser and a tree, renamed a horse, and outlined its parents with the relatives key. Mount stats showed everywhere except on the 1.4.0 server, which doesn't have them.
+- The plugin smoke passed on Paper 26.3 build 277 and Paper 1.20.1 build 196, each seeded with the same 37 records.
+
 ## Page media
 
 The Modrinth and CurseForge pages, the README, and the launch clips use media from two captures. `docs/media.json` lists every gallery item with its caption, and `python scripts/publish_modrinth.py --media docs/media.json --prune-gallery --update-page` uploads it, deletes gallery items missing from it, and fills the `media:<key>` links in `modrinth_description.md` with the gallery's CDN URLs. `python scripts/curseforge_description.py` writes the CurseForge copy with GitHub-hosted images and GIF animations.
