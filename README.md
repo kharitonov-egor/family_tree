@@ -267,7 +267,7 @@ Install JDK 25, JDK 21, and JDK 17, then use the included Gradle wrapper. The 1.
 
 Fabric jars are in `versions/<minecraft>/build/libs/`, NeoForge jars in `neoforge/build/<minecraft>/libs/`, Forge jars in `forge/build/<minecraft>/libs/`, and the Paper and Spigot plugin in `paper/build/libs/`. `buildAll` runs the shared tests for all twenty-two targets, including the Fabric 26.4 build, which `./gradlew :26.4:build` builds alone and which needs Fabric Loader 0.20.1. `minecraft_26_4` in `gradle.properties` picks its game version. Stonecutter generates Fabric sources for each version. NeoForge and Forge compile the generated sources for their selected target with their own event and networking entrypoints. Do not edit generated files under `versions/`.
 
-See [runtime validation](docs/testing.md) for the separate server smoke tests and client demo. [CLAUDE.md](CLAUDE.md) covers the source layout and save compatibility rules.
+See [runtime validation](docs/testing.md) for the separate server smoke tests and client demo. [AGENTS.md](AGENTS.md) covers the build and the save compatibility rules, and the [code map](docs/code-map.md) covers the source layout.
 
 ## License
 
