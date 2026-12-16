@@ -59,7 +59,7 @@ Project id is `CVQKDAe7`. The current released version id is discoverable via th
 
 ## Multi-version jars (Stonecutter)
 
-The build produces one jar **per Minecraft version**: `versions/<mcver>/build/libs/familytree-<modver>+<mcver>.jar` (see `CLAUDE.md`). Build them with `./gradlew buildAll` — you may run this build yourself when publishing a release. On Modrinth a single *version* carries one `game_versions` + `loaders` list that applies to **all** its files, so there are two layouts:
+The build produces one jar **per Minecraft version**: `versions/<mcver>/build/libs/familytree-<modver>+<mcver>.jar` (see `AGENTS.md`). Build them with `./gradlew buildAll` — you may run this build yourself when publishing a release. On Modrinth a single *version* carries one `game_versions` + `loaders` list that applies to **all** its files, so there are two layouts:
 
 - **One Modrinth version per Minecraft version** (recommended, cleanest): `POST /v2/version` once per jar, with `version_number` like `0.3.3+26.2` and `game_versions: ["26.2"]`. Users only ever see the jar for their MC version.
 - **Multiple files on one Modrinth version** (what `0.3.2` currently does): keep one version, add the other MC's jar with `POST /v2/version/{id}/file`, and `PATCH` its `game_versions` to list every supported MC. Simpler, but Modrinth can't tell which file is for which MC, so users on any listed version see all jars and must pick the right `+<mcver>` one.
