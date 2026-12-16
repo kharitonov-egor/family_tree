@@ -1,6 +1,6 @@
 # Runtime validation
 
-`./gradlew buildAll --no-parallel` builds twelve Fabric targets, eight NeoForge, and one Forge target, and runs the shared JUnit suite for each. Install JDK 17, JDK 21, and JDK 25. The 1.20.1 tests and development runs use JDK 17. Tests cover saved records, names, ancestry, ownership, PNG exports, byte-bounded snapshot pages, parent validation, horse stat units checked against the Minecraft Wiki's values, variant inheritance and rarity, animal categories, tracking settings, the farm limit and cleanup order, large farm layouts, and portrait transparency, the relations the world highlight names, and the relatives reply's range, cap, and permission filter. `WireFormatTest` expects the same payload bytes on every target, which checks the 1.20.1 codec backport against Minecraft's codecs.
+`./gradlew buildAll --no-parallel` builds twelve Fabric targets, nine NeoForge, and one Forge target, and runs the shared JUnit suite for each. Install JDK 17, JDK 21, and JDK 25. The 1.20.1 tests and development runs use JDK 17. Tests cover saved records, names, ancestry, ownership, PNG exports, byte-bounded snapshot pages, parent validation, horse stat units checked against the Minecraft Wiki's values, variant inheritance and rarity, animal categories, tracking settings, the farm limit and cleanup order, large farm layouts, and portrait transparency, the relations the world highlight names, and the relatives reply's range, cap, and permission filter. `WireFormatTest` expects the same payload bytes on every target, which checks the 1.20.1 codec backport against Minecraft's codecs.
 
 The development mods under `src/smoke` and `src/demo` never enter release jars. Their runners fail the Gradle task when the expected PASS file is missing. Use disposable worlds under `build/`. Never use a normal game directory, and never copy a newer Minecraft world into an older target.
 
@@ -29,10 +29,11 @@ spawn-protection=0
 ./gradlew -p neoforge runSmoke -Psmoke -Pminecraft=1.21.11
 ./gradlew -p neoforge runSmoke -Psmoke -Pminecraft=26.2
 ./gradlew -p neoforge runSmoke -Psmoke -Pminecraft=26.3
+./gradlew -p neoforge runSmoke -Psmoke -Pminecraft=26.4
 ./gradlew -p forge runSmoke -Psmoke -Pminecraft=1.20.1
 ```
 
-The runner adds tame wolves, invokes Minecraft's breeding method, and checks entity-load discovery, the breeding mixin, inherited ownership, edit permissions, renaming, and death records. It then adds owned horses and a llama, breeds a foal, and checks the recorded stats at discovery, birth, and unload. A camel and an ownerless skeleton horse must stay unrecorded. Then it checks animals other than pets: a wild cow and a cow bred without a player stay out, a player's sheep breeding records the lamb and both parents for the breeder with mixed wool colors, a recorded family keeps growing without a player, an added axolotl keeps its color, and every vanilla variant reads and applies on the running Minecraft version. It rewrites `config/familytree-server.properties` to check a disabled category, the farm limit, and opt-in cleanup with its backup, then restores the file. It writes `smoke-result.txt` and stops the server. The death check calls the shared handler, so it does not prove every loader death event. The separate gameplay run checks a real Fabric death event.
+The runner adds tame wolves, invokes Minecraft's breeding method, and checks entity-load discovery, the breeding mixin, inherited ownership, edit permissions, renaming, and death records. It then adds owned horses and a llama, breeds a foal, and checks the recorded stats at discovery, birth, and unload. A camel and an ownerless skeleton horse must stay unrecorded. Then it checks animals other than pets: a wild cow and a cow bred without a player stay out, a player's sheep breeding records the lamb and both parents for the breeder with mixed wool colors, a recorded family keeps growing without a player, an added axolotl keeps its color, and every vanilla variant reads and applies on the running Minecraft version. It rewrites `config/familytree-server.properties` to check a disabled category, the farm limit, and opt-in cleanup with its backup, then restores the file. On NeoForge it last runs `/familytree list` for one player who may use Family Tree and one denied `familytree.use`, and fails if the second gets the list. It writes `smoke-result.txt` and stops the server. The death check calls the shared handler, so it does not prove every loader death event. The separate gameplay run checks a real Fabric death event.
 
 For an upgrade test, copy a previous release's Family Tree data into a disposable world for the same Minecraft version and preserve its save path. To create horse history with an older release, run its jar on a Fabric dedicated server, `forceload` a few chunks, and summon owned horses, for example `summon minecraft:horse 0 -60 0 {Tame:1b,Owner:[I;1,2,3,4],InLove:600}` twice. AI breeding records a foal. Swap in the new jar, let the chunks load, and check `/familytree info` for the retained parents and filled-in stats. Use `-PsmokeHistory=<expected-count>` to require retained records before creating new pets. Every 1.20.1 and 1.21.x target uses `smoke/data/familytree.dat`; 26.x worlds use `smoke/dimensions/minecraft/overworld/data/familytree/familytree.dat`.
 
@@ -53,6 +54,7 @@ Enable the runner with `-Pdemo`. Put a matching disposable world at `build/demo-
 ./gradlew -p neoforge runDemo -Pdemo -Pminecraft=1.21.11
 ./gradlew -p neoforge runDemo -Pdemo -Pminecraft=26.2
 ./gradlew -p neoforge runDemo -Pdemo -Pminecraft=26.3
+./gradlew -p neoforge runDemo -Pdemo -Pminecraft=26.4
 ./gradlew -p forge runDemo -Pdemo -Pminecraft=1.20.1
 ```
 
@@ -194,6 +196,7 @@ For 26.4, run `./gradlew :26.4:runDemo -Pdemo -Phorses`, then repeat the list ab
 ./gradlew -p neoforge runDemo -Pdemo -Prelatives -Pminecraft=1.21.1
 ./gradlew -p neoforge runDemo -Pdemo -Prelatives -Pminecraft=26.2
 ./gradlew -p neoforge runDemo -Pdemo -Prelatives -Pminecraft=26.3
+./gradlew -p neoforge runDemo -Pdemo -Prelatives -Pminecraft=26.4
 ./gradlew -p forge runDemo -Pdemo -Prelatives -Pminecraft=1.20.1
 ```
 
@@ -349,6 +352,21 @@ Compared with the published 1.4.1 file for 26.4, the new jar only adds the four 
 ```sh
 unzip -l versions/26.4/build/libs/familytree-*+26.4.jar | grep -E 'wthit|waila_plugins'
 ```
+
+## NeoForge 26.4
+
+The NeoForge 26.4 target ran these checks on 2026-12-15 with NeoForge 26.4.0.34-beta and the jar that `buildAll` produced.
+
+- Smoke: `./gradlew -p neoforge runSmoke -Psmoke -Pminecraft=26.4` passed on a fresh world. A fresh 26.3 smoke world (18 records) then passed on 26.4 with `-PsmokeHistory=18`, ending with 36 records. Only `last_seen` changed on two pets, and the llama's strength was clamped as on Fabric. The smoke also runs `/familytree list` for an allowed and a denied player, because 26.4 commands go through `NeoForgeCommandPermissions`.
+- Client demo, `-Panimals`, `-Phorses`, `-Pplanner`, `-Prelatives`, `-Ponboarding`, and `-Pintegrations` with Jade 26.4.2, JourneyMap 6.0.12, and Xaero's Minimap 26.6.6 passed, each on a fresh flat world. All 76 of the planner's stats fell inside the predicted range. WTHIT and Mod Menu had no NeoForge 26.4 builds.
+- Upgrade and gameplay: a NeoForge 26.3.0.37-beta server with the published 1.4.1 jar wrote 13 records, including two bred foals. The same world on 26.4 kept all 13 unchanged. A NeoForge 26.4 client then fed the two foals, now grown, with the mouse, and their foal was recorded with both parents. The client opened the browser and tree, renamed the foal, exported the tree, and used Locate and the relatives key. A restart kept all of it.
+- Going back: that `familytree.dat` (14 records) went into copies of the 26.3 world. The published 1.4.1 and 1.4.0 NeoForge jars for 26.3 both listed all 14, kept the foal's parents, and wrote no `familytree.dat.unreadable-*` copy.
+- Vanilla client: `python scripts/plugin_client_check.py --software neoforge --minecraft 26.4 --server-jar <neoforge-26.4.0.34-beta-installer.jar> --mods <folder with the release jar> --display :141` passed all 14 checks. `--software neoforge` takes the installer and installs the server itself.
+- Other loader: the published Fabric 1.4.1 client on the NeoForge server, and the NeoForge client on a Fabric 1.4.1 server, both showed mount stats and relatives, opened the tree, and renamed a pet.
+- Protocol 4 with 1.4.0's channels: 1.4.0 has no 26.4 build, so a test copy of the jar registered only the 12 channels 1.4.0 had and sent nothing on the three newer ones. A current client on that server, and that client on a current server, both showed relatives, opened the tree, and renamed a pet. On a NeoForge server without Family Tree, the client joined and the relatives key said the server doesn't have the mod.
+- LuckPerms 5.5.95: a player without `familytree.use` got the refusal message from `/familytree`, its aliases, and its subcommands, and the browser received no records. Denying `familytree.locate` and `familytree.rename` and granting `familytree.reload` worked without a relog.
+
+A dedicated server pauses after 60 seconds without players. Set `pause-when-empty-seconds=0` in `server.properties` when console commands breed animals and nobody is online.
 
 ## Page media
 

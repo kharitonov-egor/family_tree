@@ -7,7 +7,7 @@ def sharedProperties = new Properties()
 file('../gradle.properties').withInputStream { sharedProperties.load(it) }
 def mcVersion = project.findProperty('minecraft') ?: '26.2'
 def neoVersions = ['1.21.1': '21.1.252', '1.21.4': '21.4.161', '1.21.5': '21.5.101', '1.21.8': '21.8.57', '1.21.10': '21.10.64',
-        '1.21.11': '21.11.48', '26.2': '26.2.0.88', '26.3': '26.3.0.37-beta']
+        '1.21.11': '21.11.48', '26.2': '26.2.0.88', '26.3': '26.3.0.37-beta', '26.4': '26.4.0.34-beta']
 if (!neoVersions.containsKey(mcVersion)) throw new GradleException("Unsupported Minecraft version ${mcVersion}")
 def javaVersion = mcVersion.startsWith('1.') ? 21 : 25
 // Optional integrations stay compile-only. -Pintegrations=jade,journeymap adds the listed mods to development runs.
@@ -20,6 +20,7 @@ def integrationVersions = [
         '1.21.11': [jade: '21.1.7+neoforge', wthit: 'neo-18.2.2', badpackets: 'neo-0.11.2', journeymap: '1.21.11-6.0.0+neoforge', xaero: 'neoforge-1.21.11-26.6.2'],
         '26.2'   : [jade: '26.2.10+neoforge', wthit: 'neo-20.0.0', badpackets: 'neo-0.12.2', journeymap: '26.2-6.0.10+neoforge', xaero: 'neoforge-26.2-26.6.2'],
         '26.3'   : [jade: '26.3.5+neoforge', journeymap: '26.3-6.0.10+neoforge', xaero: 'neoforge-26.3-26.6.2'],
+        '26.4'   : [jade: '26.4.2+neoforge', journeymap: '26.4-6.0.12+neoforge', xaero: 'neoforge-26.4-26.6.6'],
 ][mcVersion]
 if (integrationVersions == null) throw new GradleException("No integration versions mapped for Minecraft ${mcVersion}")
 version = "${sharedProperties.mod_version}+${mcVersion}-neoforge"
@@ -50,6 +51,7 @@ sourceSets.main {
     java.setSrcDirs(["../versions/${mcVersion}/build/generated/stonecutter/main/java",
             "../versions/${mcVersion}/build/generated/stonecutter/client/java",
             mcVersion in ['1.21.1', '1.21.4', '1.21.5'] ? 'src/legacy/java' : 'src/main/java', 'src/shared/java' ])
+    if (mcVersion == '26.4') java.srcDir 'src/26.4/java'
     java.exclude '**/fabric/**'
     if (!integrationVersions.wthit) java.exclude '**/integration/wthit/**'
     resources.setSrcDirs(['../src/main/resources', 'src/main/resources'])
@@ -118,7 +120,7 @@ processResources {
                 neoforge: neoVersions[mcVersion],
                 logoProperty: mcVersion.startsWith('1.') ? 'logoFile' : 'iconFile',
                 neoUpper: ['1.21.1': '21.2', '1.21.4': '21.5', '1.21.5': '21.6', '1.21.8': '21.9', '1.21.10': '21.11',
-                        '1.21.11': '21.12', '26.2': '26.3', '26.3': '26.4'][mcVersion]
+                        '1.21.11': '21.12', '26.2': '26.3', '26.3': '26.4', '26.4': '26.5'][mcVersion]
     }
     filesMatching('familytree.mixins.json') { expand 'java': "${javaVersion}" }
 }

@@ -9,6 +9,7 @@ log, and the action bar's pixels. Screenshots land in the run directory's shots/
     python scripts/plugin_client_check.py --minecraft 1.21.11 --display :66
 
 With --software fabric, --server-jar is Fabric's server launcher and --mods holds the mod and Fabric API jars.
+With --software neoforge, --server-jar is NeoForge's installer and --mods holds the mod.
 """
 import argparse
 import gzip
@@ -24,6 +25,7 @@ import time
 import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
+MOD_LOADERS = ('fabric', 'neoforge')
 GUI_SCALE = 2
 WIDTH, HEIGHT = 1280, 720
 TESTER = str(uuid.UUID(bytes=hashlib.md5(b'OfflinePlayer:Tester').digest(), version=3))
@@ -340,7 +342,7 @@ def session_parser():
     """The options Session reads. plugin_integrations_check.py adds its own to them."""
     parser = argparse.ArgumentParser()
     parser.add_argument('--minecraft', required=True)
-    parser.add_argument('--software', default='paper', choices=['paper', 'purpur', 'spigot', 'fabric'])
+    parser.add_argument('--software', default='paper', choices=['paper', 'purpur', 'spigot', *MOD_LOADERS])
     parser.add_argument('--server-jar', type=Path)
     parser.add_argument('--mods', type=Path)
     parser.add_argument('--plugin-jar', type=Path, help='Check this plugin jar, such as a previous release, instead of the build')
@@ -475,7 +477,7 @@ def main():
         stranger = [record for record in read_records(s.history_file()) if record.get('owner') == [1, 2, 3, 4]]
         name = stranger[0]['name'] if stranger else 'missing'
         s.console('deop Tester')
-        if args.software == 'fabric':
+        if args.software in MOD_LOADERS:
             config = s.server_dir / 'config' / 'familytree-server.properties'
             config.write_text(re.sub(r'(?m)^viewPolicy=.*$', 'viewPolicy=EVERYONE_ALL', config.read_text()))
         else:
@@ -523,7 +525,7 @@ def main():
         s.stop_client()
         s.stop_server()
         s.start_server(fresh=False)
-        if args.software == 'fabric':
+        if args.software in MOD_LOADERS:
             listed = listed_count(s.ask('familytree list', wait=3))
             s.check('history survives a restart', listed == len(saved), f'{listed} of {len(saved)}')
         else:

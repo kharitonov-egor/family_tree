@@ -1,7 +1,7 @@
 """Run a disposable Paper or Spigot server with the Family Tree plugin. See docs/plugin.md, "Testing".
 
 --software fabric runs a Fabric server launcher from --server-jar with the mods in --mods instead, so the same
-unmodded-client checks cover the mod."""
+unmodded-client checks cover the mod. --software neoforge does the same with NeoForge's installer as --server-jar."""
 import argparse
 import json
 import os
@@ -14,6 +14,7 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = Path.home() / '.cache' / 'familytree-paper'
+MOD_LOADERS = ('fabric', 'neoforge')
 
 
 def java_for(minecraft):
@@ -52,6 +53,15 @@ def purpur_jar(minecraft):
     return target
 
 
+def neoforge_arguments(installer, directory, java):
+    """NeoForge has no server jar. Its installer fills the folder, and Java starts from an argument file there."""
+    version = installer.name.removeprefix('neoforge-').removesuffix('-installer.jar')
+    arguments = Path('libraries/net/neoforged/neoforge') / version / 'unix_args.txt'
+    if not (directory / arguments).exists():
+        subprocess.run([java, '-jar', str(installer.resolve()), '--install-server', '.'], cwd=directory, check=True)
+    return [f'@{arguments}']
+
+
 def plugin_jars():
     libs = ROOT / 'paper' / 'build' / 'libs'
     jars = [path for path in libs.glob('familytree-*+plugin.jar')]
@@ -63,9 +73,9 @@ def plugin_jars():
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--minecraft', default='26.3')
-    parser.add_argument('--software', default='paper', choices=['paper', 'purpur', 'spigot', 'fabric'])
-    parser.add_argument('--mods', type=Path, help='Fabric: copy every jar in this folder into the server\'s mods folder')
-    parser.add_argument('--server-jar', type=Path, help='A Spigot jar from BuildTools, or another server jar')
+    parser.add_argument('--software', default='paper', choices=['paper', 'purpur', 'spigot', *MOD_LOADERS])
+    parser.add_argument('--mods', type=Path, help='Fabric and NeoForge: copy every jar in this folder into the server\'s mods folder')
+    parser.add_argument('--server-jar', type=Path, help='A Spigot jar from BuildTools, a NeoForge installer, or another server jar')
     parser.add_argument('--plugin-jar', type=Path, help='Run this Family Tree jar, such as a previous release, instead of the build')
     parser.add_argument('--dir', type=Path)
     parser.add_argument('--port', type=int, default=25711)
@@ -86,9 +96,9 @@ def main():
     server = args.server_jar or (paper_jar(args.minecraft) if args.software == 'paper'
                                  else purpur_jar(args.minecraft) if args.software == 'purpur' else None)
     if server is None:
-        raise SystemExit('Spigot needs --server-jar from BuildTools, and Fabric a server launcher jar')
-    if args.software == 'fabric' and (args.smoke or args.seed or not args.mods):
-        raise SystemExit('Fabric runs need --mods and take no --smoke or --seed; use the Gradle smoke runner for those')
+        raise SystemExit('Spigot needs --server-jar from BuildTools, Fabric a server launcher jar, and NeoForge its installer')
+    if args.software in MOD_LOADERS and (args.smoke or args.seed or not args.mods):
+        raise SystemExit('Fabric and NeoForge runs need --mods and take no --smoke or --seed; use the Gradle smoke runner for those')
     (directory / 'eula.txt').write_text('eula=true\n')
     properties = directory / 'server.properties'
     values = {}
@@ -102,7 +112,7 @@ def main():
                    'level-type': values.get('level-type', 'minecraft\\:flat'), 'generate-structures': 'false',
                    'enable-command-block': 'true', 'white-list': 'false', 'enforce-whitelist': 'false'})
     properties.write_text(''.join(f'{key}={value}\n' for key, value in values.items()))
-    if args.software == 'fabric':
+    if args.software in MOD_LOADERS:
         mods = directory / 'mods'
         shutil.rmtree(mods, ignore_errors=True)
         mods.mkdir()
@@ -126,12 +136,14 @@ def main():
         data.mkdir(parents=True, exist_ok=True)
         shutil.copy(args.seed, data / 'familytree.dat')
 
-    command = [java_for(args.minecraft), f'-Xmx{args.xmx}']
+    java = java_for(args.minecraft)
+    command = [java, f'-Xmx{args.xmx}']
     if args.history is not None:
         command.append(f'-Dfamilytree.smoke.history={args.history}')
     if args.history_only:
         command.append('-Dfamilytree.smoke.historyOnly=true')
-    command += ['-jar', str(Path(server).resolve()), '--nogui']
+    command += neoforge_arguments(server, directory, java) if args.software == 'neoforge' else ['-jar', str(Path(server).resolve())]
+    command.append('--nogui')
     print('Starting', ' '.join(command), 'in', directory, flush=True)
     if not args.smoke:
         fifo = directory / 'console.fifo'

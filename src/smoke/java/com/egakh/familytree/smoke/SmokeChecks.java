@@ -20,12 +20,18 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Function;
 
 /** Runs only in the separate smoke-test mod. */
 public final class SmokeChecks {
     private SmokeChecks() {}
 
     public static void run(MinecraftServer server) {
+        run(server, ignored -> "");
+    }
+
+    /** {@code loaderChecks} runs after the shared checks and returns what it covered, for the result line. */
+    public static void run(MinecraftServer server, Function<MinecraftServer, String> loaderChecks) {
         try {
             ServerLevel world = server.overworld();
             world.getChunk(0, 0);
@@ -63,7 +69,7 @@ public final class SmokeChecks {
             Files.writeString(Path.of("smoke-result.txt"), "PASS: old history=" + oldCount
                     + "; automatic discovery; breeding mixin; owner inheritance; permissions; rename; death record"
                     + "; horse discovery, breeding, and owner inheritance; horse stats at birth and unload; llama strength"
-                    + "; unclaimed camel and skeleton horse ignored; " + animals + "\n");
+                    + "; unclaimed camel and skeleton horse ignored; " + animals + loaderChecks.apply(server) + "\n");
         } catch (Throwable failure) {
             failure.printStackTrace();
             try { Files.writeString(Path.of("smoke-result.txt"), "FAIL: " + failure); } catch (Exception ignored) {}

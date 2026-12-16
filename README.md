@@ -41,10 +41,11 @@ Choose the file that matches both your Minecraft version and mod loader.
 | 26.2 | Fabric | 25 or newer | Fabric API for 26.2 |
 | 26.2 | NeoForge 26.2.0.88 or newer within 26.2 | 25 or newer | None |
 | 26.3 | Fabric | 25 or newer | Fabric API for 26.3 |
-| 26.3 | NeoForge 26.3.0.37-beta or newer within 26.3 | 25 or newer | Beta loader |
+| 26.3 | NeoForge 26.3.0.37-beta or newer within 26.3 | 25 or newer | Built on a beta loader |
 | 26.4 | Fabric | 25 or newer | Fabric API for 26.4 |
+| 26.4 | NeoForge 26.4.0.34-beta or newer within 26.4 | 25 or newer | Beta loader |
 
-The 26.4 file needs Fabric Loader 0.20.1 or newer. NeoForge has no 26.4 build yet, and a NeoForge file follows once it does.
+The Fabric file for 26.4 needs Fabric Loader 0.20.1 or newer.
 
 Put the matching jar in `mods/`. Fabric builds use Fabric Loader 0.19.3 for testing. They also run on Quilt Loader 0.30.1 or newer with Fabric API, except the 26.4 file. Quilt Loader 0.30.2 reports itself as Fabric Loader 0.19.5, and Fabric API for 26.4 needs 0.20. NeoForge and Forge builds do not need Fabric API.
 
@@ -191,13 +192,13 @@ These mods are optional. Family Tree doesn't bundle them and starts without them
 
 | Mod | What Family Tree adds | Tested with |
 | --- | --- | --- |
-| [Jade](https://modrinth.com/mod/jade) | Looking at a tracked animal shows its Family Tree name, parents, generation, and horse stats beside its parents' | Jade 26.4.2 on Fabric 26.4, 26.3.5 on Fabric 26.3, 19.3.2 on Fabric 1.21.8, 15.10.6 on NeoForge 1.21.1, 17.3.0 on NeoForge 1.21.4, 11.13.3 on Forge 1.20.1 |
+| [Jade](https://modrinth.com/mod/jade) | Looking at a tracked animal shows its Family Tree name, parents, generation, and horse stats beside its parents' | Jade 26.4.2 on Fabric 26.4 and NeoForge 26.4, 26.3.5 on Fabric 26.3, 19.3.2 on Fabric 1.21.8, 15.10.6 on NeoForge 1.21.1, 17.3.0 on NeoForge 1.21.4, 11.13.3 on Forge 1.20.1 |
 | [WTHIT](https://modrinth.com/mod/wthit) | The same tooltip lines | WTHIT 22.1.0 on Fabric 26.4, 18.2.2 on Fabric 1.21.11, 12.10.2 on NeoForge 1.21.1 |
-| [JourneyMap](https://modrinth.com/mod/journeymap) | **Waypoint** in the tree screen adds a waypoint at the pet | JourneyMap 6.0.12 on Fabric 26.4, 6.0.10 on Fabric 26.3, 6.0.0-beta.52 on Fabric 1.21.8, 6.0.9 on NeoForge 1.21.1, 6.0.0-beta.47 on NeoForge 1.21.4, 6.0.7 on Forge 1.20.1 |
-| [Xaero's Minimap](https://modrinth.com/mod/xaeros-minimap) | **Waypoint** shares the pet's position in chat. Xaero's **Add** link opens its waypoint form, filled in with the pet's name and position | Xaero's Minimap 26.6.4 on Fabric 26.4, 26.6.2 on Fabric 26.3, 26.6.0 on Fabric 1.21.8, NeoForge 1.21.1, and Forge 1.20.1, 26.5.0 on NeoForge 1.21.4 |
+| [JourneyMap](https://modrinth.com/mod/journeymap) | **Waypoint** in the tree screen adds a waypoint at the pet | JourneyMap 6.0.12 on Fabric 26.4 and NeoForge 26.4, 6.0.10 on Fabric 26.3, 6.0.0-beta.52 on Fabric 1.21.8, 6.0.9 on NeoForge 1.21.1, 6.0.0-beta.47 on NeoForge 1.21.4, 6.0.7 on Forge 1.20.1 |
+| [Xaero's Minimap](https://modrinth.com/mod/xaeros-minimap) | **Waypoint** shares the pet's position in chat. Xaero's **Add** link opens its waypoint form, filled in with the pet's name and position | Xaero's Minimap 26.6.6 on NeoForge 26.4, 26.6.4 on Fabric 26.4, 26.6.2 on Fabric 26.3, 26.6.0 on Fabric 1.21.8, NeoForge 1.21.1, and Forge 1.20.1, 26.5.0 on NeoForge 1.21.4 |
 | [Mod Menu](https://modrinth.com/mod/modmenu) | Its Configure button opens Family Tree's settings | Mod Menu 22.0.0-rc.1 on Fabric 26.4, 21.0.0 on Fabric 26.3, 17.0.1 on Fabric 1.21.11, 15.0.2 on Fabric 1.21.8 |
 
-NeoForge's and Forge's mod list Config button opens the same settings. Family Tree compiles against Jade, WTHIT, Mod Menu, and the JourneyMap API for every target where those mods exist. WTHIT has no build for Minecraft 26.3 yet. JourneyMap's builds for 1.21.4 to 1.21.10 and 26.1.1 are 6.0.0 betas with an older API, which Family Tree also supports.
+NeoForge's and Forge's mod list Config button opens the same settings. Family Tree compiles against Jade, WTHIT, Mod Menu, and the JourneyMap API for most targets where those mods exist. WTHIT has no build for NeoForge 26.4, and Family Tree's 26.3 files don't support it. JourneyMap's builds for 1.21.4 to 1.21.10 and 26.1.1 are 6.0.0 betas with an older API, which Family Tree also supports.
 
 Tooltips show only what the player could open in Family Tree's own screens: pets the server's `viewPolicy` hides stay hidden, and coordinates never appear. Waypoints follow the same rule as **Locate pet**, so only the pet's owner or an operator can add one.
 
@@ -264,7 +265,7 @@ Install JDK 25, JDK 21, and JDK 17, then use the included Gradle wrapper. The 1.
 ./gradlew -p paper build
 ```
 
-Fabric jars are in `versions/<minecraft>/build/libs/`, NeoForge jars in `neoforge/build/<minecraft>/libs/`, Forge jars in `forge/build/<minecraft>/libs/`, and the Paper and Spigot plugin in `paper/build/libs/`. `buildAll` runs the shared tests for all twenty-one targets, including the Fabric 26.4 build, which `./gradlew :26.4:build` builds alone and which needs Fabric Loader 0.20.1. `minecraft_26_4` in `gradle.properties` picks its game version. Stonecutter generates Fabric sources for each version. NeoForge and Forge compile the generated sources for their selected target with their own event and networking entrypoints. Do not edit generated files under `versions/`.
+Fabric jars are in `versions/<minecraft>/build/libs/`, NeoForge jars in `neoforge/build/<minecraft>/libs/`, Forge jars in `forge/build/<minecraft>/libs/`, and the Paper and Spigot plugin in `paper/build/libs/`. `buildAll` runs the shared tests for all twenty-two targets, including the Fabric 26.4 build, which `./gradlew :26.4:build` builds alone and which needs Fabric Loader 0.20.1. `minecraft_26_4` in `gradle.properties` picks its game version. Stonecutter generates Fabric sources for each version. NeoForge and Forge compile the generated sources for their selected target with their own event and networking entrypoints. Do not edit generated files under `versions/`.
 
 See [runtime validation](docs/testing.md) for the separate server smoke tests and client demo. [CLAUDE.md](CLAUDE.md) covers the source layout and save compatibility rules.
 
