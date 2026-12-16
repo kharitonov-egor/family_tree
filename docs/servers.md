@@ -27,7 +27,7 @@ Family Tree checks these nodes through fabric-permissions-api on Fabric and thro
 | `familytree.age` | everyone, or operators with `ownersCanSetAge=false` | `setage`, `setbirth` |
 | `familytree.linkingstick` | everyone | Clicking animals with the linking stick, which also adds animals other than pets |
 | `familytree.relatives` | everyone | The relatives key and **Show relatives nearby** in the chest menu. Without it the key shows the permission message and nothing lights up. |
-| `familytree.appraise` | everyone, or nobody with `mountAppraisal=false` | A mount's stats in the action bar when the player looks at or rides it, and the client mod's request for them. Without it nothing shows and nothing is sent. |
+| `familytree.appraise` | everyone, or nobody with `mountAppraisal=false` | A mount's stats in the action bar when the player looks at or rides it, the client mod's request for them, and `/familytree appraise`. Without it nothing shows and nothing is sent. |
 | `familytree.breed` | everyone | `/familytree breed` and **Plan breeding** in the chest menu. The breeding planner screen works from the client's own family list, so it needs no node. |
 | `familytree.map` | everyone, or operators with `ownersCanLocate=false` | `/familytree map on`, which puts the player's pets on the web map. It also needs `familytree.locate`. `/familytree map off` needs no node. |
 | `familytree.others.view` | set by `viewPolicy`: operators, everyone, or nobody | Browsing every player's pets |
@@ -74,7 +74,7 @@ When a value can't be used, Family Tree uses the default, or the nearest allowed
 | `scanCooldownMillis` | `2000` | 0 to 60000 | Per player: `/familytree scan` and **Find existing pets** |
 | `serverScanCooldownMillis` | `2000` | 0 to 60000 | Shared by all players: time between any two scans |
 | `locateCooldownMillis` | `250` | 0 to 60000 | Per player: `/familytree locate`, **Locate pet**, and waypoints |
-| `editCooldownMillis` | `250` | 0 to 60000 | Per player: renames, parent and age edits by command or screen, confirming the linking stick, and `/familytree map on` |
+| `editCooldownMillis` | `250` | 0 to 60000 | Per player: renames, parent and age edits by command or screen, confirming the linking stick, `/familytree map on`, and `/familytree appraise on` and `off` |
 | `relativesCooldownMillis` | `200` | 0 to 60000 | Per player: the relatives key and **Show relatives nearby**. The client mod's mount stat requests have their own cooldown of the same length. |
 | `linkingStick` | `true` | `true`, `false` | `false` turns the linking stick off |
 | `linkingStickName` | `familytree` | 1 to 50 characters | The anvil name that makes a stick the linking stick, ignoring case |
@@ -82,7 +82,7 @@ When a value can't be used, Family Tree uses the default, or the nearest allowed
 | `serverLanguage` | `auto` | `auto` or a language code | `auto` uses each player's language for chat and chest menus. A code such as `en_us` uses one language for everyone, with or without the client mod. Minecraft's own words, such as species names and death messages, stay in each player's language, and the client mod's screens follow the player's language. |
 | `farmLimitMessage` | `true` | `true`, `false` | Whether a breeder hears once when `farmRecordLimit` stops recording |
 | `locateTeleportLink` | `true` | `true`, `false` | Whether operators can click Locate's coordinates to fill in a teleport command |
-| `mountAppraisal` | `true` | `true`, `false` | Whether players see a mount's stats when they look at or ride a horse, donkey, mule, llama, or camel. Default for `familytree.appraise`. |
+| `mountAppraisal` | `true` | `true`, `false` | Whether players see a [mount's stats](#mount-stats) when they look at or ride a horse, donkey, mule, llama, or camel. Default for `familytree.appraise`. |
 | `discoverPetsOnLoad` | `true` | `true`, `false` | Whether tamed pets missing from the history join it when their chunk loads |
 | `trackFarmAnimals` | `true` | `true`, `false` | Cows, mooshrooms, sheep, pigs, chickens, rabbits, and goats |
 | `trackWildlife` | `true` | `true`, `false` | Foxes, axolotls, frogs, bees, turtles, pandas, and other vanilla animals |
@@ -121,6 +121,14 @@ The settings file is the server owner's, so it wins over a modpack's tags. Like 
 
 A datapack can also give the breeding planner its own variant and stat odds from `data/<namespace>/familytree/breeding_rules/*.json`. [Breeding rules](breeding-rules.md) describes the format.
 
+## Mount stats
+
+Every player sees a mount's stats in the action bar by default. `mountAppraisal=false` turns them off for the whole server, and the `familytree.appraise` node decides for single players.
+
+Players can also hide the line for themselves. The client mod has a setting for it. Players without the mod run `/familytree appraise off`, and `/familytree appraise on` brings the line back. `/familytree appraise` says which one applies. The command needs the `familytree.appraise` node, so it can't turn the line on where the server turned it off. A change waits for the player's `editCooldownMillis`, which limits how often the file below gets written. The 1.4.0 client mod has no such setting and gets its line from the server, so its players use the command too.
+
+Family Tree keeps the list of players who turned the line off at `familytree-appraisal-off.txt` in the world folder, one UUID per line, outside `familytree.dat`. There is no file until somebody turns it off. Deleting a line and restarting shows that player the stats again. The file moves with the world between the mod and the plugin.
+
 ## Web map markers
 
 Family Tree can put pets on [BlueMap](https://bluemap.bluecolored.de/), on the plugin and on the mod's Fabric, NeoForge, and Forge servers. It is off by default. Family Tree doesn't bundle BlueMap, and a server without it starts as usual.
@@ -152,6 +160,7 @@ Alice, an operator with the client mod, and Bob, on an unmodded client, look at 
 | --- | --- | --- | --- |
 | Fabric 1.21.11, Loader 0.19.3, Fabric API 0.141.6 | Fabric with Family Tree, vanilla 1.21.11 | LuckPerms 5.5.21, spark 1.10.170, Lithium 0.21.4, FerriteCore 8.2.0, C2ME 0.3.6.0.0, Krypton 0.2.10, Chunky 1.4.55, ServerCore 1.5.15, No Chat Reports 2.18.0, Clumps 29.0.0.1 | Passed |
 | Fabric 26.3, Loader 0.19.3, Fabric API 0.165.0 | vanilla 26.3 | LuckPerms 5.5.85 | Passed the node grant and deny checks |
+| Fabric 26.4, Loader 0.20.1, Fabric API 0.169.4 | Fabric with Family Tree, vanilla 26.4 | LuckPerms 5.5.95, BlueMap 5.31, WTHIT 22.1.0 | Passed the checks of every node, the web map markers, and the tooltip |
 | NeoForge 1.21.1, 21.1.252 | NeoForge with Family Tree, vanilla 1.21.1 | spark 1.10.124, Lithium 0.15.4, FerriteCore 7.0.3, ModernFix 5.27.27, Chunky 1.4.23, C2ME 0.4.0-alpha.0.124, No Chat Reports 2.9.1, Clumps 19.0.0.1 | Passed. LuckPerms and ServerCore could not run, as described below. |
 | NeoForge 1.21.11, 21.11.48 | NeoForge with Family Tree, vanilla 1.21.11 | LuckPerms 5.5.21, spark 1.10.170 | Passed |
 | NeoForge 26.3, 26.3.0.100 | NeoForge with Family Tree, vanilla 26.3 | LuckPerms 5.5.87 | Passed the node grant and deny checks |
@@ -172,7 +181,7 @@ Some checks ran on fewer loaders:
 - After `op`, the operator located and relinked another player's pet by command, on Fabric 1.21.11 and NeoForge 1.21.1.
 - `viewPolicy=EVERYONE_ALL` applied with `/familytree reload` while players were online, on Fabric 1.21.11 and NeoForge 1.21.1. A 60-second scan cooldown applied the same way on Fabric.
 - The linking stick added a wild cow and selected it, on Fabric 1.21.11 and on Forge 1.20.1's item names.
-- LuckPerms on Fabric 1.21.11, NeoForge 1.21.11, and Forge 1.20.1: denying `familytree.menu` and `familytree.parents` for one player, and granting `familytree.prune` and `familytree.others.view` to a player who isn't an operator. Fabric 1.21.11 also denied `familytree.rename` and `familytree.linkingstick`, and Rename and Add parents disappeared from that player's chest menu. NeoForge 1.21.11 refused a rename from the modded screen with `familytree.rename` denied. Fabric 26.3 granted `familytree.prune` and denied `familytree.locate`. NeoForge 26.3 denied `familytree.locate`, `familytree.menu`, and `familytree.rename` and granted `familytree.others.view` and `familytree.prune` to a player who isn't an operator, without a relog; an unset node fell back to the operator default.
+- LuckPerms on Fabric 1.21.11, NeoForge 1.21.11, and Forge 1.20.1: denying `familytree.menu` and `familytree.parents` for one player, and granting `familytree.prune` and `familytree.others.view` to a player who isn't an operator. Fabric 1.21.11 also denied `familytree.rename` and `familytree.linkingstick`, and Rename and Add parents disappeared from that player's chest menu. NeoForge 1.21.11 refused a rename from the modded screen with `familytree.rename` denied. Fabric 26.3 granted `familytree.prune` and denied `familytree.locate`. Fabric 26.4 denied all 12 nodes a player has by default and granted the five that only operators have. NeoForge 26.3 denied `familytree.locate`, `familytree.menu`, and `familytree.rename` and granted `familytree.others.view` and `familytree.prune` to a player who isn't an operator, without a relog; an unset node fell back to the operator default.
 
 ### Known problems with other mods
 

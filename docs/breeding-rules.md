@@ -16,7 +16,7 @@ Without any rule, the planner's output is the same as Family Tree 1.4.0's. A tes
 - **Plan breeding** in the chest menu, and the book it opens.
 - The same command and menu in the [Paper and Spigot plugin](plugin.md#breeding-rules).
 
-The server sends its data pack rules to players with the client mod over the optional `familytree:breeding_rules_v1` channel, right before the browser's first snapshot. A client on a server without that channel, such as Family Tree 1.4.0, uses only the Java providers of mods installed on the client. After `/reload`, a player sees the new rules the next time they open the browser.
+The server sends its data pack rules to players with the client mod over the optional `familytree:breeding_rules_v1` channel, right before the browser's first snapshot. A client on a server without that channel, such as Family Tree 1.4.0, uses only the Java providers of mods installed on the client. When `/reload` changes a rule, the server sends the rules again to every player online with the client mod, and an open planner or **Best pairs** screen shows the new odds at once. A 1.4.1 client shows them the next time it opens the planner. The chest menu's book is a finished copy, so a player without the client mod chooses **Plan breeding** again.
 
 ## Data pack rules
 

@@ -100,7 +100,8 @@ def integrationVersions = [
                     journeymap: '26.2-6.0.10+fabric', xaero: 'fabric-26.2-26.6.2'],
         '26.3'   : [jade: '26.3.5+fabric', modmenu: '21.0.0',
                     journeymap: '26.3-6.0.10+fabric', xaero: 'fabric-26.3-26.6.2'],
-        '26.4'   : [jade: '26.4.1+fabric', modmenu: '22.0.0-beta.2'],
+        '26.4'   : [jade: '26.4.2+fabric', wthit: 'fabric-22.1.0', badpackets: 'fabric-0.13.0', modmenu: '22.0.0-rc.1',
+                    journeymap: '26.4-6.0.12+fabric', xaero: 'fabric-26.4-26.6.4'],
 ][target]
 if (integrationVersions == null) {
     throw new GradleException("No integration versions mapped for Minecraft ${mcVersion} — add them to build.gradle")

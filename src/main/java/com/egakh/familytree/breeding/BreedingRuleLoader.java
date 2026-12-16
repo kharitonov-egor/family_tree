@@ -1,6 +1,7 @@
 package com.egakh.familytree.breeding;
 
 import com.egakh.familytree.FamilyTreeMod;
+import com.egakh.familytree.network.FamilyTreePackets;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import net.minecraft.resources.Identifier;
@@ -14,7 +15,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-/** Reads {@code data/<namespace>/familytree/breeding_rules/*.json} from the server's data packs at start and on /reload. */
+/**
+ * Reads {@code data/<namespace>/familytree/breeding_rules/*.json} from the server's data packs at start and on
+ * /reload, then sends the rules to clients that are already online.
+ */
 public final class BreedingRuleLoader {
     public static final String FOLDER = "familytree/breeding_rules";
 
@@ -39,6 +43,7 @@ public final class BreedingRuleLoader {
         DataRules loaded = DataRules.of(rules);
         DataRules.setServer(loaded);
         if (!files.isEmpty()) FamilyTreeMod.LOGGER.info("Loaded {} breeding rules from data packs; skipped {}", loaded.size(), skipped);
+        FamilyTreePackets.breedingRulesLoaded(server);
     }
 
     public static void stop() {

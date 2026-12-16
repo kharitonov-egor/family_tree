@@ -61,6 +61,7 @@ public final class DataRules implements BreedingRuleProvider {
 
     private final List<Rule> rules;
     private final Map<String, List<Rule>> bySpecies = new HashMap<>();
+    private String syncJson;
 
     private DataRules(List<Rule> rules) {
         List<Rule> sorted = new ArrayList<>(rules);
@@ -152,8 +153,14 @@ public final class DataRules implements BreedingRuleProvider {
         return new OffspringVariants(weights, other);
     }
 
-    /** The rules the server sends to clients: each accepted file's ID and JSON, in a fixed order. */
+    /** The rules the server sends to clients, encoded once because a reload sends them to everyone online. */
     public String toSyncJson() {
+        if (syncJson == null) syncJson = encode();
+        return syncJson;
+    }
+
+    /** Each accepted file's ID and JSON, in a fixed order. */
+    private String encode() {
         JsonArray list = new JsonArray();
         for (Rule rule : rules) {
             JsonObject entry = new JsonObject();

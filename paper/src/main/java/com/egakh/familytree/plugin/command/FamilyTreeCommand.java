@@ -1,5 +1,6 @@
 package com.egakh.familytree.plugin.command;
 
+import com.egakh.familytree.appraisal.AppraisalChoice;
 import com.egakh.familytree.breeding.BreedingPlan;
 import com.egakh.familytree.breeding.BreedingRules;
 import com.egakh.familytree.command.PruneRequest;
@@ -13,6 +14,7 @@ import com.egakh.familytree.plugin.Chat;
 import com.egakh.familytree.plugin.FamilyTreePlugin;
 import com.egakh.familytree.plugin.WorldClock;
 import com.egakh.familytree.plugin.map.PluginMapMarkers;
+import com.egakh.familytree.plugin.network.Appraisals;
 import com.egakh.familytree.plugin.storage.FamilyTreeStore;
 import com.egakh.familytree.plugin.text.GameText;
 import com.egakh.familytree.plugin.text.PlanLines;
@@ -52,7 +54,7 @@ import java.util.logging.Level;
 /** {@code /familytree} with the mod's subcommands, permission nodes, and messages. */
 public final class FamilyTreeCommand implements TabExecutor {
     private static final List<String> SUBCOMMANDS = List.of("menu", "list", "scan", "locate", "info", "pair", "unpair",
-            "setage", "setbirth", "breed", "map", "prune", "reload", "settings", "confirmlink", "cancellink");
+            "setage", "setbirth", "breed", "map", "appraise", "prune", "reload", "settings", "confirmlink", "cancellink");
     private final FamilyTreePlugin plugin;
     private final Set<String> registeredAliases = new LinkedHashSet<>();
     private List<String> startupAliases;
@@ -213,6 +215,12 @@ public final class FamilyTreeCommand implements TabExecutor {
                 if (!args.done() || choice != null && !choice.equalsIgnoreCase("on") && !choice.equalsIgnoreCase("off"))
                     usage(sender, "/" + label + " map [on|off]");
                 else runMap(sender, choice == null ? null : choice.equalsIgnoreCase("on"));
+            }
+            case "appraise" -> {
+                String choice = args.next();
+                if (!args.done() || choice != null && !choice.equalsIgnoreCase("on") && !choice.equalsIgnoreCase("off"))
+                    usage(sender, "/" + label + " appraise [on|off]");
+                else runAppraise(sender, choice == null ? null : choice.equalsIgnoreCase("on"));
             }
             case "reload" -> { if (!denied(sender, FamilyTreePermission.RELOAD)) SettingsCommands.reload(plugin, sender); }
             case "settings" -> {
@@ -451,6 +459,42 @@ public final class FamilyTreeCommand implements TabExecutor {
         chat().send(sender, show ? "familytree.map.shown" : "familytree.map.hidden");
     }
 
+    /**
+     * {@code /familytree appraise} tells a player whether their action bar shows mount stats, and {@code on} and
+     * {@code off} change it. Clients with the mod have their own setting, which this command points to.
+     */
+    private void runAppraise(CommandSender sender, Boolean show) {
+        if (!(sender instanceof Player player)) {
+            chat().fail(sender, "familytree.appraise.players_only");
+            return;
+        }
+        Appraisals appraisals = plugin.appraisals();
+        Text refusal = switch (AppraisalChoice.check(show != null, appraisals.mayAppraise(player), plugin.settings().mountAppraisal(),
+                plugin.bridge().hasAppraisalChannel(player), () -> plugin.cooldowns().edit(player.getUniqueId()))) {
+            case OK -> null;
+            case DISABLED -> chat().tr(sender, "familytree.appraise.disabled");
+            case DENIED -> chat().tr(sender, "familytree.permission.denied", FamilyTreePermission.APPRAISE.node());
+            case CLIENT_SETTING -> chat().tr(sender, "familytree.appraise.client_setting");
+            case BUSY -> chat().tr(sender, "familytree.command.cooldown");
+        };
+        if (refusal != null) {
+            chat().fail(sender, refusal);
+            return;
+        }
+        if (show == null) {
+            chat().send(sender, appraisals.lineOff(player) ? "familytree.appraise.status_off" : "familytree.appraise.status_on");
+            return;
+        }
+        try {
+            appraisals.setLineOff(player, !show);
+        } catch (java.io.IOException | RuntimeException failure) {
+            plugin.getLogger().log(Level.WARNING, "Could not save " + player.getName() + "'s mount stats choice", failure);
+            chat().fail(sender, "familytree.map.failed");
+            return;
+        }
+        chat().send(sender, show ? "familytree.appraise.on" : "familytree.appraise.off");
+    }
+
     private void runScan(CommandSender sender) {
         if (readable(sender) == null) return;
         UUID player = sender instanceof Player p ? p.getUniqueId() : null;
@@ -630,7 +674,7 @@ public final class FamilyTreeCommand implements TabExecutor {
                     ? filter(new ArrayList<>(new TreeSet<>(store().all().stream().map(AnimalRecord::speciesId).toList())), last)
                     : args.length == (args[1].equalsIgnoreCase("species") ? 4 : 3) ? filter(List.of("confirm"), last) : List.of();
             case "settings" -> args.length == 2 ? filter(List.of("all"), last) : List.of();
-            case "map" -> args.length == 2 ? filter(List.of("on", "off"), last) : List.of();
+            case "map", "appraise" -> args.length == 2 ? filter(List.of("on", "off"), last) : List.of();
             default -> List.of();
         };
     }
@@ -647,6 +691,8 @@ public final class FamilyTreeCommand implements TabExecutor {
             case "reload" -> FamilyTreePermission.RELOAD;
             case "settings" -> FamilyTreePermission.SETTINGS;
             case "map" -> sender instanceof Player && plugin.settings().mapMarkers().enabled() ? FamilyTreePermission.MAP : null;
+            case "appraise" -> sender instanceof Player player && !plugin.bridge().hasAppraisalChannel(player)
+                    ? FamilyTreePermission.APPRAISE : null;
             default -> FamilyTreePermission.USE;
         };
         return permission != null && access().allowed(sender, permission);

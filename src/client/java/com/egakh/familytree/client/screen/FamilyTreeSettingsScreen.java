@@ -33,7 +33,9 @@ public class FamilyTreeSettingsScreen extends FamilyTreeScreen {
             new Toggle("familytree.screen.settings.show_relatives",
                     FamilyTreeClientSettings::showRelatives, FamilyTreeClientSettings::setShowRelatives),
             new Toggle("familytree.screen.settings.relative_lines",
-                    FamilyTreeClientSettings::relativeLines, FamilyTreeClientSettings::setRelativeLines));
+                    FamilyTreeClientSettings::relativeLines, FamilyTreeClientSettings::setRelativeLines),
+            new Toggle("familytree.screen.settings.show_example",
+                    FamilyTreeClientSettings::showExample, FamilyTreeClientSettings::setShowExample));
 
     private static final int ROW = 22;
 

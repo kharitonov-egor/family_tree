@@ -64,6 +64,11 @@ public final class BreedingPlannerScreen extends FamilyTreeScreen {
         scroll = 0;
     }
 
+    /** Keeps the chosen pair and the scroll position. */
+    public void rulesChanged() {
+        rebuild();
+    }
+
     private static boolean usable(AnimalRecord pet) {
         return pet != null && !pet.deceased() && BreedingPair.breeds(pet.speciesId());
     }

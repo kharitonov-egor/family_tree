@@ -2,6 +2,8 @@ package com.egakh.familytree.client;
 
 import com.egakh.familytree.client.keybind.FamilyTreeKeybinds;
 import com.egakh.familytree.client.platform.ClientTransport;
+import com.egakh.familytree.client.screen.BestPairsScreen;
+import com.egakh.familytree.client.screen.BreedingPlannerScreen;
 import com.egakh.familytree.client.screen.FamilyTreeBrowserScreen;
 import com.egakh.familytree.client.screen.FamilyTreeViewScreen;
 import com.egakh.familytree.client.screen.RenamePetScreen;
@@ -64,8 +66,12 @@ public final class FamilyTreeClient {
         com.egakh.familytree.client.appraisal.MountAppraiser.receive(packet);
     }
 
+    /** A server reload can change the rules while a planner is open. Screens opened from a planner recompute it on return. */
     public static void receive(BreedingRulesPayload packet) {
         DataRules.setSynced(DataRules.fromSyncJson(packet.rules()));
+        Minecraft client = Minecraft.getInstance();
+        if (client.screen instanceof BreedingPlannerScreen planner) planner.rulesChanged();
+        else if (client.screen instanceof BestPairsScreen pairs) pairs.rulesChanged();
     }
 
     public static void receive(SnapshotPagePayload packet) {
