@@ -72,6 +72,7 @@ def main():
                 assert 'LICENSE_familytree' in names, f'{path}: missing MIT license'
                 assert 'assets/familytree/icon.png' in names, f'{path}: missing icon'
                 assert not any('/demo/' in name or '/smoke/' in name for name in names), f'{path}: development classes'
+                assert not example_files(names), f'{path}: example data packs'
                 assert not any(name.startswith('journeymap/') for name in names), f'{path}: JourneyMap API stubs'
                 assert jar.read('LICENSE_familytree') == (ROOT / 'LICENSE').read_bytes()
                 game_versions = (ALSO_RUNS_ON.get(mc, []) if loader == 'fabric' else []) + [mc]
@@ -135,6 +136,12 @@ def refuse_other_release(output, commit):
                          'or pass --output with a new folder.')
 
 
+def example_files(names):
+    """Jar entries that came from the optional data packs in examples/."""
+    folders = {'breeding_rules'} | {path.name for path in (ROOT / 'examples').iterdir()}
+    return [name for name in names if folders & set(name.split('/'))]
+
+
 def plugin_file(version, output):
     """The Paper and Spigot plugin: one jar, Java 17, for every listed server version."""
     release_version = f'{version}+plugin'
@@ -145,6 +152,7 @@ def plugin_file(version, output):
         assert jar.read('LICENSE_familytree') == (ROOT / 'LICENSE').read_bytes(), f'{path}: missing MIT license'
         assert 'assets/familytree/icon.png' in names, f'{path}: missing icon'
         assert not any('/smoke/' in name for name in names), f'{path}: development classes'
+        assert not example_files(names), f'{path}: example data packs'
         metadata = dict(line.split(':', 1) for line in jar.read('plugin.yml').decode().splitlines()
                         if ':' in line and not line.startswith((' ', '#')))
         assert metadata['version'].strip().strip("'") == release_version, f'{path}: plugin.yml version'

@@ -145,7 +145,7 @@ public final class AnimalCapture {
         }
     }
 
-    private static UUID childOf(net.minecraft.server.MinecraftServer server, Animal a, Animal b) {
+    static UUID childOf(net.minecraft.server.MinecraftServer server, Animal a, Animal b) {
         var child = FamilyTreeState.get(server).all().stream().filter(pet -> pet.parentA() != null && pet.parentB() != null
                 && List.of(a.getUUID(), b.getUUID()).containsAll(List.of(pet.parentA(), pet.parentB()))).findFirst().orElse(null);
         return child == null || server.overworld().getEntity(child.id()) == null ? null : child.id();
@@ -176,30 +176,32 @@ public final class AnimalCapture {
         if (!target.hasCustomName()) throw new AssertionError("The name tag did not name " + name);
     }
 
-    // Reflection keeps this development-only runner usable across the supported game APIs.
-    private static Animal animal(ServerLevel world, String id, double x, double z, String variant) throws Exception {
-        EntityType<?> type = null;
-        for (EntityType<?> candidate : BuiltInRegistries.ENTITY_TYPE)
-            if (String.valueOf(BuiltInRegistries.ENTITY_TYPE.getKey(candidate)).equals(id)) type = candidate;
-        if (type == null) throw new AssertionError("Unknown animal " + id);
-        Animal animal = null;
-        for (var method : type.getClass().getMethods()) {
-            if (!method.getName().equals("create")) continue;
-            if (method.getParameterCount() == 1 && method.getParameterTypes()[0].isInstance(world))
-                animal = (Animal) method.invoke(type, world);
-            else if (method.getParameterCount() == 2 && method.getParameterTypes()[0].isInstance(world)
-                    && method.getParameterTypes()[1].isEnum()) {
-                Object reason = java.util.Arrays.stream(method.getParameterTypes()[1].getEnumConstants())
-                        .filter(value -> value.toString().equals("LOAD")).findFirst().orElseThrow();
-                animal = (Animal) method.invoke(type, world, reason);
-            }
-            if (animal != null) break;
-        }
-        if (animal == null) throw new IllegalStateException("No entity factory for " + id);
+    static Animal animal(ServerLevel world, String id, double x, double z, String variant) throws Exception {
+        Animal animal = create(world, id);
         animal.setPos(x, 101, z);
         EntityVariants.apply(animal, variant, world.registryAccess());
         animal.setCustomNameVisible(true);
         world.addFreshEntity(animal);
         return animal;
+    }
+
+    // Reflection keeps this development-only runner usable across the supported game APIs.
+    static Animal create(ServerLevel world, String id) throws Exception {
+        EntityType<?> type = null;
+        for (EntityType<?> candidate : BuiltInRegistries.ENTITY_TYPE)
+            if (String.valueOf(BuiltInRegistries.ENTITY_TYPE.getKey(candidate)).equals(id)) type = candidate;
+        if (type == null) throw new AssertionError("Unknown animal " + id);
+        for (var method : type.getClass().getMethods()) {
+            if (!method.getName().equals("create")) continue;
+            if (method.getParameterCount() == 1 && method.getParameterTypes()[0].isInstance(world))
+                return (Animal) method.invoke(type, world);
+            if (method.getParameterCount() == 2 && method.getParameterTypes()[0].isInstance(world)
+                    && method.getParameterTypes()[1].isEnum()) {
+                Object reason = java.util.Arrays.stream(method.getParameterTypes()[1].getEnumConstants())
+                        .filter(value -> value.toString().equals("LOAD")).findFirst().orElseThrow();
+                return (Animal) method.invoke(type, world, reason);
+            }
+        }
+        throw new IllegalStateException("No entity factory for " + id);
     }
 }
