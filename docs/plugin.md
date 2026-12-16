@@ -18,7 +18,7 @@ One jar covers every version below. Each one marked Yes passed the checks under 
 
 | Minecraft | Paper | Spigot |
 | --- | --- | --- |
-| 26.4 | Yes, alpha build 50 | No server yet |
+| 26.4 | Yes, alpha build 70 | Not tested |
 | 26.3 | Yes | Yes |
 | 26.2 | Yes | Not tested |
 | 26.1.2 | Yes | Not tested |
@@ -30,7 +30,7 @@ One jar covers every version below. Each one marked Yes passed the checks under 
 | 1.21.1 | Yes | Not tested |
 | 1.20.1 | Yes | Yes |
 
-PaperMC still marked Paper 26.4 as an alpha when it passed, on December 8, 2026. Purpur and Spigot had no 26.4 server yet. Purpur 26.3 passed the same checks. Leaf and other Paper forks run Paper's code and API, so they should work like Paper, but weren't tested. Patches between the listed versions, such as 1.21.6 or 26.1.1, use the same API and probably work, but weren't tested. Folia is not supported, and Folia refuses to load the plugin. Servers that load both mods and plugins, such as Arclight and Mohist, should use the mod instead.
+PaperMC still marked Paper 26.4 as an alpha when build 70 passed, on December 15, 2026. Purpur 26.3 and Purpur 26.4 build 2665 passed the same checks, and Purpur calls that 26.4 build experimental. Leaf and other Paper forks run Paper's code and API, so they should work like Paper, but weren't tested. Patches between the listed versions, such as 1.21.6 or 26.1.1, use the same API and probably work, but weren't tested. Folia is not supported, and Folia refuses to load the plugin. Servers that load both mods and plugins, such as Arclight and Mohist, should use the mod instead.
 
 ## Architecture decision
 
@@ -103,7 +103,7 @@ The plugin has the mod's commands with the same arguments, names, and messages: 
 
 The plugin checks the mod's `familytree.*` nodes through Bukkit's permission API, which LuckPerms provides. [Family Tree on servers](servers.md#permission-nodes) lists them with their defaults.
 
-A node no permission plugin sets falls back to the default its settings give it, as in the mod. With LuckPerms 5.5.71 on Paper 26.3, a non-operator got the chest menu with no nodes set, got the command list instead once `familytree.menu` was false, lost Rename under `ownersCanRename: false` and got it back when LuckPerms granted `familytree.rename`, and could prune once granted `familytree.prune`. That is why `plugin.yml` declares every node with `default: false`: Bukkit and LuckPerms treat a `plugin.yml` default as a set node, which would override settings such as `ownersCanRename=false` and `viewPolicy`. An operator is a player with op, and the console counts as one.
+A node no permission plugin sets falls back to the default its settings give it, as in the mod. With LuckPerms 5.5.71 on Paper 26.3, a non-operator got the chest menu with no nodes set, got the command list instead once `familytree.menu` was false, lost Rename under `ownersCanRename: false` and got it back when LuckPerms granted `familytree.rename`, and could prune once granted `familytree.prune`. That is why `plugin.yml` declares every node with `default: false`: Bukkit and LuckPerms treat a `plugin.yml` default as a set node, which would override settings such as `ownersCanRename=false` and `viewPolicy`. An operator is a player with op, and the console counts as one. On Paper and Purpur 26.4 with LuckPerms 5.5.95, denying or granting each of the 17 nodes took effect without a relog.
 
 ## Settings
 
@@ -168,7 +168,7 @@ Family Tree supports BlueMap and not squaremap or Dynmap. Their Modrinth pages o
 
 BlueMap is the only one that covers both the plugin's Spigot servers and the mod's three loaders, and it already runs on 26.3. Its API is also one small jar with no Minecraft classes, so the mod and the plugin share a single class, `BlueMapLayer`, that adds the markers on every Minecraft version Family Tree supports. squaremap has no Spigot build, and Dynmap has no NeoForge or 26.x build.
 
-Family Tree compiles against BlueMap API 2.6.2. Later API releases are built for Java 21 and 25, and the plugin and the 1.20.1 mod compile for Java 17, so they can't compile against them. API 2.8.3, the newest, still has every method Family Tree calls. BlueMap 5 itself needs Java 21, so a 1.20.1 server that wants BlueMap must run Java 21; Paper 1.20.1 does. BlueMap's markers aren't saved; Family Tree adds them again whenever BlueMap starts or reloads.
+Family Tree compiles against BlueMap API 2.6.2. Later API releases are built for Java 21 and 25, and the plugin and the 1.20.1 mod compile for Java 17, so they can't compile against them. API 2.8.3, the newest, still has every method Family Tree calls. BlueMap 5 itself needs Java 21, so a 1.20.1 server that wants BlueMap must run Java 21; Paper 1.20.1 does. BlueMap's markers aren't saved; Family Tree adds them again whenever BlueMap starts or reloads. BlueMap 5.31, the first release for 26.4, passed the [marker checks](#testing) on Paper, Purpur, and Fabric 26.4 on December 15, 2026.
 
 ## Differences from the mod
 
@@ -187,18 +187,27 @@ Family Tree compiles against BlueMap API 2.6.2. Later API releases are built for
 - The settings, message, and argument tests cover `config.yml`, translation formats, and the plugin's own strings in all 15 languages.
 - `PetPlaceholdersTest` checks the placeholder values: counts, a position for the owner, empty values for denied nodes, another player's pet, an unknown or shared name, and a pet without a position. `PetMarkersTest` and `MapOptInsTest` check which pets the web map may show and the opt-in file. `BlueMapLayerTest` runs the BlueMap adapter against a fake BlueMap API, so none of them need PlaceholderAPI or BlueMap.
 
-Two scripts run real servers. Both download Paper through PaperMC's API. Spigot needs a jar built with [BuildTools](https://www.spigotmc.org/wiki/buildtools/), passed with `--server-jar`.
+Three scripts run real servers. All of them download Paper through PaperMC's API and Purpur through Purpur's. Spigot needs a jar built with [BuildTools](https://www.spigotmc.org/wiki/buildtools/), passed with `--server-jar`.
 
 ```sh
 python scripts/plugin_server.py --minecraft 26.3 --smoke --fresh
 python scripts/plugin_server.py --minecraft 1.21.11 --software spigot --server-jar spigot-1.21.11.jar --smoke --fresh
 python scripts/plugin_server.py --minecraft 1.21.11 --smoke --fresh --seed path/to/mod/world/data/familytree.dat --history 14
 python scripts/plugin_client_check.py --minecraft 26.3 --display :66
+python scripts/plugin_integrations_check.py --minecraft 26.4 --plugins path/to/jars --display :66
 ```
 
 The smoke run loads the development plugin from `paper/src/smoke`, which never enters the release jar. It forces a few chunks to load, spawns owned horses, a camel, an ownerless skeleton horse, sheep, and frogs, and lets vanilla AI breed them. It checks the scan, the animals that must stay out, owners and horse stats, a recorded family that keeps growing without a player, a mixed wool color saved at birth, a suffocation recorded as `inWall`, a name change, and `save-all`. `--history` requires that many records at startup, which checks a restart or a mod world loaded with `--seed`.
 
 The client check starts a server and a vanilla client through portablemc on an Xvfb display and drives the client with xdotool. The player tames two wolves with bones and breeds them with beef, names three sheep with name tags, searches the chest menu, renames a sheep in an anvil, and adds its parents through the picker and confirmation. It then tries shift-click, number keys, double-click, dragging, `Q`, `F`, and closing over the menu, and compares the inventory and offhand before and after. Next it adds a wolf owned by someone else, takes away the player's op, applies `viewPolicy: EVERYONE_ALL` with `/familytree reload`, and checks that the menu offers no Locate, Rename, or Add parents for it and that commands refuse it. The player then looks at a horse, which must show mount stats in the action bar, and hides them with `/familytree appraise off`. Finally the script restarts the server, checks the history, names, and parents, and joins again. The stats must stay hidden until `/familytree appraise on`, and `mountAppraisal: false` must hide them from an operator too. Results go to `client-check.txt`, and screenshots to `shots/`.
+
+The integrations check covers PlaceholderAPI, BlueMap, and LuckPerms with a vanilla client that isn't an operator. `--plugins` names a folder with their jars for that Minecraft version, and the script skips the checks of a jar that is missing, lists it as SKIP, and stops if it finds none of them. Every run starts a new server and world. With `--software fabric` it runs the mod instead: `--server-jar` is Fabric's server launcher, and `--mods` holds the release jar, Fabric API, BlueMap, and LuckPerms. The script summons five animals for the player and a wolf for another owner, then checks:
+
+- the placeholders through `papi parse`, with `familytree.locate` taken away, and after a reload that turns them off.
+- BlueMap's live marker file before the player opts in, after `/familytree map on` and `off`, with `ownersCanLocate` off, without `familytree.map` or `familytree.locate`, and after a restart while the player is offline. The other owner's wolf must never appear.
+- all 17 permission nodes. LuckPerms denies each one a player has by default and grants each one only operators have, and the script reads the chat reply, the chest menu, the action bar, or the map.
+
+Results go to `integrations-check.txt`. BlueMap downloads Minecraft's client jar for its textures, and the script accepts that download in BlueMap's config. BlueMap's web server listens on every network interface while the script runs.
 
 Results on October 31, 2026, before the 1.4.0 release:
 
@@ -222,6 +231,16 @@ Results on October 31, 2026, before the 1.4.0 release:
 The relatives key and **Show relatives nearby** were checked the same day with a modded and an unmodded client on Paper 26.3, 1.21.11, and 1.20.1, Purpur 26.3, and Spigot 26.3, 1.21.11, and 1.20.1, on a wolf family linked with `/familytree pair`. On Paper 26.3, two foals whose parents belong to another player stayed unlit for their owner and lit up once the owner was an operator.
 
 The smoke runs also covered loading a history the mod wrote: Paper 1.21.11 started on a world seeded with the mod's 1.21.11 smoke file and kept all 14 records, and a restart kept all 20 after the smoke added six. In the other direction, Family Tree 1.3.0 on a Fabric 26.3 server listed all 10 records of a history the plugin wrote on Paper 26.3, with tree names, parents, generations, and wool colors.
+
+Results on December 15, 2026, on 26.4:
+
+| Server | Smoke | Client check | Integrations check |
+| --- | --- | --- | --- |
+| Paper 26.4 build 70, an alpha | Pass | Pass | Pass, 52 checks |
+| Purpur 26.4 build 2665, experimental | Pass | Pass | Pass, 52 checks |
+| Fabric 26.4 with the mod | `runSmoke` covers it | Pass | Pass, 43 checks |
+
+The integrations check ran with PlaceholderAPI 2.12.3, BlueMap 5.31, and LuckPerms 5.5.95. Fabric has no PlaceholderAPI, so nine checks don't apply there. Spigot 26.4 wasn't tested.
 
 ## Publishing
 

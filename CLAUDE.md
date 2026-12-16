@@ -108,7 +108,7 @@ All new player-facing text uses translation keys in `assets/familytree/lang/en_u
 - `network/Payloads.java` mirrors the mod's payload codecs. `WireParityTest` compares its bytes with `WireFormatTest` and fails when those change. A new channel or field needs the same change in both.
 - Compile against Spigot 1.20.1 and reach APIs that changed shape later, such as `Cat.Type`, `Attribute`, and `InventoryView`, through `track/Compat.java`. Paper-only code lives in `paper/src/paper`.
 - Plugin-only strings are in `paper/src/main/resources/familytree-plugin/lang/`, in all 15 languages.
-- `scripts/plugin_server.py` and `scripts/plugin_client_check.py` run real servers and an unmodded client. List a server version in `PLUGIN_GAME_VERSIONS` in `scripts/release_manifest.py` only after both pass on it.
+- `scripts/plugin_server.py` and `scripts/plugin_client_check.py` run real servers and an unmodded client. List a server version in `PLUGIN_GAME_VERSIONS` in `scripts/release_manifest.py` only after both pass on it. `scripts/plugin_integrations_check.py` checks PlaceholderAPI, BlueMap, and every permission node on the same servers, and the mod's BlueMap markers and nodes with `--software fabric`.
 
 ## Testing and publication
 
