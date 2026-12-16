@@ -82,7 +82,7 @@ public final class FamilyTreePlugin extends JavaPlugin implements Listener {
         linkingStick = new LinkingStick(this, tracker);
         menus = new MenuManager(this);
         bridge = new ClientBridge(this);
-        appraisals = new com.egakh.familytree.plugin.network.Appraisals(this);
+        appraisals = new com.egakh.familytree.plugin.network.Appraisals(this, levelRoot);
         command = new FamilyTreeCommand(this);
         command.register();
         getServer().getPluginManager().registerEvents(new TrackingListener(this, tracker), this);
@@ -92,6 +92,7 @@ public final class FamilyTreePlugin extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(menus, this);
         getServer().getPluginManager().registerEvents(this, this);
         bridge.register();
+        bridge.sendBreedingRules();
         mapMarkers = new PluginMapMarkers(this);
         mapMarkers.start(levelRoot);
         updatePlaceholders();

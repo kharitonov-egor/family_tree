@@ -70,7 +70,7 @@ On this laptop, Minecraft 26.3 crashed in the Intel OpenGL driver before opening
 ./gradlew -p forge runDemo -Pdemo -Ponboarding -Pminecraft=1.20.1
 ```
 
-The onboarding runner clears the demo world's Family Tree records and captures `onboarding-empty.png`. It then adds three owned wolves with unknown parents to the server's history and captures `onboarding-near-empty.png`, the example family in `onboarding-example-tree.png`, and `/familytree menu` with the cursor over the info item in `onboarding-menu-info.png`. It uses no API newer than 1.4.0, so copying `src/demo` into a 1.4.0 checkout captures the same scene from that release. That build has no example family, so its run skips that image.
+The onboarding runner clears the demo world's Family Tree records and captures `onboarding-empty.png`. It then adds three owned wolves with unknown parents to the server's history and captures `onboarding-near-empty.png`, the example family in `onboarding-example-tree.png`, and `/familytree menu` with the cursor over the info item in `onboarding-menu-info.png`. In between it opens Settings, turns **Show example family** off, and checks that the browser drops the example and keeps the Add parents line, then turns it on again and checks that the example is back. `onboarding-settings.png`, `onboarding-settings-off.png`, and `onboarding-example-off.png` show those steps. The scene uses no API newer than 1.4.0, so copying `src/demo` into an older checkout captures the same steps from that release. 1.4.0 has no example family and 1.4.1 no setting for it, so `demo-result.txt` says which of the two the build lacks.
 
 ## Animals other than pets
 
@@ -124,9 +124,14 @@ The planner runner fences five pens and breeds seven horses, a donkey, and two l
 
 ```sh
 ./gradlew :26.3:runDemo -Pdemo -Prules
+./gradlew :1.20.1:runDemo -Pdemo -Prules
+./gradlew -p neoforge runDemo -Pdemo -Prules -Pminecraft=26.3
+./gradlew -p forge runDemo -Pdemo -Prules -Pminecraft=1.20.1
 ```
 
-The breeding rules runner stages two horses with fixed speed, jump, and health and two named frogs, then captures the planner for both pairs, **Best pairs**, and pages of the chest menu's plan book as `rules-*.png`. Fixed stats make its screenshots comparable between builds. Run it once without rules and once with a [breeding rule](breeding-rules.md) data pack in the demo world's `datapacks/` folder. A pack with these three files under `data/demo/familytree/breeding_rules/` changes both captures, and the server should skip `broken.json` with a warning:
+The breeding rules runner stages two horses with fixed speed, jump, and health and two named frogs, then captures the planner for both pairs, **Best pairs**, and pages of the chest menu's plan book as `rules-*.png`. Fixed stats make its screenshots comparable between builds. Last, it installs a data pack with a horse rule while the planner is open and runs `/reload`, then removes the pack while **Best pairs** is open and reloads again. Both screens must show the new odds without being reopened, and `rules-reload-*.png` shows them before and after. On 1.4.1 this step fails, because that release sends changed rules only with the browser's next snapshot.
+
+Run the scene once without rules and once with a [breeding rule](breeding-rules.md) data pack in the demo world's `datapacks/` folder. A pack with these three files under `data/demo/familytree/breeding_rules/` changes both captures, and the server should skip `broken.json` with a warning:
 
 ```text
 # frogs.json
@@ -141,6 +146,31 @@ Give the pack a `pack.mcmeta` whose format matches the game version, such as `{"
 
 On Linux without a free display, run the client under Xvfb: `xvfb-run -a -s "-screen 0 1600x1000x24" ./gradlew ...`. Unset `WAYLAND_DISPLAY` first so the window cannot open on a desktop session. Minecraft 26.3 opens its window through SDL; set `SDL_VIDEO_DRIVER=x11` so SDL uses Xvfb. To test GUI scale 4, set `guiScale:4` in the run directory's `options.txt`. Fabric runners take `-PdemoWindow=1280x720` for a smaller window. Minecraft lowers the GUI scale until the screen is at least 320x240, so 1280x720 runs at scale 3 even with `guiScale:4`. Before trusting a run, read `DISPLAY` from the game process's `/proc/<pid>/environ` to confirm it uses the Xvfb display.
 
+### Breeding rules for a modded animal
+
+Put the mod and its dependencies in the run directory's `mods/` folder and the data pack in the demo world's `datapacks/` folder. Then name the species and two variants to plan:
+
+```sh
+./gradlew :26.3:runDemo -Pdemo -Prules -PmoddedAnimal=wilderwild:moobloom -PmoddedVariants=wilderwild:dandelion,wilderwild:poppy
+./gradlew -p neoforge runDemo -Pdemo -Prules -PmoddedAnimal=wilderwild:moobloom -PmoddedVariants=wilderwild:dandelion,wilderwild:poppy -Pminecraft=26.2
+```
+
+The runner names one animal after each variant, captures the planner and `/familytree breed`, feeds the pair `-PmoddedFood` (wheat by default), and captures the tree of the baby that vanilla AI breeds. Then it takes every variant in the game's registries that the species accepts. For each pair of variants it calls the mod's `getBreedOffspring` 2,000 times, with each animal as the first parent half the time, and compares the babies with the client planner's odds. `rules-modded-odds.txt` has one line per pair. The run fails when the planner has no odds for a pair, when an outcome's count is more than five standard deviations from its odds, or when a baby has a variant the planner leaves out. Five standard deviations is a wide margin: an outcome planned at 50% passes from 44.4% to 55.6%, and one planned at 1.2% or less passes even if the mod never breeds it. Raise `BABIES` in `ModdedRulesCapture` before you trust it for rare variants.
+
+To run without a data pack, add `-PwithoutRule`. The run then fails if the planner has odds for any pair, and the file shows what the mod breeds, which helps when you write a rule. The variants must be in a registry, so species with a fixed list of variants in code can't use this runner.
+
+Rerun it when Wilder Wild updates, before you change the `description` or `max_format` of the [example pack](breeding-rules.md#example-pack-for-wilder-wild). These runs passed with odds for all 120 pairs of the 15 mooblooms:
+
+| Game | Wilder Wild | FrozenLib |
+| --- | --- | --- |
+| Fabric 26.3 | 4.3.3 | 3.0.3 |
+| Fabric 26.2 | 4.3.3 | 3.0.3 |
+| Fabric 26.1.2 | 4.2.9 | 2.4.4 |
+| NeoForge 26.3, loader 26.3.0.84 | 4.3.3 | 3.0.3 |
+| NeoForge 26.2, loader 26.2.0.88 | 4.3.3 | 3.0.3 |
+
+FrozenLib 3.0.3 crashes at startup on 26.3.0.37-beta, the NeoForge 26.3 version that `neoforge/build.gradle` uses. For a 26.3 run, set that version to 26.3.0.84 and change it back afterwards.
+
 ## Mount appraisal
 
 The horse runner above covers the client mod in singleplayer. A real client and server cover the rest. On 26.3, start a Fabric or Paper dedicated server with `online-mode=false` and the release jar or plugin, and join it with one client that has the mod and one without, as in [Several players](#several-players-permission-mods-and-server-mods).
@@ -149,7 +179,8 @@ The horse runner above covers the client mod in singleplayer. A real client and 
 - Tame and breed two horses. Look at the foal: each stat shows green ▲ when it beats both parents, red ▼ when it trails both, and nothing otherwise. Compare with the foal's tree.
 - Ride a tamed horse. The dismount hint shows first, then the stats for five seconds.
 - With `viewPolicy=OWN_ONLY`, look at the other player's tamed horse: no line on either client. With `EVERYONE_ALL` the line shows, and a parent owned by a third player counts as unknown. No line ever contains a coordinate or a name.
-- Turn **Mount stats in the action bar** off in the mod's settings: the modded client shows nothing and sends no request. Set `mountAppraisal=false` and run `/familytree reload`: the unmodded client stops too, and the modded client gets a NOT_ALLOWED reply and shows nothing.
+- Turn **Mount stats in the action bar** off in the mod's settings: the modded client shows nothing and sends no request. Set `mountAppraisal=false` and run `/familytree reload`: the unmodded client stops too, operators included, and the modded client gets a NOT_ALLOWED reply and shows nothing.
+- Run `/familytree appraise off` on each client. The unmodded one loses the line within three seconds, keeps that choice after a server restart, and its UUID is in `familytree-appraisal-off.txt` in the world folder. The modded one gets a message that points to its own setting, and the file doesn't change. `scripts/plugin_client_check.py` covers the unmodded part on the mod and the plugin.
 - Add Jade to the modded client: looking at a horse shows only Jade's tooltip, and riding still shows the action bar line.
 - Join the 26.3 server with a 1.4.0 client: it never asks for appraisals, and the server sends it the action bar line because the client doesn't listen on the appraisal channel.
 
@@ -190,6 +221,8 @@ To check that the key fails cleanly, start a dedicated server with `online-mode=
 `-Pintegrations=<list>` adds real Jade, WTHIT, Mod Menu, JourneyMap, or Xaero's Minimap builds to a client demo run, for example `-Pintegrations=jade,journeymap,xaero,modmenu`. Fabric and NeoForge copy the jars into the run directory's `mods/` folder, as a player's game would load them; Forge adds them remapped to the run classpath. WTHIT brings its Bad Packets dependency. A mod with no build for the target is skipped with a warning. The release jars never include these mods, and every target compiles against them, or against the JourneyMap API stubs in `src/stubs`.
 
 ```sh
+./gradlew :26.4:runDemo -Pdemo -Pintegrations=jade,journeymap,xaero,modmenu
+./gradlew :26.4:runDemo -Pdemo -Pintegrations=wthit,modmenu
 ./gradlew :26.3:runDemo -Pdemo -Pintegrations=jade,journeymap,xaero,modmenu
 ./gradlew :1.21.11:runDemo -Pdemo -Pintegrations=wthit,modmenu
 ./gradlew -p neoforge runDemo -Pdemo -Pminecraft=1.21.1 -Pintegrations=jade,journeymap,xaero
@@ -201,7 +234,7 @@ To check that the key fails cleanly, start a dedicated server with `online-mode=
 
 Fabric warns about missing content when a world saved with a map mod opens without it. Copy a fresh disposable world before changing the mod list.
 
-The integration scene spawns three owned horses with stats, links two of them as the third's parents, and faces the child. It captures `integration-world.png` before the client opens any Family Tree screen, so tooltip lines in that image came from the server provider. It then opens the child's tree, presses **Waypoint** when a map mod is installed, and checks JourneyMap's waypoint list. With Xaero's Minimap it sends the command behind Xaero's **Add** link and captures Xaero's filled-in waypoint form in `integration-xaero-added.png`. It opens the feedback form from Getting started, then the loader's mod list and the Config button's screen, and fails if that screen isn't Family Tree's settings. `-PintegrationScene` runs the scene without any integration mods and expects no Waypoint button.
+The integration scene spawns three owned horses with stats, links two of them as the third's parents, and faces the child. It captures `integration-world.png` before the client opens any Family Tree screen, so tooltip lines in that image came from the server provider. It then opens the child's tree, presses **Waypoint** when a map mod is installed, and checks JourneyMap's waypoint list. With Xaero's Minimap it sends the command behind Xaero's **Add** link and captures Xaero's filled-in waypoint form in `integration-xaero-added.png`. It opens the feedback form from Getting started, then the loader's mod list and the Config button's screen, and fails if that screen isn't Family Tree's settings. Last, with Jade or WTHIT it faces a blue sheep and captures its variant line in `integration-variant.png`. Before each tooltip shot it checks that the crosshair is on the animal, and fails if it isn't. `-PintegrationScene` runs the scene without any integration mods and expects no Waypoint button.
 
 To check a dedicated server with integration mods, put their jars in the smoke directory's `mods/` folder and run the smoke test on a fresh world. Fabric 26.2 passed with Jade 26.2.11, JourneyMap 6.0.10, and Xaero's Minimap 26.6.2 installed. WTHIT 20.0.0 needs a newer Fabric API than the 26.2 development runtime, so that combination wasn't run.
 
@@ -240,7 +273,7 @@ Join the same server with a modded client as well. `/familytree` must print the 
 - Summon two owned wolves per player with `InLove:600`, plus one pair with a wolf from each player. Summon two cows with `InLove:600`, one with each player's `LoveCause`. Each parent must belong to the player whose `LoveCause` it had.
 - Open `/familytree` on the unmodded client and **H** on the modded one. Each player sees only their own animals, and a parent owned by the other player shows as unknown.
 - Edit `config/familytree-server.properties` while both are online, run `/familytree reload`, and check the reported problems and the changed behavior without a restart.
-- Add LuckPerms, set nodes from the console with `lp user <uuid> permission set familytree.<node> false`, and check that the command, menu button, or screen action is refused. Unset them and check the defaults again.
+- Add LuckPerms, set nodes from the console with `lp user <uuid> permission set familytree.<node> false`, and check that the command, menu button, or screen action is refused. Unset them and check the defaults again. `scripts/plugin_integrations_check.py --software fabric` does this for every node with an unmodded client, and checks BlueMap's markers on the same server.
 - For other server mods, drop their jars into `mods/` and repeat breeding, both interfaces, a restart, and `chunky radius 300` with `chunky start`.
 - For performance, add records to a copy of a disposable world's `familytree.dat`, then run `/spark profiler start`, use Family Tree, and `/spark profiler stop --save-to-file`. spark saves the profile under `config/spark/`; decode it with spark's protobuf schema instead of uploading it.
 
@@ -292,6 +325,34 @@ The `26.4` target ran these checks on 2026-12-08, the day 26.4 came out, with Fa
 - Paper plugin: `python scripts/plugin_server.py --minecraft 26.4 --server-jar paper-26.4-50.jar --smoke --fresh` and `python scripts/plugin_client_check.py --minecraft 26.4 --server-jar paper-26.4-50.jar --display :97` passed every check on Paper 26.4 build 50, which PaperMC marked as an alpha. `plugin_client_check.py` needs an Xvfb already running on its display.
 - Going back to 1.4.0: the 1.4.1 smoke wrote a fresh 26.3 world, and the published 1.4.0 jar for 26.3 then started on a Fabric 26.3 server with that world. Its console `familytree list` showed every record, the file kept the same record count after it stopped, and it logged no read errors and wrote no `familytree.dat.unreadable-*` copy.
 
+### Integrations on 26.4
+
+These checks ran on 2026-12-15, with a build from after 1.4.1 that has WTHIT back in the Fabric jar. The scene is the `-Pintegrations` run from [Optional integrations](#optional-integrations). The server is a dedicated Fabric 26.4 server with Fabric Loader 0.20.1 and Fabric API 0.169.4+26.4, joined by a portablemc client with the same jar. xdotool sent its keys and clicks.
+
+| Integration | Result | What ran |
+| --- | --- | --- |
+| WTHIT 22.1.0 with Bad Packets 0.13.0 | Pass | Scene and server. The tooltip shows the tree name, parents, generation, and health beside the parents', and a sheep's wool color. WTHIT prints speed and jump itself, so Family Tree leaves those out. The lines came from the server before the client opened a Family Tree screen. Another player's wolf got no Family Tree lines. The server smoke also passed with both jars in `mods/`. |
+| Jade 26.4.2 | Pass | Scene, with the same lines on the horse and the sheep. |
+| Mod Menu 22.0.0-rc.1 | Pass | Scene. Configure opens Family Tree's settings. Mod Menu has no final 26.4 release yet. |
+| JourneyMap 6.0.12 | Pass | Scene and server. **Waypoint** added the beam, the label, and the minimap marker at the horse. |
+| Xaero's Minimap 26.6.4 | Pass | Scene and server. Clicking **Waypoint**, Xaero's **Add**, and **Confirm** saved the waypoint at the horse's position. |
+| LuckPerms 5.5.95 | Pass | `plugin_integrations_check.py` on Fabric with the mod, and on Paper and Purpur with the plugin. Each of the 17 nodes took effect without a relog. On the modded screens, Locate and Rename refused with the node's name once it was denied. |
+| BlueMap 5.31 | Pass | The same three runs, plus the map in a browser. No pets before the owner typed `/familytree map on`, then that owner's pets and nobody else's. The opt-in survived a restart. |
+| PlaceholderAPI 2.12.3 | Pass | `plugin_integrations_check.py` on Paper and Purpur. It's a plugin, so the mod has nothing to test. |
+| Paper 26.4 build 70 | Pass | Plugin smoke, unmodded client check, and integrations check. PaperMC marks the build as an alpha. |
+| Purpur 26.4 build 2665 | Pass | The same three checks. Purpur calls the build experimental. |
+| Quilt Loader 0.30.2 and 0.31.0-beta.6 | Fail | Neither loads the Fabric file, and the fix has to come from Quilt. Both still report themselves as Fabric Loader 0.19.5, while Fabric API for 26.4 needs 0.20.0 and Family Tree needs 0.20.1. Quilt's game list stops at 26.4-pre-1, so the 26.4 server was started by hand with each loader's libraries. |
+
+Every mod and plugin in the table has a build for 26.4, so none is marked unavailable. Spigot 26.4 wasn't tested.
+
+The published 1.4.1 jar for 26.4 then opened the world this build had saved. It listed all six animals with their parents and stats, kept every field when it saved again, and wrote no `familytree.dat.unreadable-*` copy. A client with this build browsed a 1.4.1 server, and a 1.4.1 client browsed a server with this build.
+
+Compared with the published 1.4.1 file for 26.4, the new jar only adds the four WTHIT classes and `waila_plugins.json`. `waila_plugins.json` is how WTHIT finds the plugin, so check that a Fabric jar contains it after changing the integration versions in `build.gradle`:
+
+```sh
+unzip -l versions/26.4/build/libs/familytree-*+26.4.jar | grep -E 'wthit|waila_plugins'
+```
+
 ## NeoForge 26.4
 
 The NeoForge 26.4 target ran these checks on 2026-12-15 with NeoForge 26.4.0.34-beta and the jar that `buildAll` produced.
@@ -335,7 +396,9 @@ The console summons three wild wolves with names. The players tame them with bon
 
 ## Paper and Spigot plugin
 
-`./gradlew -p paper build` runs the plugin's tests, including the save-format checks against real mod-written files and the wire-format check against `WireFormatTest`. `scripts/plugin_server.py --smoke` runs real Paper or Spigot servers with a development plugin, and `scripts/plugin_client_check.py` drives an unmodded client through taming, breeding, the chest menus, inventory protection, a pet owned by someone else, and a restart. [Family Tree for Paper and Spigot](plugin.md#testing) describes both and records the results.
+`./gradlew -p paper build` runs the plugin's tests, including the save-format checks against real mod-written files and the wire-format check against `WireFormatTest`. `scripts/plugin_server.py --smoke` runs real Paper or Spigot servers with a development plugin, and `scripts/plugin_client_check.py` drives an unmodded client through taming, breeding, the chest menus, inventory protection, a pet owned by someone else, mount stats, and a restart. [Family Tree for Paper and Spigot](plugin.md#testing) describes both and records the results.
+
+`scripts/plugin_integrations_check.py` runs the same servers with PlaceholderAPI, BlueMap, and LuckPerms installed. It checks the placeholders, the web map markers before and after a player opts in, and all 17 permission nodes.
 
 ## Release packaging
 

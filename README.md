@@ -61,7 +61,7 @@ Pets join on their own: tamed cats, wolves, parrots, horses, donkeys, mules, lla
 
 Minecraft does not retain older parentage or birth dates. Newly discovered pets start with an unknown family and the discovery day as their recorded birth day. Select a pet and choose **Add parents** to record a family you remember. The picker searches names, species, and UUIDs. Confirm the two parents before saving. The linking stick and age commands also remain available. Horse and donkey parents can link to a mule.
 
-Until one of your animals has a recorded parent, the browser also lists an **Example family**: six made-up horses over three generations that exist only on your screen. Open it to see what a finished tree looks like. Nothing in it can be renamed, located, edited, or exported, and it disappears once your own history has a parent in it.
+Until one of your animals has a recorded parent, the browser also lists an **Example family**: six made-up horses over three generations that exist only on your screen. Open it to see what a finished tree looks like. Nothing in it can be renamed, located, edited, or exported, and it disappears once your own history has a parent in it. **Show example family** in Settings hides it sooner.
 
 ## Browse and find
 
@@ -87,7 +87,7 @@ Look at a horse, donkey, mule, llama, or camel within 8 blocks, or ride one, and
 
 Only you see it. The server sends the numbers and applies the same `viewPolicy` as the screens, so another player's horse you can't open shows nothing, and a parent you can't see counts as unknown. Nothing in the line names a place. With Jade or WTHIT installed, their tooltip already shows a looked-at animal's Family Tree stats, so the action bar line appears only while riding. Settings can turn it off, and servers can turn it off with `mountAppraisal=false` or the `familytree.appraise` node.
 
-Players without the client mod get the same line in the action bar from the server.
+Players without the client mod get the same line in the action bar from the server. `/familytree appraise off` hides it for the player who runs it, and `/familytree appraise on` shows it again.
 
 ## Players without the client mod
 
@@ -134,7 +134,7 @@ Minecraft treats every camel as tamed, and skeleton trap horses are tamed withou
 
 Choose **Breeding planner** at the top of the browser, or select an animal in the tree and choose **Plan breeding**. For horses, donkeys, mules, and llamas, the planner shows each foal stat's lowest, most likely, and highest value and the chance the foal beats both parents, computed exactly from Minecraft's breeding code. It also lists variant odds for sheep, axolotls, mooshrooms, pandas, horses, rabbits, and other species, names how the two animals are related, and gives the baby's inbreeding coefficient. **Best pairs** ranks a herd's pairs by expected speed, jump, health, chest slots, or an overall score.
 
-Mods and data packs can give the planner their own odds for new animals or changed breeding, as [Breeding rules](docs/breeding-rules.md) explains.
+Mods and data packs can give the planner their own odds for new animals or changed breeding, as [Breeding rules](docs/breeding-rules.md) explains. An optional [example data pack](docs/breeding-rules.md#example-pack-for-wilder-wild) covers the mooblooms in Wilder Wild on Minecraft 26.1 to 26.3.
 
 Shift-click a second card in a tree to name how the two animals are related, such as half siblings or first cousins, and light up the link between them. Players without the client mod use `/familytree breed <a> <b>` or **Plan breeding** on a pet's family page in the chest menu.
 
@@ -192,13 +192,13 @@ These mods are optional. Family Tree doesn't bundle them and starts without them
 
 | Mod | What Family Tree adds | Tested with |
 | --- | --- | --- |
-| [Jade](https://modrinth.com/mod/jade) | Looking at a tracked animal shows its Family Tree name, parents, generation, and horse stats beside its parents' | Jade 26.4.2 on NeoForge 26.4, 26.3.5 on Fabric 26.3, 19.3.2 on Fabric 1.21.8, 15.10.6 on NeoForge 1.21.1, 17.3.0 on NeoForge 1.21.4, 11.13.3 on Forge 1.20.1 |
-| [WTHIT](https://modrinth.com/mod/wthit) | The same tooltip lines | WTHIT 18.2.2 on Fabric 1.21.11, 12.10.2 on NeoForge 1.21.1 |
-| [JourneyMap](https://modrinth.com/mod/journeymap) | **Waypoint** in the tree screen adds a waypoint at the pet | JourneyMap 6.0.12 on NeoForge 26.4, 6.0.10 on Fabric 26.3, 6.0.0-beta.52 on Fabric 1.21.8, 6.0.9 on NeoForge 1.21.1, 6.0.0-beta.47 on NeoForge 1.21.4, 6.0.7 on Forge 1.20.1 |
-| [Xaero's Minimap](https://modrinth.com/mod/xaeros-minimap) | **Waypoint** shares the pet's position in chat. Xaero's **Add** link opens its waypoint form, filled in with the pet's name and position | Xaero's Minimap 26.6.6 on NeoForge 26.4, 26.6.2 on Fabric 26.3, 26.6.0 on Fabric 1.21.8, NeoForge 1.21.1, and Forge 1.20.1, 26.5.0 on NeoForge 1.21.4 |
-| [Mod Menu](https://modrinth.com/mod/modmenu) | Its Configure button opens Family Tree's settings | Mod Menu 21.0.0 on Fabric 26.3, 17.0.1 on Fabric 1.21.11, 15.0.2 on Fabric 1.21.8 |
+| [Jade](https://modrinth.com/mod/jade) | Looking at a tracked animal shows its Family Tree name, parents, generation, and horse stats beside its parents' | Jade 26.4.2 on Fabric 26.4 and NeoForge 26.4, 26.3.5 on Fabric 26.3, 19.3.2 on Fabric 1.21.8, 15.10.6 on NeoForge 1.21.1, 17.3.0 on NeoForge 1.21.4, 11.13.3 on Forge 1.20.1 |
+| [WTHIT](https://modrinth.com/mod/wthit) | The same tooltip lines | WTHIT 22.1.0 on Fabric 26.4, 18.2.2 on Fabric 1.21.11, 12.10.2 on NeoForge 1.21.1 |
+| [JourneyMap](https://modrinth.com/mod/journeymap) | **Waypoint** in the tree screen adds a waypoint at the pet | JourneyMap 6.0.12 on Fabric 26.4 and NeoForge 26.4, 6.0.10 on Fabric 26.3, 6.0.0-beta.52 on Fabric 1.21.8, 6.0.9 on NeoForge 1.21.1, 6.0.0-beta.47 on NeoForge 1.21.4, 6.0.7 on Forge 1.20.1 |
+| [Xaero's Minimap](https://modrinth.com/mod/xaeros-minimap) | **Waypoint** shares the pet's position in chat. Xaero's **Add** link opens its waypoint form, filled in with the pet's name and position | Xaero's Minimap 26.6.6 on NeoForge 26.4, 26.6.4 on Fabric 26.4, 26.6.2 on Fabric 26.3, 26.6.0 on Fabric 1.21.8, NeoForge 1.21.1, and Forge 1.20.1, 26.5.0 on NeoForge 1.21.4 |
+| [Mod Menu](https://modrinth.com/mod/modmenu) | Its Configure button opens Family Tree's settings | Mod Menu 22.0.0-rc.1 on Fabric 26.4, 21.0.0 on Fabric 26.3, 17.0.1 on Fabric 1.21.11, 15.0.2 on Fabric 1.21.8 |
 
-NeoForge's and Forge's mod list Config button opens the same settings. Family Tree compiles against Jade, WTHIT, Mod Menu, and the JourneyMap API for most targets where those mods exist. Family Tree's 26.3 and 26.4 files don't support WTHIT. JourneyMap's builds for 1.21.4 to 1.21.10 and 26.1.1 are 6.0.0 betas with an older API, which Family Tree also supports.
+NeoForge's and Forge's mod list Config button opens the same settings. Family Tree compiles against Jade, WTHIT, Mod Menu, and the JourneyMap API for most targets where those mods exist. WTHIT has no build for NeoForge 26.4, and Family Tree's 26.3 files don't support it. JourneyMap's builds for 1.21.4 to 1.21.10 and 26.1.1 are 6.0.0 betas with an older API, which Family Tree also supports.
 
 Tooltips show only what the player could open in Family Tree's own screens: pets the server's `viewPolicy` hides stay hidden, and coordinates never appear. Waypoints follow the same rule as **Locate pet**, so only the pet's owner or an operator can add one.
 

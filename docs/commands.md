@@ -16,6 +16,7 @@ Names match either the original pet name or its custom tree name, without regard
 | `/familytree setage <name> <days>` | Set age in world days. |
 | `/familytree setbirth <name> <day>` | Set the recorded birth day. |
 | `/familytree map [on\|off]` | Show your living pets on the server's web map, hide them, or say whether they show. Works only when the server turns on `mapMarkers`. [Web map markers](servers.md#web-map-markers) says who sees what. |
+| `/familytree appraise [on\|off]` | Without the client mod, show or hide [mount stats](servers.md#mount-stats) in your action bar, or say whether they show. The client mod has its own setting for this. |
 | `/familytree prune deceased` | Permanently remove deceased records. Operators only by default. |
 | `/familytree prune farm` | Permanently remove deceased unnamed animals other than pets. Pets, named animals, and living animals stay. Operators only by default. |
 | `/familytree prune species <id>` | Permanently remove records for a species such as `minecraft:wolf`. Operators only by default. |

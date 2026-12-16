@@ -2,8 +2,9 @@
 
 Starts a disposable server with scripts/plugin_server.py, launches a vanilla client through portablemc on an Xvfb
 display, and drives it with xdotool: taming and breeding by hand, a name tag, the chest menu's search, rename, and
-Add parents, every input that could move an item, a pet owned by someone else, and a restart. Results come from the
-server console and the saved familytree.dat. Screenshots land in the run directory's shots/ folder for review.
+Add parents, every input that could move an item, a pet owned by someone else, mount stats in the action bar with
+/familytree appraise, and a restart. Results come from the server console, the saved familytree.dat, the client's chat
+log, and the action bar's pixels. Screenshots land in the run directory's shots/ folder for review.
 
     python scripts/plugin_client_check.py --minecraft 1.21.11 --display :66
 
@@ -12,6 +13,7 @@ With --software neoforge, --server-jar is NeoForge's installer and --mods holds 
 """
 import argparse
 import gzip
+import hashlib
 import os
 from pathlib import Path
 import re
@@ -20,11 +22,14 @@ import struct
 import subprocess
 import sys
 import time
+import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 MOD_LOADERS = ('fabric', 'neoforge')
 GUI_SCALE = 2
 WIDTH, HEIGHT = 1280, 720
+TESTER = str(uuid.UUID(bytes=hashlib.md5(b'OfflinePlayer:Tester').digest(), version=3))
+MOUNT = 30.5, 2.5
 
 
 def version_tuple(minecraft):
@@ -59,6 +64,8 @@ class Session:
             command += ['--server-jar', str(self.args.server_jar)]
         if self.args.mods:
             command += ['--mods', str(self.args.mods)]
+        if self.args.plugin_jar:
+            command += ['--plugin-jar', str(self.args.plugin_jar)]
         if fresh:
             command.append('--fresh')
         self.log_offset = self.log_path.stat().st_size if self.log_path.exists() else 0
@@ -250,6 +257,21 @@ class Session:
         self.console(f'tp Tester {x} -60 {z - 2} 0 {pitch}')
         time.sleep(1.5)
 
+    def action_bar(self, name):
+        """Whether a screenshot has the action bar's white text. Chat can reach the middle, so this looks to its right.
+
+        1.20.1 draws the text as #FCFCFC, so nearly white pixels count too.
+        """
+        self.shot(name)
+        x, y = self.point(WIDTH / GUI_SCALE / 2 + 15, HEIGHT / GUI_SCALE - 72)
+        white = subprocess.run(['convert', str(self.shots / f'{name}.png'), '-crop', f'220x18+{x}+{y}', '+repage', '-fuzz', '5%',
+                                '-fill', 'black', '+opaque', 'white', '-fill', 'white', '-opaque', 'white',
+                                '-format', '%[fx:round(mean*w*h)]', 'info:'], capture_output=True, text=True).stdout
+        return int(white) > 100
+
+    def said(self, text):
+        return text in self.client_log.read_text(errors='replace')[self.chat_offset:]
+
     # Version differences
 
     def name_tag(self, name):
@@ -316,15 +338,22 @@ def read_records(path):
         return read(data, 10)['data']['records']
 
 
-def main():
+def session_parser():
+    """The options Session reads. plugin_integrations_check.py adds its own to them."""
     parser = argparse.ArgumentParser()
     parser.add_argument('--minecraft', required=True)
     parser.add_argument('--software', default='paper', choices=['paper', 'purpur', 'spigot', *MOD_LOADERS])
     parser.add_argument('--server-jar', type=Path)
     parser.add_argument('--mods', type=Path)
+    parser.add_argument('--plugin-jar', type=Path, help='Check this plugin jar, such as a previous release, instead of the build')
     parser.add_argument('--dir', type=Path)
     parser.add_argument('--port', type=int, default=25714)
     parser.add_argument('--display', default=':66')
+    return parser
+
+
+def main():
+    parser = session_parser()
     parser.add_argument('--keep', action='store_true', help='Leave the server and client running at the end')
     args = parser.parse_args()
     s = Session(args)
@@ -474,6 +503,17 @@ def main():
         s.check("a non-owner can't locate or edit someone else's pet by command",
                 client.count("Only a pet's owner or a server operator") >= 2 and 'familytree.prune' in client, client[-500:])
 
+        # Mount stats in the action bar. The line takes three seconds to fade.
+        s.console(f'summon horse {MOUNT[0]} -60 {MOUNT[1]} {{NoAI:1b,Variant:6}}')
+        s.look(*MOUNT)
+        s.check('looking at a horse shows its stats in the action bar', s.action_bar('mount-on'))
+        s.chat_offset = len(s.client_log.read_text(errors='replace'))
+        s.chat('/familytree appraise off')
+        time.sleep(5)
+        s.check('/familytree appraise off hides them', s.said('no longer shows mount stats') and not s.action_bar('mount-off'))
+        choices = s.server_dir / 'world' / 'familytree-appraisal-off.txt'
+        s.check('the choice has its own file in the world folder', choices.exists() and TESTER in choices.read_text())
+
         # Restart.
         s.console('save-all')
         time.sleep(3)
@@ -494,6 +534,22 @@ def main():
                     f'{loaded.group(1) if loaded else None} of {len(saved)}')
         info = s.ask('familytree info Woolly Prime')
         s.check('names and parents survive a restart', 'Fluffy' in info and 'Puff' in info, info[-300:])
+
+        s.start_client()
+        s.look(*MOUNT)
+        s.check('mount stats stay hidden after a restart', not s.action_bar('mount-restart'))
+        s.chat_offset = 0
+        s.chat('/familytree appraise on')
+        time.sleep(2)
+        s.check('/familytree appraise on shows them again', s.said('now shows the stats') and s.action_bar('mount-on-again')
+                and TESTER not in choices.read_text())
+        s.console('op Tester')
+        config.write_text(re.sub(r'(?m)^(mountAppraisal(?:=|: )).*$', r'\g<1>false', config.read_text()))
+        s.console('familytree reload')
+        time.sleep(5)
+        s.chat('/familytree appraise on')
+        s.check('mountAppraisal=false hides them from everyone, operators included',
+                s.said("This server doesn't show mount stats") and not s.action_bar('mount-disabled'))
         finished = True
     finally:
         if not args.keep:

@@ -59,6 +59,17 @@ class ReleaseManifestGuard(unittest.TestCase):
             self.assertEqual(snapshot(folder), before)
 
 
+class ExamplePackGuard(unittest.TestCase):
+    def test_a_bundled_example_pack_is_found_at_any_path(self):
+        rule = 'data/familytree_wilder_wild/familytree/breeding_rules/mooblooms.json'
+        for name in [rule, 'wilder-wild-breeding-rules/pack.mcmeta', 'examples/wilder-wild-breeding-rules/' + rule]:
+            self.assertEqual(release_manifest.example_files(['fabric.mod.json', name]), [name])
+
+    def test_the_mods_own_breeding_classes_are_not_example_files(self):
+        self.assertEqual(release_manifest.example_files(
+            ['com/egakh/familytree/breeding/BreedingRules.class', 'com/egakh/familytree/network/payloads/BreedingRulesPayload.class']), [])
+
+
 class PreviewGameVersions(unittest.TestCase):
     def test_snapshots_publish_as_alpha(self):
         self.assertEqual(release_manifest.preview_type('26.4-snapshot-6'), 'alpha')

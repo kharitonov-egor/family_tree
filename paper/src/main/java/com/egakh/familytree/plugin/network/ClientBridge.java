@@ -87,6 +87,15 @@ public final class ClientBridge implements PluginMessageListener {
     }
 
     /**
+     * Sends reloaded rules to everyone online, so a planner screen that is already open follows them. After Bukkit's
+     * own {@code /reload} this is a new bridge that doesn't know which rules each client holds, so it sends them again.
+     */
+    public void sendBreedingRules() {
+        if (!registered) return;
+        for (Player player : Bukkit.getOnlinePlayers()) sendBreedingRules(player);
+    }
+
+    /**
      * The client's planner screen uses the same rules as the plugin's books, as with the mod's {@code BreedingRuleSync}.
      * Rules that don't fit one plugin message are skipped, so the snapshot after them still goes out.
      */
@@ -99,8 +108,7 @@ public final class ClientBridge implements PluginMessageListener {
                     + " characters or " + maxMessageBytes() + " bytes), so clients' planner screens use their built-in odds.");
             rulesTooLarge = rules;
         }
-        if (step.json() == null) return;
-        send(player, Payloads.BREEDING_RULES, Payloads.encodeBreedingRules(step.json()));
+        if (step.json() != null) send(player, Payloads.BREEDING_RULES, Payloads.encodeBreedingRules(step.json()));
         rulesSent.put(player.getUniqueId(), step.sent());
     }
 

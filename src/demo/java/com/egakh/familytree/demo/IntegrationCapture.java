@@ -73,6 +73,7 @@ public final class IntegrationCapture {
             });
         });
         if (tick == 100) {
+            requireAimedAt(client, ember);
             runner.capture(client, "integration-world.png");
             checks.add("world scene");
         }
@@ -147,10 +148,12 @@ public final class IntegrationCapture {
         if (tick == 460) runner.capture(client, "integration-config.png");
         if (tick == 465) {
             runner.show(client, null);
-            server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "tp @a 8 101 -2.4 0 30"));
+            // A whole 8 teleports to the block's center at 8.5, just past the sheep's edge.
+            server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "tp @a 8.0 101 -2.4 0 30"));
         }
         if (tick == 530) {
             if (mods.contains("jade") || mods.contains("wthit")) {
+                requireAimedAt(client, woolly);
                 runner.capture(client, "integration-variant.png");
                 checks.add("variant tooltip");
             }
@@ -158,6 +161,13 @@ public final class IntegrationCapture {
                     "PASS: integrations [" + String.join(", ", mods) + "]; " + String.join("; ", checks) + "\n");
             client.stop();
         }
+    }
+
+    /** Tooltip mods describe what the crosshair is on, so a screenshot of anything else proves nothing. */
+    private static void requireAimedAt(Minecraft client, Animal animal) {
+        var target = client.crosshairPickEntity;
+        if (target == null || !target.getUUID().equals(animal.getUUID()))
+            throw new AssertionError("The crosshair is on " + target + " instead of " + animal);
     }
 
     private FamilyTreeSnapshotPayload snapshot() throws Exception {

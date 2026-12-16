@@ -16,7 +16,7 @@ Without any rule, the planner's output is the same as Family Tree 1.4.0's. A tes
 - **Plan breeding** in the chest menu, and the book it opens.
 - The same command and menu in the [Paper and Spigot plugin](plugin.md#breeding-rules).
 
-The server sends its data pack rules to players with the client mod over the optional `familytree:breeding_rules_v1` channel, right before the browser's first snapshot. A client on a server without that channel, such as Family Tree 1.4.0, uses only the Java providers of mods installed on the client. After `/reload`, a player sees the new rules the next time they open the browser.
+The server sends its data pack rules to players with the client mod over the optional `familytree:breeding_rules_v1` channel, right before the browser's first snapshot. A client on a server without that channel, such as Family Tree 1.4.0, uses only the Java providers of mods installed on the client. When `/reload` changes a rule, the server sends the rules again to every player online with the client mod, and an open planner or **Best pairs** screen shows the new odds at once. A 1.4.1 client shows them the next time it opens the planner. The chest menu's book is a finished copy, so a player without the client mod chooses **Plan breeding** again.
 
 ## Data pack rules
 
@@ -89,6 +89,38 @@ Loaded 3 breeding rules from data packs; skipped 1
 ```
 
 Other files still load. A skipped file never stops the server or `/reload`.
+
+### Example pack for Wilder Wild
+
+[`examples/wilder-wild-breeding-rules`](../examples/wilder-wild-breeding-rules) gives the planner the odds for moobloom calves in [Wilder Wild](https://github.com/FrozenBlock/WilderWild) by FrozenBlock. It isn't in the Family Tree jars. Add it if you play with Wilder Wild on Minecraft 26.1 to 26.3 and have Family Tree 1.4.1 or newer. Wilder Wild's 1.21 releases breed mooblooms the same way, but this pack isn't tested there, and Minecraft 1.21.8 and older can't load it.
+
+1. Download this repository from GitHub with **Code**, **Download ZIP**, and unpack it.
+2. Copy the `wilder-wild-breeding-rules` folder from `examples/` into the `datapacks` folder of your world. On a server, players don't need a copy.
+3. Run `/reload` or open the world again. If you have no other rules, the log says `Loaded 1 breeding rules from data packs; skipped 0`.
+
+Without the pack, the planner says it can't predict variants for animals from other mods. With it, the planner shows these odds:
+
+| Parents' flowers | Calf's flower |
+| --- | --- |
+| Two of the same flower | The same flower |
+| Dandelion with poppy or red tulip | Marigold 50%, orange tulip 50% |
+| Lily of the valley with poppy or red tulip | Pink tulip |
+| Cornflower with poppy or red tulip | Pasqueflower |
+| Cornflower with lily of the valley | Blue orchid |
+| Pasqueflower with pink tulip | Allium 50%, carnation 50% |
+| Any other pair | Either parent's flower, 50% each |
+
+Wilder Wild looks up the dye each parent's flower crafts into. When a recipe mixes the two dyes into a third, the calf gets a random one of the flowers that craft into that third dye. Otherwise it gets one parent's flower.
+
+The odds come from Wilder Wild 4.3.3's source:
+
+- [`FlowerCow.java`](https://github.com/FrozenBlock/WilderWild/blob/cd031362ab26b0a24cdc97442517f497f62a3918/common/src/main/java/net/frozenblock/wilderwild/entity/FlowerCow.java#L298-L354) picks the calf's variant.
+- [`moobloom_variant/`](https://github.com/FrozenBlock/WilderWild/tree/cd031362ab26b0a24cdc97442517f497f62a3918/common/src/generated/resources/data/wilderwild/wilderwild/moobloom_variant) lists the 15 mooblooms and their flowers.
+- [`orange_dye_from_marigold.json`](https://github.com/FrozenBlock/WilderWild/blob/cd031362ab26b0a24cdc97442517f497f62a3918/common/src/generated/resources/data/wilderwild/recipe/orange_dye_from_marigold.json), [`magenta_dye_from_carnation.json`](https://github.com/FrozenBlock/WilderWild/blob/cd031362ab26b0a24cdc97442517f497f62a3918/common/src/generated/resources/data/wilderwild/recipe/magenta_dye_from_carnation.json), and [`purple_dye_from_pasqueflower.json`](https://github.com/FrozenBlock/WilderWild/blob/cd031362ab26b0a24cdc97442517f497f62a3918/common/src/generated/resources/data/wilderwild/recipe/purple_dye_from_pasqueflower.json) give the dyes of Wilder Wild's own flowers. The other flowers and the mixes use Minecraft's recipes.
+
+The game agrees with them. The [modded rules runner](testing.md#breeding-rules-for-a-modded-animal) bred 2,000 calves with the mod's own code for each of the 120 pairs of flowers, and every pair fit the planner's odds. It ran with Wilder Wild 4.3.3 on Fabric and NeoForge 26.2 and 26.3, and with 4.2.9 on Fabric 26.1.2.
+
+A mod or data pack that adds mooblooms or changes dye recipes also changes what Wilder Wild breeds. The example pack doesn't follow such changes, so edit its rule to match. Wilder Wild's crabs, ostriches, and penguins need no rule, because their babies have no variants to choose from.
 
 ## Java API
 
