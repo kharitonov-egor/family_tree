@@ -1,7 +1,7 @@
 {
-  "sampled_at_utc": "2026-12-16T05:55:47.207988+00:00",
+  "sampled_at_utc": "2026-12-16T21:02:17.581844+00:00",
   "project_id": "CVQKDAe7",
-  "downloads": 3050,
+  "downloads": 3101,
   "followers": 14,
   "versions": [
     {
@@ -13,7 +13,7 @@
       "loaders": [
         "fabric"
       ],
-      "downloads": 12
+      "downloads": 23
     },
     {
       "id": "CFPVESps",
@@ -36,7 +36,7 @@
         "purpur",
         "spigot"
       ],
-      "downloads": 2
+      "downloads": 8
     },
     {
       "id": "L2dtfS3E",
@@ -47,7 +47,7 @@
       "loaders": [
         "forge"
       ],
-      "downloads": 4
+      "downloads": 7
     },
     {
       "id": "TBU47vcC",
@@ -58,7 +58,7 @@
       "loaders": [
         "neoforge"
       ],
-      "downloads": 2
+      "downloads": 4
     },
     {
       "id": "o7XL8zmN",
@@ -69,7 +69,7 @@
       "loaders": [
         "neoforge"
       ],
-      "downloads": 5
+      "downloads": 6
     },
     {
       "id": "FyvqLyWh",
@@ -80,7 +80,7 @@
       "loaders": [
         "neoforge"
       ],
-      "downloads": 3
+      "downloads": 4
     },
     {
       "id": "fXEshOg5",
@@ -91,7 +91,7 @@
       "loaders": [
         "neoforge"
       ],
-      "downloads": 2
+      "downloads": 3
     },
     {
       "id": "lvvKEm3Y",
@@ -146,7 +146,7 @@
       "loaders": [
         "neoforge"
       ],
-      "downloads": 6
+      "downloads": 7
     },
     {
       "id": "PUkrtO8x",
@@ -158,7 +158,7 @@
         "fabric",
         "quilt"
       ],
-      "downloads": 7
+      "downloads": 17
     },
     {
       "id": "w9RkRImy",
@@ -170,7 +170,7 @@
         "fabric",
         "quilt"
       ],
-      "downloads": 2
+      "downloads": 6
     },
     {
       "id": "yOA0I4MZ",
@@ -206,7 +206,7 @@
         "fabric",
         "quilt"
       ],
-      "downloads": 2
+      "downloads": 3
     },
     {
       "id": "lxhF2X1N",
@@ -233,7 +233,7 @@
         "fabric",
         "quilt"
       ],
-      "downloads": 1
+      "downloads": 2
     },
     {
       "id": "LRtLMcBU",
@@ -245,7 +245,7 @@
         "fabric",
         "quilt"
       ],
-      "downloads": 3
+      "downloads": 4
     },
     {
       "id": "vTFtLG4Q",
@@ -257,7 +257,7 @@
         "fabric",
         "quilt"
       ],
-      "downloads": 2
+      "downloads": 3
     },
     {
       "id": "UtNURPgG",
@@ -269,7 +269,7 @@
         "fabric",
         "quilt"
       ],
-      "downloads": 4
+      "downloads": 5
     },
     {
       "id": "zt2wS4HL",
@@ -582,7 +582,7 @@
       "loaders": [
         "forge"
       ],
-      "downloads": 72
+      "downloads": 73
     },
     {
       "id": "9Zu9P8Nu",
@@ -682,7 +682,7 @@
         "fabric",
         "quilt"
       ],
-      "downloads": 386
+      "downloads": 387
     },
     {
       "id": "FuWvfRRA",
@@ -743,7 +743,7 @@
         "fabric",
         "quilt"
       ],
-      "downloads": 11
+      "downloads": 12
     },
     {
       "id": "tqu8xQPn",
@@ -769,7 +769,7 @@
         "fabric",
         "quilt"
       ],
-      "downloads": 5
+      "downloads": 6
     },
     {
       "id": "UJIik1RQ",
@@ -838,7 +838,7 @@
       "loaders": [
         "neoforge"
       ],
-      "downloads": 9
+      "downloads": 10
     },
     {
       "id": "viFVLWmR",
@@ -871,7 +871,7 @@
       "loaders": [
         "neoforge"
       ],
-      "downloads": 10
+      "downloads": 11
     },
     {
       "id": "g1RZs75M",
