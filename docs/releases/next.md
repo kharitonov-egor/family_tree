@@ -29,6 +29,10 @@ Quilt fails because both loaders report themselves as Fabric Loader 0.19.5, and 
 
 [Testing](../testing.md#integrations-on-264) describes each check.
 
+## An example breeding data pack
+
+The breeding planner can show the odds for Wilder Wild's mooblooms on Minecraft 26.1 to 26.3 if you add an optional data pack. The pack isn't in the Family Tree files, and it also works with 1.4.1. [Breeding rules](../breeding-rules.md#example-pack-for-wilder-wild) says where to get it and lists the odds. Wilder Wild is by FrozenBlock, https://github.com/FrozenBlock/WilderWild.
+
 ## Compatibility
 
 - The changes above add no fields to `familytree.dat`, so 1.4.0 and 1.4.1 read what this release writes.
