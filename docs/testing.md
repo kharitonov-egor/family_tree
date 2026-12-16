@@ -68,7 +68,7 @@ On this laptop, Minecraft 26.3 crashed in the Intel OpenGL driver before opening
 ./gradlew -p forge runDemo -Pdemo -Ponboarding -Pminecraft=1.20.1
 ```
 
-The onboarding runner clears the demo world's Family Tree records and captures `onboarding-empty.png`. It then adds three owned wolves with unknown parents to the server's history and captures `onboarding-near-empty.png`, the example family in `onboarding-example-tree.png`, and `/familytree menu` with the cursor over the info item in `onboarding-menu-info.png`. It uses no API newer than 1.4.0, so copying `src/demo` into a 1.4.0 checkout captures the same scene from that release. That build has no example family, so its run skips that image.
+The onboarding runner clears the demo world's Family Tree records and captures `onboarding-empty.png`. It then adds three owned wolves with unknown parents to the server's history and captures `onboarding-near-empty.png`, the example family in `onboarding-example-tree.png`, and `/familytree menu` with the cursor over the info item in `onboarding-menu-info.png`. In between it opens Settings, turns **Show example family** off, and checks that the browser drops the example and keeps the Add parents line, then turns it on again and checks that the example is back. `onboarding-settings.png`, `onboarding-settings-off.png`, and `onboarding-example-off.png` show those steps. The scene uses no API newer than 1.4.0, so copying `src/demo` into an older checkout captures the same steps from that release. 1.4.0 has no example family and 1.4.1 no setting for it, so `demo-result.txt` says which of the two the build lacks.
 
 ## Animals other than pets
 
@@ -122,9 +122,14 @@ The planner runner fences five pens and breeds seven horses, a donkey, and two l
 
 ```sh
 ./gradlew :26.3:runDemo -Pdemo -Prules
+./gradlew :1.20.1:runDemo -Pdemo -Prules
+./gradlew -p neoforge runDemo -Pdemo -Prules -Pminecraft=26.3
+./gradlew -p forge runDemo -Pdemo -Prules -Pminecraft=1.20.1
 ```
 
-The breeding rules runner stages two horses with fixed speed, jump, and health and two named frogs, then captures the planner for both pairs, **Best pairs**, and pages of the chest menu's plan book as `rules-*.png`. Fixed stats make its screenshots comparable between builds. Run it once without rules and once with a [breeding rule](breeding-rules.md) data pack in the demo world's `datapacks/` folder. A pack with these three files under `data/demo/familytree/breeding_rules/` changes both captures, and the server should skip `broken.json` with a warning:
+The breeding rules runner stages two horses with fixed speed, jump, and health and two named frogs, then captures the planner for both pairs, **Best pairs**, and pages of the chest menu's plan book as `rules-*.png`. Fixed stats make its screenshots comparable between builds. Last, it installs a data pack with a horse rule while the planner is open and runs `/reload`, then removes the pack while **Best pairs** is open and reloads again. Both screens must show the new odds without being reopened, and `rules-reload-*.png` shows them before and after. On 1.4.1 this step fails, because that release sends changed rules only with the browser's next snapshot.
+
+Run the scene once without rules and once with a [breeding rule](breeding-rules.md) data pack in the demo world's `datapacks/` folder. A pack with these three files under `data/demo/familytree/breeding_rules/` changes both captures, and the server should skip `broken.json` with a warning:
 
 ```text
 # frogs.json
@@ -147,7 +152,8 @@ The horse runner above covers the client mod in singleplayer. A real client and 
 - Tame and breed two horses. Look at the foal: each stat shows green ▲ when it beats both parents, red ▼ when it trails both, and nothing otherwise. Compare with the foal's tree.
 - Ride a tamed horse. The dismount hint shows first, then the stats for five seconds.
 - With `viewPolicy=OWN_ONLY`, look at the other player's tamed horse: no line on either client. With `EVERYONE_ALL` the line shows, and a parent owned by a third player counts as unknown. No line ever contains a coordinate or a name.
-- Turn **Mount stats in the action bar** off in the mod's settings: the modded client shows nothing and sends no request. Set `mountAppraisal=false` and run `/familytree reload`: the unmodded client stops too, and the modded client gets a NOT_ALLOWED reply and shows nothing.
+- Turn **Mount stats in the action bar** off in the mod's settings: the modded client shows nothing and sends no request. Set `mountAppraisal=false` and run `/familytree reload`: the unmodded client stops too, operators included, and the modded client gets a NOT_ALLOWED reply and shows nothing.
+- Run `/familytree appraise off` on each client. The unmodded one loses the line within three seconds, keeps that choice after a server restart, and its UUID is in `familytree-appraisal-off.txt` in the world folder. The modded one gets a message that points to its own setting, and the file doesn't change. `scripts/plugin_client_check.py` covers the unmodded part on the mod and the plugin.
 - Add Jade to the modded client: looking at a horse shows only Jade's tooltip, and riding still shows the action bar line.
 - Join the 26.3 server with a 1.4.0 client: it never asks for appraisals, and the server sends it the action bar line because the client doesn't listen on the appraisal channel.
 
@@ -317,7 +323,7 @@ The console summons three wild wolves with names. The players tame them with bon
 
 ## Paper and Spigot plugin
 
-`./gradlew -p paper build` runs the plugin's tests, including the save-format checks against real mod-written files and the wire-format check against `WireFormatTest`. `scripts/plugin_server.py --smoke` runs real Paper or Spigot servers with a development plugin, and `scripts/plugin_client_check.py` drives an unmodded client through taming, breeding, the chest menus, inventory protection, a pet owned by someone else, and a restart. [Family Tree for Paper and Spigot](plugin.md#testing) describes both and records the results.
+`./gradlew -p paper build` runs the plugin's tests, including the save-format checks against real mod-written files and the wire-format check against `WireFormatTest`. `scripts/plugin_server.py --smoke` runs real Paper or Spigot servers with a development plugin, and `scripts/plugin_client_check.py` drives an unmodded client through taming, breeding, the chest menus, inventory protection, a pet owned by someone else, mount stats, and a restart. [Family Tree for Paper and Spigot](plugin.md#testing) describes both and records the results.
 
 ## Release packaging
 

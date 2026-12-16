@@ -96,6 +96,12 @@ public final class BestPairsScreen extends FamilyTreeScreen {
         compute();
     }
 
+    /** Keeps the herd, ranking, and filters. */
+    public void rulesChanged() {
+        compute();
+        scroll = Math.min(scroll, maxScroll());
+    }
+
     private void reopen() {
         scroll = 0;
         clearWidgets();

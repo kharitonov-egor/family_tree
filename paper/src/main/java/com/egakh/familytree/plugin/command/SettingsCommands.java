@@ -34,6 +34,7 @@ final class SettingsCommands {
         plugin.command().registerAliases(plugin.settings().commandAliases());
         plugin.reloadBreedingRules();
         plugin.bridge().update();
+        plugin.bridge().sendBreedingRules();
         plugin.chat().send(sender, "familytree.reload.done", FILE);
         plugin.chat().send(sender, plugin.chat().tr(sender, SettingProblem.summaryKey(problems.size()), problems.size())
                 .color(problems.isEmpty() ? Text.Color.GREEN : Text.Color.GOLD));

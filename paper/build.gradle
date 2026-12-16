@@ -43,6 +43,8 @@ def blueMapApi = 'com.github.BlueMap-Minecraft:BlueMapAPI:v2.6.2'
 def sharedJava = [
         'FamilyTreeMod.java',
         'appraisal/AppraisalAccess.java',
+        'appraisal/AppraisalChoice.java',
+        'appraisal/AppraisalOptOuts.java',
         'appraisal/MountAppraisal.java',
         'api/BreedingRuleProvider.java',
         'api/BreedingRuleRegistry.java',
@@ -89,9 +91,12 @@ def sharedJava = [
         'util/Onboarding.java',
         'util/PetNames.java',
         'util/PetRelations.java',
+        'util/UuidFile.java',
         'util/VariantRules.java',
 ]
 def sharedTests = [
+        'appraisal/AppraisalChoiceTest.java',
+        'appraisal/AppraisalOptOutsTest.java',
         'map/MapChoiceTest.java',
         'map/MapOptInsTest.java',
         'map/PetMarkersTest.java',

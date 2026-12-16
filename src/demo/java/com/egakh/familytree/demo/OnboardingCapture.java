@@ -2,12 +2,15 @@ package com.egakh.familytree.demo;
 
 import com.egakh.familytree.client.FamilyTreeClient;
 import com.egakh.familytree.client.screen.FamilyTreeBrowserScreen;
+import com.egakh.familytree.client.screen.FamilyTreeSettingsScreen;
 import com.egakh.familytree.client.screen.FamilyTreeViewScreen;
 import com.egakh.familytree.data.AnimalRecord;
 import com.egakh.familytree.data.FamilyTreeState;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.network.chat.Component;
 
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
@@ -17,12 +20,14 @@ import java.util.UUID;
 
 /**
  * Captures what a new player sees: the browser for an empty history, the browser after discovery found three pets
- * with unknown parents, the example family when the build has one, and the chest menu's info item. It uses only API
- * that 1.4.0 also has, so the same scene captures the before and after images.
+ * with unknown parents, the example family when the build has one, the settings that can hide it, and the chest menu's
+ * info item. It uses only API that 1.4.0 also has, so the same scene captures the before and after images.
  */
 final class OnboardingCapture {
     private int tick;
     private String exampleResult = "no example family in this build";
+    private String settingResult = "no setting for it in this build";
+    private boolean hasExampleSetting;
 
     void tick(Minecraft client, DemoClient runner) throws Exception {
         tick++;
@@ -51,19 +56,58 @@ final class OnboardingCapture {
             }
         }
         if (tick == 115 && exampleFactory() != null) runner.capture(client, "onboarding-example-tree.png");
-        if (tick == 120) {
+        if (tick == 120) openBrowser(client, runner);
+        if (tick == 140) runner.show(client, new FamilyTreeSettingsScreen(runner.current(client)));
+        if (tick == 150) runner.capture(client, "onboarding-settings.png");
+        if (tick == 155 && hasExampleSetting(client, runner)) runner.press(exampleSetting(true));
+        if (tick == 165) {
+            runner.capture(client, "onboarding-settings-off.png");
+            runner.current(client);
+            runner.press(DemoClient.tr("familytree.screen.back"));
+        }
+        if (tick == 175) {
+            runner.capture(client, "onboarding-example-off.png");
+            if (hasExampleSetting) requireExampleHidden(client, runner);
+        }
+        if (tick == 180) {
             runner.show(client, null);
             server.execute(() -> server.getCommands().performPrefixedCommand(
                     server.getPlayerList().getPlayer(client.player.getUUID()).createCommandSourceStack(), "familytree menu"));
         }
-        if (tick == 150) hoverInfoItem(client, runner);
-        if (tick == 165) runner.capture(client, "onboarding-menu-info.png");
-        if (tick == 175) {
+        if (tick == 210) hoverInfoItem(client, runner);
+        if (tick == 225) runner.capture(client, "onboarding-menu-info.png");
+        if (tick == 235) {
             Files.writeString(client.gameDirectory.toPath().resolve("demo-result.txt"),
-                    "PASS: onboarding scene; empty browser; near-empty browser; " + exampleResult + "; chest menu info item\n",
-                    StandardCharsets.UTF_8);
+                    "PASS: onboarding scene; empty browser; near-empty browser; " + exampleResult + "; " + settingResult
+                            + "; chest menu info item\n", StandardCharsets.UTF_8);
             client.stop();
         }
+    }
+
+    private static String exampleSetting(boolean shown) {
+        return DemoClient.tr("familytree.screen.settings.show_example",
+                Component.translatable(shown ? "familytree.screen.settings.on" : "familytree.screen.settings.off"));
+    }
+
+    private boolean hasExampleSetting(Minecraft client, DemoClient runner) throws Exception {
+        hasExampleSetting = runner.current(client).children().stream()
+                .anyMatch(widget -> widget instanceof Button button && button.getMessage().getString().equals(exampleSetting(true)));
+        return hasExampleSetting;
+    }
+
+    /** Turns the setting on again before any check can fail, because the next demo run in this folder expects the example. */
+    private void requireExampleHidden(Minecraft client, DemoClient runner) throws Exception {
+        Screen browser = runner.current(client);
+        boolean shownWhileOff = field(FamilyTreeBrowserScreen.class, "exampleShown").getBoolean(browser);
+        boolean guideWhileOff = !((List<?>) field(FamilyTreeBrowserScreen.class, "leadLines").get(browser)).isEmpty();
+        runner.show(client, new FamilyTreeSettingsScreen(browser));
+        runner.press(exampleSetting(false));
+        runner.press(DemoClient.tr("familytree.screen.back"));
+        if (shownWhileOff) throw new AssertionError("The browser listed the example family with the setting off");
+        if (!guideWhileOff) throw new AssertionError("Hiding the example family also hid the Add parents line");
+        if (!field(FamilyTreeBrowserScreen.class, "exampleShown").getBoolean(browser))
+            throw new AssertionError("The browser didn't list the example family after the setting was turned on again");
+        settingResult = "setting hides it and shows it again";
     }
 
     private static void openBrowser(Minecraft client, DemoClient runner) throws Exception {

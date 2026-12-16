@@ -60,7 +60,7 @@ Pets join on their own: tamed cats, wolves, parrots, horses, donkeys, mules, lla
 
 Minecraft does not retain older parentage or birth dates. Newly discovered pets start with an unknown family and the discovery day as their recorded birth day. Select a pet and choose **Add parents** to record a family you remember. The picker searches names, species, and UUIDs. Confirm the two parents before saving. The linking stick and age commands also remain available. Horse and donkey parents can link to a mule.
 
-Until one of your animals has a recorded parent, the browser also lists an **Example family**: six made-up horses over three generations that exist only on your screen. Open it to see what a finished tree looks like. Nothing in it can be renamed, located, edited, or exported, and it disappears once your own history has a parent in it.
+Until one of your animals has a recorded parent, the browser also lists an **Example family**: six made-up horses over three generations that exist only on your screen. Open it to see what a finished tree looks like. Nothing in it can be renamed, located, edited, or exported, and it disappears once your own history has a parent in it. **Show example family** in Settings hides it sooner.
 
 ## Browse and find
 
@@ -86,7 +86,7 @@ Look at a horse, donkey, mule, llama, or camel within 8 blocks, or ride one, and
 
 Only you see it. The server sends the numbers and applies the same `viewPolicy` as the screens, so another player's horse you can't open shows nothing, and a parent you can't see counts as unknown. Nothing in the line names a place. With Jade or WTHIT installed, their tooltip already shows a looked-at animal's Family Tree stats, so the action bar line appears only while riding. Settings can turn it off, and servers can turn it off with `mountAppraisal=false` or the `familytree.appraise` node.
 
-Players without the client mod get the same line in the action bar from the server.
+Players without the client mod get the same line in the action bar from the server. `/familytree appraise off` hides it for the player who runs it, and `/familytree appraise on` shows it again.
 
 ## Players without the client mod
 
