@@ -1,32 +1,31 @@
 """Publish verified artifacts and page assets with the repository's local PAT."""
 import argparse
-import hashlib
 import json
-import os
 import re
 from pathlib import Path
 import urllib.error
 import urllib.parse
 import urllib.request
-import uuid
 
-ROOT = Path(__file__).resolve().parents[1]
+from publish_common import ROOT, USER_AGENT, changelog, lists_quilt, multipart, required_secret, verified_jar
+
 PROJECT = 'CVQKDAe7'
 MIME = {'.png': 'image/png', '.webp': 'image/webp', '.gif': 'image/gif', '.jpg': 'image/jpeg'}
 
 
 class Modrinth:
-    def __init__(self):
-        values = dict(line.split('=', 1) for line in Path(os.environ.get('FAMILYTREE_ENV', ROOT / '.env')).read_text().splitlines()
-                      if '=' in line and not line.lstrip().startswith('#'))
-        self.token = values['MODRINTH_TOKEN'].strip().strip('"').strip("'")
+    def __init__(self, token):
+        """Without a token only public reads work, which is all a dry run needs."""
+        self.token = token
 
     def request(self, method, path, data=None, content_type='application/json'):
         if isinstance(data, dict):
             data = json.dumps(data).encode()
+        headers = {'User-Agent': USER_AGENT, 'Content-Type': content_type}
+        if self.token:
+            headers['Authorization'] = self.token
         request = urllib.request.Request('https://api.modrinth.com/v2/' + path, data=data, method=method,
-            headers={'Authorization': self.token, 'User-Agent': 'kharitonov-egor/family_tree-publisher',
-                     'Content-Type': content_type})
+                                         headers=headers)
         try:
             with urllib.request.urlopen(request, timeout=90) as response:
                 body = response.read()
@@ -36,13 +35,56 @@ class Modrinth:
                                + error.read().decode()[:1000]) from None
 
     def version(self, metadata, filename, content):
-        boundary = 'familytree-' + uuid.uuid4().hex
-        body = (f'--{boundary}\r\nContent-Disposition: form-data; name="data"\r\n'
-                'Content-Type: application/json\r\n\r\n').encode() + json.dumps(metadata).encode() + b'\r\n'
-        body += (f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{filename}"\r\n'
-                 'Content-Type: application/java-archive\r\n\r\n').encode() + content
-        body += f'\r\n--{boundary}--\r\n'.encode()
-        return self.request('POST', 'version', body, f'multipart/form-data; boundary={boundary}')
+        return self.request('POST', 'version', *multipart('data', metadata, 'file', filename, content))
+
+
+def publish_versions(api, manifest_path, quilt, publish=True):
+    """Creates a version for each jar Modrinth lacks and checks the ones it has. Without publish it uploads nothing
+    and writes no record. Returns each version with 'present', 'uploaded', or 'pending'."""
+    manifest = json.loads(manifest_path.read_text())
+    versions = api.request('GET', f'project/{PROJECT}/version')
+    published, results = [], []
+    for item in manifest['files']:
+        loaders = item.get('loaders') or [item['loader']] + (['quilt'] if lists_quilt(item, quilt) else [])
+        game_versions = item.get('game_versions', [item['minecraft']])
+        content = verified_jar(manifest_path, item)
+        version = next((found for found in versions if found['version_number'] == item['version']), None)
+        status = 'present' if version else 'uploaded'
+        if version:
+            refuse_other_version(version, item, game_versions, loaders)
+        elif not publish:
+            print('Would publish to Modrinth:', item['version'])
+            results.append((item['version'], 'pending'))
+            continue
+        else:
+            metadata = {'project_id': PROJECT, 'version_number': item['version'],
+                'name': f'Family Tree {manifest["mod_version"]} for Paper and Spigot' if item['loader'] == 'plugin'
+                else f'Family Tree {manifest["mod_version"]} for {item["minecraft"]} {item["loader"].capitalize()}',
+                'changelog': changelog(manifest),
+                'dependencies': item['dependencies'], 'game_versions': game_versions,
+                'version_type': item['release_type'], 'loaders': loaders,
+                'featured': True, 'file_parts': ['file'], 'primary_file': 'file'}
+            version = api.version(metadata, item['filename'], content)
+        results.append((item['version'], status))
+        if publish:
+            published.append({'version': item['version'], 'id': version['id'], 'sha512': item['sha512']})
+            (manifest_path.parent / 'modrinth-published.json').write_text(json.dumps(published, indent=2) + '\n')
+        print('Verified Modrinth version:', item['version'], version['id'])
+    return results
+
+
+def refuse_other_version(version, item, game_versions, loaders):
+    """Modrinth never reuses a version number, so one that holds another jar or other tags needs a person to look."""
+    different = []
+    if not any(file['hashes']['sha512'] == item['sha512'] for file in version['files']):
+        different.append('a file with another SHA-512')
+    if sorted(version['game_versions']) != sorted(game_versions):
+        different.append(f'game versions {sorted(version["game_versions"])}, not {sorted(game_versions)}')
+    if sorted(version['loaders']) != sorted(loaders):
+        different.append(f'loaders {sorted(version["loaders"])}, not {sorted(loaders)}')
+    if different:
+        raise SystemExit(f'Modrinth already has {item["version"]} with ' + ' and '.join(different)
+                         + '. Check --quilt, or bump mod_version if the jar was rebuilt.')
 
 
 def main():
@@ -53,38 +95,14 @@ def main():
     parser.add_argument('--update-page', action='store_true')
     parser.add_argument('--icon', type=Path, help='Replace the project icon with this PNG or WebP')
     parser.add_argument('--fix-archive', action='store_true')
-    parser.add_argument('--quilt', action='store_true', help='Also list Fabric files for Quilt')
+    parser.add_argument('--quilt', action='store_true',
+                        help='Also list Fabric files for Quilt, except the targets in release_manifest.NO_QUILT')
     args = parser.parse_args()
-    api = Modrinth()
+    api = Modrinth(required_secret('MODRINTH_TOKEN'))
     user = api.request('GET', 'user')
     print('Authenticated publisher:', user['username'])
     if args.manifest:
-        manifest = json.loads(args.manifest.read_text())
-        versions = api.request('GET', f'project/{PROJECT}/version')
-        published = []
-        for item in manifest['files']:
-            loaders = item.get('loaders') or [item['loader']] + (['quilt'] if args.quilt and item['loader'] == 'fabric' else [])
-            path = args.manifest.parent / item['filename']
-            content = path.read_bytes()
-            assert hashlib.sha512(content).hexdigest() == item['sha512'], 'Release file changed after verification'
-            matches = [version for version in versions if version['version_number'] == item['version']]
-            if matches:
-                version = matches[0]
-                assert any(file['hashes']['sha512'] == item['sha512'] for file in version['files'])
-                assert sorted(version['game_versions']) == sorted(item.get('game_versions', [item['minecraft']]))
-                assert sorted(version['loaders']) == sorted(loaders)
-            else:
-                metadata = {'project_id': PROJECT, 'version_number': item['version'],
-                    'name': f'Family Tree {manifest["mod_version"]} for Paper and Spigot' if item['loader'] == 'plugin'
-                    else f'Family Tree {manifest["mod_version"]} for {item["minecraft"]} {item["loader"].capitalize()}',
-                    'changelog': (ROOT / 'docs/releases' / (manifest['mod_version'] + '.md')).read_text(),
-                    'dependencies': item['dependencies'], 'game_versions': item.get('game_versions', [item['minecraft']]),
-                    'version_type': item['release_type'], 'loaders': loaders,
-                    'featured': True, 'file_parts': ['file'], 'primary_file': 'file'}
-                version = api.version(metadata, item['filename'], content)
-            published.append({'version': item['version'], 'id': version['id'], 'sha512': item['sha512']})
-            (args.manifest.parent / 'modrinth-published.json').write_text(json.dumps(published, indent=2) + '\n')
-            print('Verified Modrinth version:', item['version'], version['id'])
+        publish_versions(api, args.manifest, args.quilt)
     if args.media:
         sync_gallery(api, published_media(args.media), args.prune_gallery)
     if args.fix_archive:

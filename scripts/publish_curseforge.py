@@ -1,13 +1,12 @@
 """Upload verified release jars to CurseForge with the local upload token."""
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import urllib.error
 import urllib.request
-import uuid
 
-ROOT = Path(__file__).resolve().parents[1]
+from publish_common import USER_AGENT, changelog, lists_quilt, multipart, required_secret, verified_jar
+
 PROJECT = 1718788
 API = 'https://minecraft.curseforge.com/api/'
 LOADERS = {'fabric': 'Fabric', 'neoforge': 'NeoForge', 'forge': 'Forge'}
@@ -20,15 +19,12 @@ def java_for(minecraft):
 
 
 class CurseForge:
-    def __init__(self):
-        values = dict(line.split('=', 1) for line in (ROOT / '.env').read_text().splitlines()
-                      if '=' in line and not line.lstrip().startswith('#'))
-        self.token = values['CURSEFORGE_TOKEN'].strip().strip('"').strip("'")
+    def __init__(self, token):
+        self.token = token
 
     def request(self, method, path, data=None, content_type='application/json'):
         request = urllib.request.Request(API + path, data=data, method=method,
-            headers={'X-Api-Token': self.token, 'User-Agent': 'kharitonov-egor/family_tree-publisher',
-                     'Content-Type': content_type})
+            headers={'X-Api-Token': self.token, 'User-Agent': USER_AGENT, 'Content-Type': content_type})
         try:
             with urllib.request.urlopen(request, timeout=120) as response:
                 return json.loads(response.read())
@@ -46,14 +42,8 @@ class CurseForge:
         return ids
 
     def upload(self, metadata, filename, content):
-        boundary = 'familytree-' + uuid.uuid4().hex
-        body = (f'--{boundary}\r\nContent-Disposition: form-data; name="metadata"\r\n'
-                'Content-Type: application/json\r\n\r\n').encode() + json.dumps(metadata).encode() + b'\r\n'
-        body += (f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{filename}"\r\n'
-                 'Content-Type: application/java-archive\r\n\r\n').encode() + content
-        body += f'\r\n--{boundary}--\r\n'.encode()
-        return self.request('POST', f'projects/{PROJECT}/upload-file', body,
-                            f'multipart/form-data; boundary={boundary}')
+        return self.request('POST', f'projects/{PROJECT}/upload-file',
+                            *multipart('metadata', metadata, 'file', filename, content))
 
 
 def game_version(ids, name):
@@ -76,47 +66,69 @@ def published_files(record, first_upload):
     return []
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--manifest', type=Path, required=True)
-    parser.add_argument('--quilt', action='store_true', help='Also tag Fabric files as Quilt-compatible')
-    parser.add_argument('--first-upload', action='store_true',
-                        help="Upload a version that has no curseforge-published.json yet. Check the project's Files "
-                             'page first: the upload token cannot list files, so this script cannot see uploads '
-                             'made by hand.')
-    args = parser.parse_args()
-    record = args.manifest.parent / 'curseforge-published.json'
-    published = published_files(record, args.first_upload)
-    api = CurseForge()
-    ids = api.version_ids()
-    manifest = json.loads(args.manifest.read_text())
-    changelog = (ROOT / 'docs/releases' / (manifest['mod_version'] + '.md')).read_text()
-    done = {item['version'] for item in published}
+def file_metadata(ids, manifest, item, quilt):
+    loaders = [LOADERS[item['loader']]] + (['Quilt'] if lists_quilt(item, quilt) else [])
+    versions = [game_version(ids, name) for name in item.get('game_versions', [item['minecraft']])]
+    versions += [ids[('java', java_for(item['minecraft']))], ids[('environment', 'Client')],
+                 ids[('environment', 'Server')]]
+    versions += [ids[('modloader', loader)] for loader in loaders]
+    metadata = {'changelog': changelog(manifest), 'changelogType': 'markdown',
+                'displayName': f'Family Tree {manifest["mod_version"]} for {item["minecraft"]} '
+                               + LOADERS[item['loader']],
+                'gameVersions': versions, 'releaseType': item['release_type']}
+    if item['loader'] == 'fabric':
+        metadata['relations'] = {'projects': [{'slug': 'fabric-api', 'type': 'requiredDependency'}]}
+    return metadata
+
+
+def upload_files(api, manifest_path, quilt, first_upload, publish=True):
+    """Uploads the mod jars the local record lacks. Without publish it uploads nothing and writes no record, and
+    without an api it also skips resolving CurseForge's tag IDs, which needs the token. Returns each version with
+    'present', 'uploaded', or 'pending'."""
+    record = manifest_path.parent / 'curseforge-published.json'
+    published = published_files(record, first_upload)
+    manifest = json.loads(manifest_path.read_text())
+    ids = api.version_ids() if api else None
+    done = {item['version']: item.get('sha512') for item in published}
+    results = []
     for item in manifest['files']:
         if item['loader'] == 'plugin':
             print('Skipping', item['filename'], '- CurseForge lists Bukkit plugins in a separate project')
             continue
         if item['version'] in done:
+            if done[item['version']] not in (None, item['sha512']):
+                raise SystemExit(f'{record} lists {item["version"]} with another SHA-512. That upload was a '
+                                 'different jar, so bump mod_version instead of uploading this one.')
             print('Already uploaded:', item['version'])
+            results.append((item['version'], 'present'))
             continue
-        path = args.manifest.parent / item['filename']
-        content = path.read_bytes()
-        assert hashlib.sha512(content).hexdigest() == item['sha512'], 'Release file changed after verification'
-        loaders = [LOADERS[item['loader']]] + (['Quilt'] if args.quilt and item['loader'] == 'fabric' else [])
-        versions = [game_version(ids, name) for name in item.get('game_versions', [item['minecraft']])]
-        versions += [ids[('java', java_for(item['minecraft']))], ids[('environment', 'Client')],
-                     ids[('environment', 'Server')]]
-        versions += [ids[('modloader', loader)] for loader in loaders]
-        metadata = {'changelog': changelog, 'changelogType': 'markdown',
-                    'displayName': f'Family Tree {manifest["mod_version"]} for {item["minecraft"]} '
-                                   + LOADERS[item['loader']],
-                    'gameVersions': versions, 'releaseType': item['release_type']}
-        if item['loader'] == 'fabric':
-            metadata['relations'] = {'projects': [{'slug': 'fabric-api', 'type': 'requiredDependency'}]}
+        content = verified_jar(manifest_path, item)
+        metadata = file_metadata(ids, manifest, item, quilt) if ids else None
+        if not publish:
+            print('Would upload to CurseForge:', item['version'])
+            results.append((item['version'], 'pending'))
+            continue
         result = api.upload(metadata, item['filename'], content)
         published.append({'version': item['version'], 'id': result['id'], 'sha512': item['sha512']})
         record.write_text(json.dumps(published, indent=2) + '\n')
         print('Uploaded to CurseForge:', item['version'], result['id'])
+        results.append((item['version'], 'uploaded'))
+    return results
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--manifest', type=Path, required=True)
+    parser.add_argument('--quilt', action='store_true',
+                        help='Also tag Fabric files as Quilt-compatible, except the targets in '
+                             'release_manifest.NO_QUILT')
+    parser.add_argument('--first-upload', action='store_true',
+                        help="Upload a version that has no curseforge-published.json yet. Check the project's Files "
+                             'page first: the upload token cannot list files, so this script cannot see uploads '
+                             'made by hand.')
+    args = parser.parse_args()
+    published_files(args.manifest.parent / 'curseforge-published.json', args.first_upload)
+    upload_files(CurseForge(required_secret('CURSEFORGE_TOKEN')), args.manifest, args.quilt, args.first_upload)
 
 
 if __name__ == '__main__':
