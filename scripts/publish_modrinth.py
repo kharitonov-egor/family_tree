@@ -31,8 +31,9 @@ class Modrinth:
                 body = response.read()
                 return json.loads(body) if body else None
         except urllib.error.HTTPError as error:
-            raise RuntimeError(f'Modrinth {method} {path.split("?")[0]} failed with HTTP {error.code}: '
-                               + error.read().decode()[:1000]) from None
+            with error:
+                detail = error.read().decode(errors='replace')[:1000]
+            raise RuntimeError(f'Modrinth {method} {path.split("?")[0]} failed with HTTP {error.code}: {detail}') from None
 
     def version(self, metadata, filename, content):
         return self.request('POST', 'version', *multipart('data', metadata, 'file', filename, content))

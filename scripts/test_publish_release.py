@@ -57,13 +57,19 @@ class FakeWeb:
     def __init__(self):
         self.routes = []
         self.calls = []
+        self.failures = {}
 
     def route(self, method, url, payload, status=200):
         self.routes.insert(0, (method, url, payload, status))
 
+    def raise_on(self, method, url, error):
+        self.failures[(method, url)] = error
+
     def __call__(self, request, timeout=None):
         method, url = request.get_method(), request.full_url
         self.calls.append((method, url, dict(request.header_items()), request.data))
+        if (method, url) in self.failures:
+            raise self.failures[(method, url)]
         for route_method, route_url, payload, status in self.routes:
             if route_method == method and re.fullmatch(route_url, url):
                 if status >= 400:
@@ -80,15 +86,16 @@ class FakeWeb:
         self.route('GET', re.escape(MODRINTH + 'project/CVQKDAe7/version'), list(versions))
         self.route('POST', re.escape(MODRINTH + 'version'), {'id': 'NEWVERSN'})
 
-    def curseforge(self):
+    def curseforge(self, without=(), upload_status=200):
         types = {1: 'minecraft-26-3', 2: 'modloader', 3: 'java', 4: 'environment'}
         names = {10: (1, '26.3'), 20: (2, 'Fabric'), 21: (2, 'NeoForge'), 22: (2, 'Quilt'), 30: (3, 'Java 25'),
                  40: (4, 'Client'), 41: (4, 'Server')}
         self.route('GET', re.escape(CURSEFORGE + 'game/version-types'),
                    [{'id': number, 'slug': slug} for number, slug in types.items()])
         self.route('GET', re.escape(CURSEFORGE + 'game/versions'),
-                   [{'id': number, 'gameVersionTypeID': kind, 'name': name} for number, (kind, name) in names.items()])
-        self.route('POST', re.escape(CURSEFORGE + 'projects/1718788/upload-file'), {'id': 9000})
+                   [{'id': number, 'gameVersionTypeID': kind, 'name': name} for number, (kind, name) in names.items()
+                    if name not in without])
+        self.route('POST', re.escape(CURSEFORGE + 'projects/1718788/upload-file'), {'id': 9000}, upload_status)
 
     def hangar(self, project=True, version=None, can_create=True, paper=('1.20.1', '26.3')):
         self.route('POST', re.escape(HANGAR + 'authenticate?apiKey=' + SECRETS['HANGAR_API_KEY']),
@@ -329,6 +336,13 @@ class HangarVersion(PublisherTest):
         self.assertIn('another Paper file', self.refused('--publish', '--targets', 'hangar'))
         self.assertEqual(self.web.uploads(), [])
 
+    def test_a_version_already_there_is_recorded_under_the_projects_owner(self):
+        self.web.hangar(version=hangar_version(jar(PLUGIN)))
+        self.run_script('--publish', '--targets', 'hangar')
+        self.assertEqual(self.web.uploads(), [])
+        record = json.loads((self.folder / 'hangar-published.json').read_text())
+        self.assertEqual(record[0]['url'], 'https://hangar.papermc.io/Publisher/FamilyTree/versions/' + PLUGIN)
+
     def test_a_paper_version_hangar_lacks_is_refused(self):
         self.web.hangar(paper=('26.3',))
         message = self.refused('--publish', '--targets', 'hangar')
@@ -391,6 +405,52 @@ class CurseForgeFiles(PublisherTest):
         self.web.curseforge()
         self.assertIn('another SHA-512', self.refused('--publish', '--targets', 'curseforge'))
         self.assertEqual(self.web.uploads(), [])
+
+    def test_a_tag_curseforge_lacks_is_named(self):
+        for missing, message in [('Java 25', 'no java tag named Java 25'), ('NeoForge', 'no modloader tag named NeoForge'),
+                                 ('Server', 'no environment tag named Server'),
+                                 ('26.3', 'lists 0 Minecraft versions named 26.3')]:
+            self.web.curseforge(without=[missing])
+            self.assertIn(message, self.refused('--publish', '--targets', 'curseforge', '--first-upload'))
+            self.assertEqual(self.web.uploads(), [])
+
+    def test_an_empty_tag_list_stops_the_upload(self):
+        self.web.curseforge()
+        self.web.route('GET', re.escape(CURSEFORGE + 'game/versions'), [])
+        self.assertIn('Minecraft versions named 26.3', self.refused('--publish', '--targets', 'curseforge', '--first-upload'))
+        self.assertEqual(self.web.uploads(), [])
+
+    def test_a_failed_upload_says_to_check_the_files_page(self):
+        self.record(self.files[0]['sha512'])
+        self.web.curseforge()
+        before = self.snapshot()
+        self.web.route('POST', re.escape(CURSEFORGE + 'projects/1718788/upload-file'), {'errorMessage': 'busy'}, 502)
+        message = self.refused('--publish', '--targets', 'curseforge')
+        self.assertIn(f'did not confirm {NEOFORGE}', message)
+        self.assertIn('HTTP 502', message)
+        self.assertIn('Files page', message)
+        self.assertNotIn(SECRETS['CURSEFORGE_TOKEN'], message)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_a_dropped_connection_gets_the_same_advice(self):
+        self.record(self.files[0]['sha512'])
+        self.web.curseforge()
+        self.web.raise_on('POST', CURSEFORGE + 'projects/1718788/upload-file', TimeoutError('timed out'))
+        self.assertIn('Files page', self.refused('--publish', '--targets', 'curseforge'))
+
+
+class PageSource(unittest.TestCase):
+    """curseforge_description.py and --update-page both resolve these links, so a pasted CDN URL breaks one of them."""
+
+    def test_every_image_is_a_media_key_from_media_json(self):
+        root = Path(__file__).resolve().parents[1]
+        body = (root / 'modrinth_description.md').read_text()
+        keys = {item['key'] for item in json.loads((root / 'docs/media.json').read_text()) if 'hold_until' not in item}
+        images = re.findall(r'!\[[^\]]*\]\(([^)]+)\)', body)
+        self.assertTrue(images)
+        for image in images:
+            self.assertRegex(image, r'^media:[a-z0-9-]+$')
+            self.assertIn(image.removeprefix('media:'), keys)
 
 
 if __name__ == '__main__':

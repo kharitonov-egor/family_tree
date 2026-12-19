@@ -74,12 +74,14 @@ def require_project(api):
         raise SystemExit(f'Hangar has {seen} named {api.project}. Create it first, following "Hangar" in '
                          'docs/distribution.md, or set HANGAR_PROJECT if it has another name. To publish to the '
                          'other platforms now, pass --skip hangar.')
-    print('Hangar project:', project['namespace']['owner'] + '/' + project['namespace']['slug'])
+    namespace = project['namespace']['owner'] + '/' + project['namespace']['slug']
+    print('Hangar project:', namespace)
     if api.jwt:
         query = urllib.parse.urlencode({'permissions': 'create_version', 'project': api.project})
         if not api.request('GET', 'permissions/hasAll?' + query)['result']:
             raise SystemExit(f'HANGAR_API_KEY cannot create versions in {api.project}. Create a key with the '
                              'create_version permission from an account that owns or maintains the project.')
+    return namespace
 
 
 def refuse_other_version(existing, item, content):
@@ -99,7 +101,7 @@ def publish_plugin(api, manifest_path, publish=True):
     if not items:
         print('No plugin jar in', manifest_path)
         return []
-    require_project(api)
+    namespace = require_project(api)
     accepted = paper_versions(api)
     published, results = [], []
     for item in items:
@@ -114,7 +116,7 @@ def publish_plugin(api, manifest_path, publish=True):
                                missing_ok=True)
         if existing:
             refuse_other_version(existing, item, content)
-            url, status = f'https://hangar.papermc.io/{api.project}/versions/{item["version"]}', 'present'
+            url, status = f'https://hangar.papermc.io/{namespace}/versions/{item["version"]}', 'present'
         elif not publish:
             print('Would upload to Hangar:', item['version'], 'for Paper', ', '.join(item['game_versions']))
             results.append((item['version'], 'pending'))

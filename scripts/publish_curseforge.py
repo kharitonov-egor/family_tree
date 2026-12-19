@@ -29,8 +29,9 @@ class CurseForge:
             with urllib.request.urlopen(request, timeout=120) as response:
                 return json.loads(response.read())
         except urllib.error.HTTPError as error:
-            raise RuntimeError(f'CurseForge {method} {path} failed with HTTP {error.code}: '
-                               + error.read().decode()[:1000]) from None
+            with error:
+                detail = error.read().decode(errors='replace')[:1000]
+            raise RuntimeError(f'CurseForge {method} {path} failed with HTTP {error.code}: {detail}') from None
 
     def version_ids(self):
         types = {item['id']: item['slug'] for item in self.request('GET', 'game/version-types')}
@@ -48,8 +49,16 @@ class CurseForge:
 
 def game_version(ids, name):
     matches = [value for (slug, version), value in ids.items() if version == name and slug.startswith('minecraft-')]
-    assert len(matches) == 1, f'Expected one Minecraft version named {name}, found {matches}'
+    if len(matches) != 1:
+        raise SystemExit(f'CurseForge lists {len(matches)} Minecraft versions named {name}, and a file needs exactly '
+                         'one. A new game version can take a few days to appear there.')
     return matches[0]
+
+
+def tag(ids, kind, name):
+    if (kind, name) not in ids:
+        raise SystemExit(f'CurseForge lists no {kind} tag named {name}, so no file was uploaded.')
+    return ids[(kind, name)]
 
 
 def published_files(record, first_upload):
@@ -69,9 +78,9 @@ def published_files(record, first_upload):
 def file_metadata(ids, manifest, item, quilt):
     loaders = [LOADERS[item['loader']]] + (['Quilt'] if lists_quilt(item, quilt) else [])
     versions = [game_version(ids, name) for name in item.get('game_versions', [item['minecraft']])]
-    versions += [ids[('java', java_for(item['minecraft']))], ids[('environment', 'Client')],
-                 ids[('environment', 'Server')]]
-    versions += [ids[('modloader', loader)] for loader in loaders]
+    versions += [tag(ids, 'java', java_for(item['minecraft'])), tag(ids, 'environment', 'Client'),
+                 tag(ids, 'environment', 'Server')]
+    versions += [tag(ids, 'modloader', loader) for loader in loaders]
     metadata = {'changelog': changelog(manifest), 'changelogType': 'markdown',
                 'displayName': f'Family Tree {manifest["mod_version"]} for {item["minecraft"]} '
                                + LOADERS[item['loader']],
@@ -103,12 +112,17 @@ def upload_files(api, manifest_path, quilt, first_upload, publish=True):
             results.append((item['version'], 'present'))
             continue
         content = verified_jar(manifest_path, item)
-        metadata = file_metadata(ids, manifest, item, quilt) if ids else None
+        metadata = file_metadata(ids, manifest, item, quilt) if ids is not None else None
         if not publish:
             print('Would upload to CurseForge:', item['version'])
             results.append((item['version'], 'pending'))
             continue
-        result = api.upload(metadata, item['filename'], content)
+        try:
+            result = api.upload(metadata, item['filename'], content)
+        except (RuntimeError, OSError) as error:
+            raise SystemExit(f'CurseForge did not confirm {item["version"]}: {error}\nThe file may be there anyway. '
+                             f"Check the project's Files page before rerunning. If it is listed, add it to {record} "
+                             'with its file ID first, or the rerun uploads it twice.') from None
         published.append({'version': item['version'], 'id': result['id'], 'sha512': item['sha512']})
         record.write_text(json.dumps(published, indent=2) + '\n')
         print('Uploaded to CurseForge:', item['version'], result['id'])
