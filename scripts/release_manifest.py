@@ -20,6 +20,10 @@ NEOFORGE = {'1.21.1': '21.1.252', '1.21.4': '21.4.161', '1.21.5': '21.5.101', '1
 FORGE = {'1.20.1': '47.1.0'}
 # Earlier patches the Fabric 1.21.8 and 1.21.10 jars ran on. build.gradle declares the same ranges.
 ALSO_RUNS_ON = {'1.21.8': ['1.21.6', '1.21.7'], '1.21.10': ['1.21.9']}
+# Fabric targets Quilt can't load, so --quilt leaves their files alone. Quilt Loader 0.30.2 and 0.31.0-beta.6 report
+# themselves as Fabric Loader 0.19.5, and Fabric API for 26.4 needs 0.20. Remove a target once a Quilt server starts
+# with its jar.
+NO_QUILT = ['26.4']
 # Fabric targets that build a game version set in gradle.properties. A snapshot, pre-release, or release candidate
 # stays out of releases unless --snapshots asks for it. Snapshots then publish as alpha, the others as beta.
 GAME_VERSION_PROPERTIES = {'26.4': 'minecraft_26_4'}
