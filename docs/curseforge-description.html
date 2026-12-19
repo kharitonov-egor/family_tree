@@ -5,6 +5,7 @@
 <h2>Breed better horses</h2>
 <p><img alt="A baby horse's stats beside both parents, with a green triangle for jump and a red one for health" src="https://raw.githubusercontent.com/kharitonov-egor/family_tree/main/docs/media/foal-stats.webp" /></p>
 <p>Every horse shows its speed, jump height, and health. A green ▲ marks a stat higher than both parents, a red ▼ one lower than both. Sort your herd by any stat to pick the next pair. Works for horses, donkeys, mules, llamas, and camels.</p>
+<p>Look at a mount or ride it, and the same stats show in your action bar.</p>
 <h2>Plan the next baby</h2>
 <p><img alt="The breeding planner for two horses: half siblings, each stat's range, and the chance to beat both parents" src="https://raw.githubusercontent.com/kharitonov-egor/family_tree/main/docs/breeding-planner.webp" /></p>
 <p>Pick two animals before you feed them. The planner shows each stat's range, the chance the baby beats both parents, the odds of each color, and how closely the pair is related. <strong>Best pairs</strong> ranks every pair in your herd.</p>
@@ -19,14 +20,24 @@
 <p>Install Family Tree on the server and it saves every player's animals with the world. Players with the mod press <strong>H</strong>. Players without it type <code>/familytree</code> and get chest menus.</p>
 <p>Only an animal's owner or an operator can rename it, change its parents, or locate it. By default players see their own animals. A server can let everyone browse every family, with other players' animals view-only and their coordinates hidden.</p>
 <p>Server owners get a commented settings file, <code>familytree.*</code> permission nodes for LuckPerms, and a plugin for Paper, Purpur, and Spigot. The <a href="https://github.com/kharitonov-egor/family_tree/blob/main/docs/servers.md">server guide</a> lists every setting and node.</p>
+<p>A server can also put pets on BlueMap for owners who opt in, and the plugin adds PlaceholderAPI placeholders for scoreboards and chat. Both are off by default.</p>
 <h2>Also</h2>
 <ul>
 <li>Export any family as a PNG. Exports leave out player names and coordinates.</li>
 <li><strong>Locate pet</strong> puts a pet's coordinates in chat.</li>
 <li>Add parents to pets you tamed before installing the mod.</li>
+<li>New players get an <strong>Example family</strong> of six made-up horses to open and look around.</li>
 <li>Works with Jade, WTHIT, JourneyMap, Xaero's Minimap, and Mod Menu. All optional.</li>
 <li>Machine-translated into 14 languages.</li>
 <li><strong>Send feedback</strong> in the Family Tree screen sends nothing until you press Send.</li>
+</ul>
+<h2>New in 1.5.0</h2>
+<ul>
+<li>Minecraft 26.4 on NeoForge. It's a beta, because NeoForge only has beta builds for 26.4. Fabric and the Paper and Purpur plugin run on 26.4 too.</li>
+<li><code>/familytree appraise off</code> hides the mount stats in your action bar, and <code>/familytree appraise on</code> brings them back. It's for players without the client mod, which has its own setting.</li>
+<li><strong>Show example family</strong> in Settings hides the example horses.</li>
+<li>BlueMap markers passed their checks on Fabric, Paper, and Purpur 26.4, and PlaceholderAPI on Paper and Purpur 26.4. WTHIT tooltips work on Fabric 26.4 again.</li>
+<li>An optional <a href="https://github.com/kharitonov-egor/family_tree/blob/main/docs/breeding-rules.md#example-pack-for-wilder-wild">example data pack</a> gives the planner the calf odds for Wilder Wild's mooblooms on Minecraft 26.1 to 26.3.</li>
 </ul>
 <h2>Versions</h2>
 <table>
@@ -39,11 +50,11 @@
 <tbody>
 <tr>
 <td>Fabric or Quilt, with Fabric API</td>
-<td>1.20.1, 1.21.1, 1.21.4 to 1.21.11, 26.1.1 to 26.3</td>
+<td>1.20.1, 1.21.1, 1.21.4 to 1.21.11, 26.1.1 to 26.4</td>
 </tr>
 <tr>
 <td>NeoForge</td>
-<td>1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.2, 26.3 beta</td>
+<td>1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.2, 26.3 beta, 26.4 beta</td>
 </tr>
 <tr>
 <td>Forge</td>
@@ -51,9 +62,12 @@
 </tr>
 <tr>
 <td>Paper, Purpur, or Spigot plugin</td>
-<td>1.20.1 to 26.3</td>
+<td>1.20.1 to 26.4</td>
 </tr>
 </tbody>
 </table>
+<p>Quilt can't load the 26.4 file yet. The plugin hasn't been tested on Spigot 26.4.</p>
 <p>Use the same Family Tree version on the server and on modded clients.</p>
-<p><a href="https://github.com/kharitonov-egor/family_tree/blob/main/docs/commands.md">Commands</a> · <a href="https://github.com/kharitonov-egor/family_tree/blob/v1.4.0/docs/releases/1.4.0.md">Release notes</a> · <a href="https://github.com/kharitonov-egor/family_tree/issues">Report a bug</a> · <a href="https://github.com/kharitonov-egor/family_tree">Source</a> · MIT licensed</p>
+<h2>AI disclosure</h2>
+<p>AI coding assistants, mainly Claude, wrote most of Family Tree's code, directed by the author. Releases pass automated tests on every supported Minecraft version, and checks in real clients and on real servers, before they go out.</p>
+<p><a href="https://github.com/kharitonov-egor/family_tree/blob/main/docs/commands.md">Commands</a> · <a href="https://github.com/kharitonov-egor/family_tree/releases/tag/v1.5.0">Release notes</a> · <a href="https://github.com/kharitonov-egor/family_tree/issues">Report a bug</a> · <a href="https://github.com/kharitonov-egor/family_tree">Source</a> · MIT licensed</p>

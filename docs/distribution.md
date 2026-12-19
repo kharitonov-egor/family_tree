@@ -39,6 +39,8 @@ A dry run works with no secrets set and says which checks it skipped. With them 
 
 Nothing needs creating. Each jar becomes one version of project `CVQKDAe7`, and the plugin version lists the Paper, Spigot, and Purpur loaders. `scripts/publish_modrinth.py` still updates the page, gallery, and icon.
 
+`--update-page` replaces the live page body with `modrinth_description.md`, so that file must match the live page before every run. Anything edited on the site and never copied back is deleted. To check, fetch `body` from `https://api.modrinth.com/v2/project/familytree` and compare it with the file. The two differ only in the six image links, where the file has `media:<key>` and the live body has that gallery item's CDN URL. Keep the keys in the file, because `scripts/curseforge_description.py` turns them into GitHub links for `docs/curseforge-description.md`. On December 19, 2026 the file was synced to the live 1.5.0 page, and the CurseForge copies were regenerated from it.
+
 ### CurseForge
 
 The mod jars go to project `1718788`. The plugin stays off it because CurseForge lists Bukkit plugins in a separate project. The upload token can't list a project's files, so the script knows only the uploads in `curseforge-published.json`. For a version with no record yet, check the project's Files page, then pass `--first-upload`. Drop the flag on a retry. Files go public after CurseForge's review, and the description still has to be pasted by hand.
