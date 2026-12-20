@@ -323,6 +323,9 @@ public final class SmokeChecks {
                 "A framed tree hung past the top of its wall");
         require(FramedTrees.hang(world, clicked, face, data, "en_us", pos -> !pos.equals(clicked)).isEmpty(),
                 "A framed tree hung where a block is protected");
+        BlockPos neighbor = new BlockPos(7, 81, 11);
+        require(FramedTrees.hang(world, new BlockPos(9, 82, 11), face, data, "en_us", pos -> !pos.equals(neighbor)).isEmpty(),
+                "A framed tree moved onto a protected block");
         BlockPos torch = new BlockPos(7, 81, 11);
         world.setBlockAndUpdate(torch, Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, face));
         require(FramedTrees.hang(world, new BlockPos(9, 82, 11), face, data, "en_us", pos -> true).isEmpty(),
