@@ -238,8 +238,8 @@ The facts below come from the mod's class files and from `data get entity` on li
 - Taming a horse goes through SWEM's `tameWithName(GameProfile)`, which sets the owner and then calls Minecraft's `setTamed(true)`. Family Tree hooked only `tameWithName(Player)`.
 - SWEM 1.6 saves the coat and both parents in the entity's `Behaviors` list, as `swem:coat` and `swem:lineage`. SWEM 7 saves them under `neoforge:attachments`, in `swcore:components`, as `swcore:coat`, `swcore:lineage/sire`, and `swcore:lineage/dam`.
 - A foal has a foal coat such as `swem:foal_chestnut_2_arishant`, and SWEM replaces it when the foal grows up.
-- A SWEM 7 horse bred from two horses with genes has `swcore:coat` set to `swcore:none`. SWEM works its colour name out of the genes each time it draws the horse and saves it nowhere.
-- SWEM rewrites the movement speed attribute for the horse's current gait, so the attribute says nothing about the horse.
+- A SWEM 7 horse bred from two horses with genes has `swcore:coat` set to `swcore:none`. SWEM works its color name out of the genes each time it draws the horse and saves it nowhere.
+- SWEM rewrites the movement speed attribute for the horse's current gait and changes jump and health with training, so those attributes aren't inherited stats.
 
 ### Family Tree 1.5.0
 
@@ -286,7 +286,7 @@ The SWEM runner fences a pen and summons Onyx, a black stallion, and Hazel, a ch
 
 Both lines passed. With the same runner and main's code, the run fails at "SWEM's own taming did not record the horse", and its screenshots show a foal alone in generation 1, white previews, and "1.8 b/s".
 
-With SWEM 1.6 the browser, tree, and export draw each horse in its coat. The export cuts a long coat name short, as in "Foal chestnut 2 a…". `ModdedTraits.apply` sets the coat on the preview entity through SWEM's public `CoatBehavior.COAT` data value, found by reflection. A preview of a foal coat uses the adult model, because a baby preview scaled by its bounding box showed only the legs.
+With SWEM 1.6 the browser, tree, and export draw each horse in its coat. The export cuts a long coat name short, as in "Foal chestnut 2 a...". `ModdedTraits.apply` sets the coat on the preview entity through SWEM's public `CoatBehavior.COAT` data value, found by reflection. A preview of a foal coat uses the adult model, because a baby preview scaled by its bounding box showed only the legs.
 
 ### Release jar in a real Forge client
 
@@ -310,11 +310,11 @@ A mod with its own horse entity shows a coat only when Family Tree knows where t
 
 ### What doesn't work
 
-- SWEM 7 horses with genes show no coat text, and every SWEM 7 preview is the mod's default white horse. SWEM 7 has no coat data value to set, and its colour comes from code that only its own classes can run. Foal coats and named coats such as "Mr ed" still show as text.
+- SWEM 7 horses with genes show no coat text, and every SWEM 7 preview is the mod's default white horse. SWEM 7 has no coat data value to set, and its color comes from code that only its own classes can run. Foal coats and named coats such as "Mr ed" still show as text.
 - SWEM coat names come from the coat's ID, so a foal shows "Foal chestnut 2 arishant". SWEM has no translation keys for its coats.
 - SWEM stats aren't recorded, so a SWEM horse gets no appraisal line and the planner has no stat ranges for it. The planner predicts no coat either.
 - A foal whose sire and dam both have no record isn't recorded until someone tames or names it.
-- A Realistic Horse Genetics or Livestock Overhaul horse shows its model without a coat.
+- A Realistic Horse Genetics or Livestock Overhaul horse shows its default model without coat text.
 
 ## Optional integrations
 

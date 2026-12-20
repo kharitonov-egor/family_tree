@@ -16,8 +16,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /**
  * Coat and parents of an animal whose mod keeps them in its own saved data. Star Worm Equestrian and Realistic
  * Horse Genetics spawn the foal themselves after a pregnancy, so Minecraft's breeding method never finishes,
- * and SWEM's coats are not Minecraft variants. Their horses carry both in their NBT, which is read here without
- * the mods' classes.
+ * and SWEM's coats are not Minecraft variants. Their horses carry this data in NBT, read here without the mods'
+ * classes.
  */
 public final class ModdedTraits {
     private static final int LONGEST_VARIANT = 128;
@@ -50,9 +50,10 @@ public final class ModdedTraits {
     }
 
     public static Traits read(Entity entity) {
-        if (!reads(PetFilter.species(entity))) return null;
+        String species = PetFilter.species(entity);
+        if (!reads(species)) return null;
         CompoundTag saved = saved(entity);
-        return saved == null ? null : parse(PetFilter.species(entity), saved);
+        return saved == null ? null : parse(species, saved);
     }
 
     /**
@@ -76,8 +77,9 @@ public final class ModdedTraits {
         for (Tag entry : behaviors) {
             if (!(entry instanceof CompoundTag behavior)) continue;
             String id = text(behavior.get("Id"));
-            if ("swem:coat".equals(id)) coat = variant(behavior.get("Coat"));
-            if ("swem:lineage".equals(id) && behavior.get("Data") instanceof CompoundTag lineage) {
+            if ("swem:coat".equals(id)) {
+                coat = variant(behavior.get("Coat"));
+            } else if ("swem:lineage".equals(id) && behavior.get("Data") instanceof CompoundTag lineage) {
                 sire = id(lineage.get("Sire"));
                 dam = id(lineage.get("Dam"));
             }
@@ -92,7 +94,7 @@ public final class ModdedTraits {
      */
     @SuppressWarnings("unchecked")
     public static boolean apply(Entity entity, String variant) {
-        if (variant == null || !reads(PetFilter.species(entity))) return false;
+        if (variant == null || !VariantRules.SWEM_HORSES.contains(PetFilter.species(entity))) return false;
         try {
             Object behavior = entity.getClass().getMethod("getCoatBehavior").invoke(entity);
             Object coat = behavior.getClass().getField("COAT").get(null);
