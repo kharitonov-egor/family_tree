@@ -159,10 +159,19 @@ public final class FramedTrees {
             ItemFrame frame = new GlowItemFrame(level, pos, face);
             if (!allowed.test(pos) || !frame.survives()) return List.of();
             if (shifted && (!level.getBlockState(wall).isFaceSturdy(level, wall, face) || !level.getBlockState(pos).isAir()
-                    || !level.getEntities(frame, frame.getBoundingBox()).isEmpty())) return List.of();
+                    || !level.getEntities(frame, filledFrameBox(frame, pos, face)).isEmpty())) return List.of();
             frames.add(frame);
         }
         return frames;
+    }
+
+    /** An empty frame's box is smaller than the map it will hold, so check the whole block face at the frame's depth. */
+    private static AABB filledFrameBox(ItemFrame frame, BlockPos pos, Direction face) {
+        AABB depth = frame.getBoundingBox(), block = new AABB(pos);
+        Direction.Axis axis = face.getAxis();
+        return new AABB(axis == Direction.Axis.X ? depth.minX : block.minX, axis == Direction.Axis.Y ? depth.minY : block.minY,
+                axis == Direction.Axis.Z ? depth.minZ : block.minZ, axis == Direction.Axis.X ? depth.maxX : block.maxX,
+                axis == Direction.Axis.Y ? depth.maxY : block.maxY, axis == Direction.Axis.Z ? depth.maxZ : block.maxZ);
     }
 
     /**

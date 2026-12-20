@@ -334,6 +334,12 @@ public final class SmokeChecks {
         require(FramedTrees.hang(world, new BlockPos(9, 82, 11), face, data, "en_us", pos -> true).isEmpty(),
                 "A framed tree moved over an armor stand");
         stand.discard();
+        ArmorStand edge = new ArmorStand(world, 6.85, 81.0, 11.25);
+        edge.setNoGravity(true);
+        world.addFreshEntity(edge);
+        require(FramedTrees.hang(world, new BlockPos(9, 82, 11), face, data, "en_us", pos -> true).isEmpty(),
+                "A framed tree moved over the edge of an armor stand that its maps would cover");
+        edge.discard();
         List<ItemFrame> shifted = FramedTrees.hang(world, new BlockPos(9, 82, 11), face, data, "en_us", pos -> true);
         require(shifted.size() == 6 && shifted.get(0).getPos().equals(new BlockPos(7, 82, 11))
                 && shifted.get(5).getPos().equals(new BlockPos(9, 81, 11)),
