@@ -104,6 +104,23 @@ class BrowserLayoutTest {
     }
 
     @Test
+    void compactWidthsCycleTheStatusWhateverTheHeight() {
+        BrowserLayout.Widths oneWolf = widths(ENGLISH, new String[0], new String[]{"Wolf"});
+        BrowserLayout.Widths noSortOrScope = new BrowserLayout.Widths(oneWolf.title(), oneWolf.planner(), oneWolf.discover(),
+                oneWolf.filters(), oneWolf.statusCycle(), 0, 0, oneWolf.settings(), oneWolf.help(), oneWolf.refresh(),
+                oneWolf.more(), oneWolf.tabs(), oneWolf.tabCycle(), oneWolf.speciesLabel(), oneWolf.species());
+        for (int[] size : new int[][]{{400, 250}, {400, 1000}, {320, 900}}) {
+            BrowserLayout.Plan plan = BrowserLayout.plan(noSortOrScope, size[0], size[1]);
+            assertTrue(plan.statusCycle(), size[0] + "x" + size[1]);
+            assertNotNull(plan.slot("status"));
+            assertNull(plan.slot("filter0"));
+        }
+        BrowserLayout.Plan wide = BrowserLayout.plan(noSortOrScope, 800, 500);
+        assertFalse(wide.statusCycle());
+        assertNotNull(wide.slot("filter0"));
+    }
+
+    @Test
     void anEmptyHistoryKeepsFindExistingPetsInTheHeader() {
         for (int[] size : SIZES) {
             BrowserLayout.Plan plan = BrowserLayout.plan(widths(ENGLISH, new String[0], new String[0]), size[0], size[1]);

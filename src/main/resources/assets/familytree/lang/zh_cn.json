@@ -5,7 +5,7 @@
   "familytree.screen.view.title": "%s的家谱",
   "familytree.screen.loading": "正在加载家谱数据…",
   "familytree.screen.empty": "还没有记录任何动物。到你的宠物附近，然后选择“查找现有宠物”。在你关联之前，它们的父母都是未知的。",
-  "familytree.onboarding.parents": "你原有宠物的父母是未知的。打开一只宠物并选择“添加父母”来记录。",
+  "familytree.onboarding.parents": "你原有动物的父母是未知的。打开一只动物并选择“添加父母”来记录。",
   "familytree.example.row": "示例家族",
   "familytree.example.badge": "示例",
   "familytree.example.subtitle": "虚构的三代六匹马。",

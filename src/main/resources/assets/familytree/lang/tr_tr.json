@@ -5,7 +5,7 @@
   "familytree.screen.view.title": "Family Tree: %s",
   "familytree.screen.loading": "Soy verileri yükleniyor...",
   "familytree.screen.empty": "Henüz izlenen hayvan yok. Evcil hayvanlarınızın yanına gidip Hayvanları Bul düğmesine basın. Siz bağlayana kadar ebeveynleri bilinmez.",
-  "familytree.onboarding.parents": "Önceden sahip olduğunuz evcil hayvanların ebeveynleri bilinmiyor. Bir hayvanı açın ve kaydetmek için Ebeveyn Ekle'yi seçin.",
+  "familytree.onboarding.parents": "Önceden sahip olduğunuz hayvanların ebeveynleri bilinmiyor. Bir hayvanı açın ve kaydetmek için Ebeveyn Ekle'yi seçin.",
   "familytree.example.row": "Örnek aile",
   "familytree.example.badge": "Örnek",
   "familytree.example.subtitle": "Üç nesilden altı hayali at.",

@@ -5,7 +5,7 @@
   "familytree.screen.view.title": "Stammbaum von %s",
   "familytree.screen.loading": "Abstammungsdaten werden geladen …",
   "familytree.screen.empty": "Noch keine Tiere erfasst. Besuche deine Haustiere und wähle „Haustiere finden“. Ihre Eltern bleiben unbekannt, bis du sie verknüpfst.",
-  "familytree.onboarding.parents": "Die Eltern deiner bisherigen Haustiere sind unbekannt. Öffne ein Haustier und wähle „Eltern hinzufügen“, um sie einzutragen.",
+  "familytree.onboarding.parents": "Die Eltern deiner bisherigen Tiere sind unbekannt. Öffne ein Tier und wähle „Eltern hinzufügen“, um sie einzutragen.",
   "familytree.example.row": "Beispielfamilie",
   "familytree.example.badge": "Beispiel",
   "familytree.example.subtitle": "Sechs erfundene Pferde über drei Generationen.",

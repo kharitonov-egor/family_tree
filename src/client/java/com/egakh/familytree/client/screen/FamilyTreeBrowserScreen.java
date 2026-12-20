@@ -86,6 +86,7 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
     private HeaderFlow.Slot currentTabSlot;
     private int navTop = -1;
     private boolean titleCentered;
+    private boolean searchHadFocus;
     private int speciesOffset;
     private int discoveryTicks;
     private boolean loadingFailed;
@@ -172,7 +173,7 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
         var server = this.minecraft.getSingleplayerServer();
         if (server == null || server.isPublished()) return true;
         UUID viewer = this.minecraft.player.getUUID();
-        return snapshot.records().stream().anyMatch(record -> !viewer.equals(record.ownerId()));
+        return snapshot.records().stream().anyMatch(record -> record.ownerId() != null && !viewer.equals(record.ownerId()));
     }
 
     Component sortLabel() { return sortLabel(sort); }
@@ -189,6 +190,7 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
     }
 
     private void relayout() {
+        searchHadFocus = search != null && search.isFocused();
         rebuildWidgets();
     }
 
@@ -236,14 +238,13 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
         titleCentered = !plan.titleSlots().isEmpty();
 
         HeaderFlow.Slot slot = plan.slot("search");
-        boolean searchFocused = search != null && search.isFocused();
+        boolean searchFocused = searchHadFocus || (search != null && search.isFocused());
         String previousSearch = search == null ? "" : search.getValue();
         this.search = new EditBox(this.font, slot.x(), slot.y(), slot.width(), 18,
                 Component.translatable("familytree.screen.search"));
         this.search.setMaxLength(64);
         this.search.setValue(previousSearch);
         this.search.setResponder(s -> { scroll = 0; recompute(); });
-        this.search.setHint(Component.translatable("familytree.screen.search"));
         this.addRenderableWidget(this.search);
         if (searchFocused) this.setInitialFocus(this.search);
 
@@ -470,10 +471,11 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float delta) {
+        searchHadFocus = search != null && search.isFocused();
         super.extractRenderState(gfx, mouseX, mouseY, delta);
         drawTitle(gfx);
         drawNavigation(gfx);
-        drawFocusedHint(gfx);
+        drawSearchHint(gfx);
 
         int listBottom = this.height - 16;
         int listLeft = 16;
@@ -552,11 +554,12 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
                     speciesLabelSlot.y() + 5, SPECIES_LABEL);
     }
 
-    /** The game hides a box's hint once it has focus; the browser keeps it until the player types. */
-    private void drawFocusedHint(GuiGraphicsExtractor gfx) {
-        if (search == null || !search.isFocused() || !search.getValue().isEmpty()) return;
-        String hint = trimToWidth(Component.translatable("familytree.screen.search").getString(), search.getWidth() - 12);
-        gfx.text(this.font, hint, search.getX() + 4 + this.font.width("_"), search.getY() + 5, HINT_COLOR);
+    /** The game's own hint hides once the box has focus and isn't trimmed to it; this one stays until the player types. */
+    private void drawSearchHint(GuiGraphicsExtractor gfx) {
+        if (search == null || !search.getValue().isEmpty()) return;
+        int cursor = search.isFocused() ? this.font.width("_") : 0;
+        String hint = trimToWidth(Component.translatable("familytree.screen.search").getString(), search.getWidth() - 8 - cursor);
+        gfx.text(this.font, hint, search.getX() + 4 + cursor, search.getY() + 5, HINT_COLOR);
     }
 
     /** The key that opens Family Tree closes it too, unless the player is typing a search. */

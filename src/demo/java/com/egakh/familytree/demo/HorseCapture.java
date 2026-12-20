@@ -286,6 +286,7 @@ public final class HorseCapture {
         try {
             runner.press(DemoClient.tr("familytree.screen.sort", DemoClient.tr("familytree.screen.sort.name")));
         } catch (AssertionError movedIntoMore) {
+            if (!movedIntoMore.getMessage().startsWith("Missing button")) throw movedIntoMore;
             var cycle = FamilyTreeBrowserScreen.class.getDeclaredMethod("cycleSort");
             cycle.setAccessible(true);
             cycle.invoke(browser);

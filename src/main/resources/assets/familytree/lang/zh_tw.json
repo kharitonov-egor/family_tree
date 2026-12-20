@@ -5,7 +5,7 @@
   "familytree.screen.view.title": "%s 的家譜",
   "familytree.screen.loading": "正在載入家譜資料...",
   "familytree.screen.empty": "還沒有記錄任何動物。請到你的寵物附近，然後選擇「尋找現有寵物」。在你連結之前，牠們的父母都會是未知。",
-  "familytree.onboarding.parents": "你原有寵物的父母都是未知的。打開一隻寵物並選擇「新增父母」來記錄。",
+  "familytree.onboarding.parents": "你原有動物的父母都是未知的。打開一隻動物並選擇「新增父母」來記錄。",
   "familytree.example.row": "範例家族",
   "familytree.example.badge": "範例",
   "familytree.example.subtitle": "虛構的三代六匹馬。",

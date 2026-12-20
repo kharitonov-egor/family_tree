@@ -5,7 +5,7 @@
   "familytree.screen.view.title": "Árvore genealógica de %s",
   "familytree.screen.loading": "Carregando dados da linhagem...",
   "familytree.screen.empty": "Ainda não há animais registrados. Visite seus pets e escolha Encontrar pets. Os pais deles ficam desconhecidos até você vinculá-los.",
-  "familytree.onboarding.parents": "Os pais dos pets que você já tinha são desconhecidos. Abra um pet e escolha Adicionar pais para registrá-los.",
+  "familytree.onboarding.parents": "Os pais dos animais que você já tinha são desconhecidos. Abra um animal e escolha Adicionar pais para registrá-los.",
   "familytree.example.row": "Família de exemplo",
   "familytree.example.badge": "Exemplo",
   "familytree.example.subtitle": "Seis cavalos inventados em três gerações.",

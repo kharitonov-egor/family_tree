@@ -99,6 +99,7 @@ public final class DemoClient {
                     throw new AssertionError("Server snapshot did not reach the browser");
                 try { press(tr("familytree.discover.button")); }
                 catch (AssertionError movedIntoMore) {
+                    if (!movedIntoMore.getMessage().startsWith("Missing button")) throw movedIntoMore;
                     var discover = FamilyTreeBrowserScreen.class.getDeclaredMethod("discover");
                     discover.setAccessible(true);
                     discover.invoke(browser);

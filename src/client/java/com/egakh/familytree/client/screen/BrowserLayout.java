@@ -7,9 +7,10 @@ import java.util.List;
 
 /**
  * Lays out the browser header. Settings, Getting started, and Refresh sit in the title row when they fit beside the
- * title. Search and filters come next, then the tabs and species trees on rows of their own. When the header leaves
- * fewer than three list rows, the species row first shares a row with the tabs, then the status buttons become one
- * button, then the less used buttons fold into a More button, followed by Sort and Showing, then Find existing pets,
+ * title. Search and filters come next, then the tabs and species trees on rows of their own. When search, Find
+ * existing pets, the filters, Sort, and Showing can't share one row, the status buttons become one button that cycles.
+ * When the header leaves fewer than three list rows, the species row first shares a row with the tabs, then the status
+ * buttons become one button, then the less used buttons fold into a More button, followed by Sort and Showing, then Find existing pets,
  * and last the tabs become one button that cycles through them.
  */
 final class BrowserLayout {
@@ -55,7 +56,7 @@ final class BrowserLayout {
 
     private static Plan attempt(Widths widths, int width, int stage) {
         int left = MARGIN, right = width - MARGIN;
-        boolean statusCycle = stage >= 2;
+        boolean statusCycle = stage >= 2 || compact(widths, right - left);
         List<HeaderFlow.Slot> titleSlots = titleRow(widths, width);
         List<String> inMore = new ArrayList<>();
         if (stage >= 3 && titleSlots.isEmpty()) inMore.addAll(List.of("settings", "help", "refresh"));
@@ -95,6 +96,13 @@ final class BrowserLayout {
         }
         HeaderFlow.Result flow = HeaderFlow.place(items, left, right, TOP);
         return new Plan(flow, titleSlots, statusCycle, List.copyOf(inMore), tabCycle, flow.bottom(TOP));
+    }
+
+    static boolean compact(Widths widths, int room) {
+        int used = Math.max(SEARCH_MIN, room * 2 / 5) + widths.discover() + widths.sort() + widths.scope();
+        int controls = 2 + (widths.sort() > 0 ? 1 : 0) + (widths.scope() > 0 ? 1 : 0);
+        for (int filter : widths.filters()) { used += filter; controls++; }
+        return used + (controls - 1) * HeaderFlow.GAP > room;
     }
 
     /** Settings, Getting started, and Refresh left of the centered title, or nothing when they would touch it. */
