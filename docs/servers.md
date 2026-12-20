@@ -135,7 +135,7 @@ Family Tree keeps the list of players who turned the line off at `familytree-app
 
 ## Framed family trees
 
-A player with the client mod clicks **Frame** in a tree and gets one item, a map that shows the whole picture. Using it on a wall hangs the tree as a grid of item frames with one map each, up to 8 wide and 6 tall. Punching any of them takes the whole tree down as the same item. So does anything else that knocks one frame off: a broken wall, a piston, or an explosion. With the `doEntityDrops` game rule off the tree comes down and drops nothing, as any item frame does.
+A player with the client mod clicks **Frame** in a tree and gets one item, a map that shows the whole picture. Using it on a wall hangs the tree as a grid of item frames with one map each, up to 8 wide and 6 tall. Punching any of them takes the whole tree down as the same item. So does anything else that knocks one frame off: a broken wall, a piston, or an explosion. With the `doEntityDrops` game rule off the tree comes down and drops nothing, as any item frame does. A survival player with a full inventory finds the new item at their feet. A full creative inventory deletes any item it is given, so there the tree takes the player's hand and the server throws the item it replaced in front of them.
 
 The frames and maps are vanilla. Players without the mod see the tree, can hang one they were given, and can take it down. Nothing about it goes into `familytree.dat`. The world saves each map as `data/map_<number>.dat`, like a map a player locked on a cartography table, plus one more for the picture on the item. A 4 by 3 tree uses 13 map numbers. Maps stay in the world after the tree is gone, as vanilla maps do.
 

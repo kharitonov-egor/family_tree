@@ -21,6 +21,7 @@ import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -134,10 +135,21 @@ public final class FrameCapture {
             if (server.submit(() -> carriedKit(player) != null || emptyMaps(player) != EMPTY_MAPS - maps).get())
                 throw new AssertionError("A refused framed tree still gave an item or took maps");
             runner.capture(client, "frame-09-needs-maps.png");
+            server.submit(() -> fillCreativeInventory(player)).get();
+        }
+        if (at == 400) runner.press(DemoClient.tr("familytree.frame.button"));
+        if (at > 400 && at % 5 == 0) {
+            ServerPlayer player = server.getPlayerList().getPlayer(id);
+            if (!server.submit(() -> holdsKit(player)).get()) {
+                if (at > 520) throw new AssertionError("A creative player with a full inventory got no framed tree. Status: " + status());
+                return;
+            }
+            server.submit(() -> requireReplacedItemThrown(server)).get();
+            runner.capture(client, "frame-10-creative-full-inventory.png");
             Files.writeString(client.gameDirectory.toPath().resolve("demo-result.txt"), "PASS: Frame button; upload of " + maps
                     + " maps (" + kit.columns() + " by " + kit.rows() + "); empty maps paid in survival; item use hangs the tree;"
                     + " right click turns no tile and uses no item; a punch takes the whole tree down as one item; the item hangs again;"
-                    + " a second tree without enough maps is refused\n");
+                    + " a second tree without enough maps is refused; a creative player with a full inventory gets the tree in the hand\n");
             client.stop();
         }
     }
@@ -211,6 +223,28 @@ public final class FrameCapture {
             if (stack.is(Items.MAP)) count += stack.getCount();
         }
         return count;
+    }
+
+    private static Void fillCreativeInventory(ServerPlayer player) {
+        player.setGameMode(GameType.CREATIVE);
+        for (int slot = 0; slot < 36; slot++) player.getInventory().setItem(slot, new ItemStack(Items.STONE, 64));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND));
+        if (player.getInventory().getFreeSlot() >= 0) throw new AssertionError("The staged inventory still has a free slot");
+        return null;
+    }
+
+    private static boolean holdsKit(ServerPlayer player) {
+        FrameData held = FramedTreeItems.read(player.getMainHandItem());
+        return held != null && held.kit();
+    }
+
+    /** Checked within the thrown item's two seconds of pickup delay, after which a full creative inventory deletes it. */
+    private static Void requireReplacedItemThrown(MinecraftServer server) {
+        long thrown = server.overworld().getEntitiesOfClass(ItemEntity.class, ROOM).stream()
+                .filter(drop -> drop.getItem().is(Items.DIAMOND)).count();
+        if (thrown != 1) throw new AssertionError("The item the framed tree replaced in the hand was not thrown, " + thrown + " found");
+        if (!drops(server).isEmpty()) throw new AssertionError("A framed tree lies on the ground where a creative player deletes it");
+        return null;
     }
 
     private static Void holdKit(ServerPlayer player) {

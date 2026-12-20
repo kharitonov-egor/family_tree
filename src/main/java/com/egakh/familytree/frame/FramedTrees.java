@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ItemFrame;
@@ -222,12 +223,24 @@ public final class FramedTrees {
         }
     }
 
-    /** A creative inventory accepts an item it has no room for and deletes it, so ask for a free slot first. */
+    /**
+     * A creative inventory with no free slot deletes an item it is given, and one the player touches on the ground.
+     * So the tree takes the hand there, and the item it replaces is thrown ahead as the drop key throws it.
+     */
     private static void give(ServerPlayer player, ItemStack stack) {
         if (player.getInventory().getFreeSlot() >= 0 && player.getInventory().add(stack)) return;
-        ItemEntity drop = new ItemEntity(player.level(), player.getX(), player.getY(), player.getZ(), stack);
-        drop.setNoPickUpDelay();
-        player.level().addFreshEntity(drop);
+        if (!player.getAbilities().instabuild) {
+            ItemEntity drop = new ItemEntity(player.level(), player.getX(), player.getY(), player.getZ(), stack);
+            drop.setNoPickUpDelay();
+            player.level().addFreshEntity(drop);
+            return;
+        }
+        ItemStack replaced = player.getMainHandItem();
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        ItemEntity thrown = new ItemEntity(player.level(), player.getX(), player.getEyeY() - 0.3, player.getZ(), replaced);
+        thrown.setPickUpDelay(40);
+        thrown.setDeltaMovement(player.getLookAngle().scale(0.3));
+        player.level().addFreshEntity(thrown);
     }
 
     private static void refuse(ServerPlayer player, FrameTileRequest packet, FrameResult.Status status, int maps) {
