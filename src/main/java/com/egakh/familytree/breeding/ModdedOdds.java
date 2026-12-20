@@ -29,13 +29,14 @@ final class ModdedOdds {
             Map.entry("wilderwild:poppy", "red"), Map.entry("wilderwild:red_tulip", "red"),
             Map.entry("wilderwild:white_tulip", "light_gray"));
     /**
-     * Species whose baby takes one parent's variant on a coin flip. Each one bred 2,000 babies per pair of variants
-     * in the sweep runner. Naturalist's birds, lizards, snakes, and scorpions have variants but never breed, and its
-     * butterflies breed caterpillars, so they stay out.
+     * Species whose baby takes one parent's variant on a coin flip. The sweep runner bred 2,000 babies per pair of
+     * variants for each one except the Friends&Foes moobloom. That mod ships one flower and takes the others from
+     * data packs, so its rule comes from reading {@code MoobloomEntity.getBreedOffspring}. Naturalist's birds,
+     * lizards, snakes, and scorpions have variants but never breed, its butterflies breed caterpillars, and its
+     * tortoises lay an egg that hatches with the look of the tortoise that laid it, so they stay out.
      */
     private static final Set<String> EITHER_PARENT = Set.of(
             "naturalist:crab", "naturalist:giant_isopod", "naturalist:hedgehog", "naturalist:rat", "naturalist:tiger",
-            "naturalist:tortoise",
             "crittersandcompanions:ferret", "crittersandcompanions:jumping_spider", "crittersandcompanions:leaf_insect",
             "crittersandcompanions:roly_poly", "crittersandcompanions:sea_bunny", "crittersandcompanions:snail",
             "crittersandcompanions:stag_beetle", "crittersandcompanions:stick_bug",

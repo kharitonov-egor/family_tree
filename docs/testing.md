@@ -212,18 +212,18 @@ The runner builds a glass pen for every entity type in the namespace that is an 
 1. Summons 24 animals and notes which variants Family Tree reads, then adds every registry ID the species accepts and, for a mod that numbers its variants, every number from 0.
 2. Keeps two adults with different variants and feeds them the first item they accept as food, through `mobInteract` as a player would.
 3. Waits 20 seconds for the mod's own AI to breed them, and notes whether Family Tree recorded the baby and both parents.
-4. Calls the game's `spawnChildFromBreeding` on a pair that didn't breed in time.
+4. Notes whether a pair without a baby already has both parents recorded, as after an egg, then calls the game's `spawnChildFromBreeding` on it.
 5. Calls the mod's `getBreedOffspring` 2,000 times for each pair of up to eight variants, with each animal as the first parent half the time, and compares the babies with the planner's odds. Where the planner has no odds it breeds 400 babies for three pairs, to show what the mod does.
 
 `sweep-<mod>.txt` in the run directory has every species, and `sweep-world.png`, `sweep-babies.png`, and `sweep-browser.png` show the pens and the browser. The run fails when a pair's babies are more than five standard deviations from the planner's odds. A species that doesn't breed in its pen is not a failure, because many need water, a nest, or more than 20 seconds. Read the report for those.
 
 ### Results for 1.6.0
 
-Each row is one sweep of 1.6.0 on 2026-12-19. Every sweep ended with no pair outside the planner's odds.
+Each row is one sweep of 1.6.0 on 2026-12-19. Every sweep ended with no pair outside the planner's odds. The four Forge 1.20.1 rows ran again after the review fixes below and are the numbers shown. The other seven Naturalist rows ran while tortoises still had built-in odds, so their 45 pairs include six tortoise pairs that 1.6.0 no longer predicts.
 
 | Mod | Loader and game | Animal species | Babies recorded | Bred by the mod's AI | Pairs that fit the odds |
 | --- | --- | --- | --- | --- | --- |
-| Naturalist 2.0.9 | Forge 1.20.1, 47.4.28 | 36 | 27 | 18 | 45 |
+| Naturalist 2.0.9 | Forge 1.20.1, 47.4.28 | 36 | 27 | 17 | 39 |
 | Naturalist 2.0.9 | Fabric 1.20.1, Loader 0.19.5 | 36 | 27 | 18 | 45 |
 | Naturalist 2.0.7 | Fabric 1.21.1, Loader 0.19.3 | 36 | 27 | 17 | 45 |
 | Naturalist 2.0.7 | NeoForge 1.21.1, 21.1.252 | 36 | 27 | 18 | 45 |
@@ -243,11 +243,12 @@ Babies that the direct call recorded but the AI didn't are species that hadn't b
 
 Naturalist behaves the same on all eight rows.
 
-- Family Tree reads a variant for every animal. Six species have several looks and breed: crab, giant isopod, hedgehog, rat, tiger, and tortoise. The browser shows "Tiger · White tiger", and the tree and planner show "White tiger". The baby takes one parent's look, 50% each, and all 45 pairs fit.
+- Family Tree reads a variant for every animal. Five species have several looks and breed a baby: crab, giant isopod, hedgehog, rat, and tiger. The browser shows "Tiger · White tiger", and the tree and planner show "White tiger". The baby takes one parent's look, 50% each, and all 39 pairs fit.
 - A species with one look has a variant named after itself, such as `naturalist:bear`. Family Tree saves it and shows no text for it. A plain tiger gets no text either.
 - Birds, lizards, snakes, and jungle scorpions have several looks and show them, but the mod breeds no baby for them, so the planner has no odds.
 - Butterflies breed caterpillars. The caterpillar is recorded with both butterflies as parents, and the planner has no odds.
-- Alligators, ostriches, and snails lay an egg. The player who fed them gets both parents' records, as with turtles. The hatchling has no recorded parents.
+- Alligators, ostriches, snails, and tortoises lay an egg. The player who fed them gets both parents' records, as with turtles, and the sweep report says so before the direct call. The hatchling has no recorded parents.
+- Tortoises have three looks and no planner odds. `Tortoise.createEggBlockState` writes the laying tortoise's look into the egg, and `TortoiseEggBlock` hatches that look. The tortoise whose goal runs first lays the egg, so the game's tick order decides it. The mod's `getBreedOffspring` flips a coin, but its `EggLayingBreedGoal` never calls it, and the sweep's direct call did, which is why the first 1.6.0 build listed tortoises at 50% each.
 - Ants, caterpillars, desert scorpions, fireflies, and great white sharks never bred, by AI or by the direct call.
 - Anglerfish, bass, blobfish, catfish, clams, dragonflies, jellyfish, piranhas, rays, starfish, and vultures are not `Animal` entities and can't breed, so Family Tree never records them.
 
@@ -261,7 +262,7 @@ Naturalist behaves the same on all eight rows.
 #### Friends&Foes
 
 - Mooblooms and glares bred through the mod's AI and were recorded with both parents.
-- Family Tree reads the moobloom's flower, such as "Buttercup". A flat test world spawns only buttercups, so the sweep sampled no mixed pair. The planner's odds, one parent's flower at 50% each, come from `MoobloomEntity.getBreedOffspring` in the mod's jar. A player can change a moobloom's flower by feeding it one, so the tree explains a calf's flower only from the origin saved at birth.
+- Family Tree reads the moobloom's flower, such as "Buttercup". The mod's jar ships one flower, the buttercup, and takes any others from data packs, so the sweep had no mixed pair to sample. The planner's odds, one parent's flower at 50% each, come from reading `MoobloomEntity.getBreedOffspring` in the mod's jar. A player can change a moobloom's flower by feeding it one, so the tree explains a calf's flower only from the origin saved at birth.
 - Crabs and penguins lay eggs through the mod's own brain tasks, `CrabBreedTask` and `PenguinBreedTask`, which never reach the game's breeding methods. Family Tree records neither the parents nor the hatchling. Recording them needs a mixin into Friends&Foes itself, which would break with the mod's next refactor, so 1.6.0 leaves them out. Name tags and the linking stick still work.
 - The mauler has no breeding food and never breeds.
 - Barnacles, copper golems, iceologers, illusioners, rascals, tuff golems, and wildfires are not `Animal` entities.
@@ -272,17 +273,20 @@ Naturalist behaves the same on all eight rows.
 - The mod numbers the looks of ten species. Family Tree saves the number and shows "Variant 1" for 0: banana slug, capuchin monkey, emu, enderiophage, hummingbird, mantis shrimp, orca, rain frog, seal, and toucan.
 - The planner has odds for three of them, and all 15 pairs fit. A baby mantis shrimp gets one of the three looks at random whatever its parents have. Hummingbird and seal babies always get the first look.
 - Banana slugs, capuchin monkeys, emus, rain frogs, and toucans give the baby the look of the parent whose breeding code runs. The sweep saw exactly 200 of 400 babies for each parent because it alternates the first parent. In the game, the order the two animals tick in decides it, so the planner shows no odds for them.
-- Enderiophages, leafcutter ants, spectres, sunbirds, and tarantula hawks gave no baby, by AI or by the direct call. The mod's `getBreedOffspring` returns nothing for them.
+- Enderiophages, leafcutter ants, spectres, sunbirds, and tarantula hawks gave no baby, by AI or by the direct call. The mod's `getBreedOffspring` returns nothing for them. Tarantula hawks still breed. The mod ends the pair's love and sets both on cooldown, so the player who fed them gets both parents' records, as with an egg.
 - Froststalkers refused the pork chop in the pen, so the sweep set them in love without a player. Family Tree records nothing for animals that breed with no player involved, and it recorded nothing here.
 - Looks that the mod keeps as separate true-or-false fields, such as a white tiger, are not variants and Family Tree doesn't read them. Each one would need code for that species.
 - Fish, squid, and the other water creatures the report lists are not `Animal` entities.
 
 #### Saves, the protocol, and vanilla animals
 
-These ran on 2026-12-19 on the same code as the sweeps.
+These ran on 2026-12-19. `buildAll` and the smokes ran again on the code with the review fixes. The save check ran before those fixes, which change no saved field.
 
 - `buildAll` passed on all 22 mod targets and the plugin, with the unit tests on each.
-- Server smokes passed on Fabric 26.3, 1.21.1, and 1.20.1, NeoForge 1.21.1 and 26.2, and Forge 1.20.1. They cover vanilla pets, horses, farm animals, and the turtle breed goal with the new `BreedGoal` hook in place.
+- Server smokes passed on Fabric 26.3, 1.21.1, and 1.20.1, NeoForge 1.21.1 and 26.2, and Forge 1.20.1. They cover vanilla pets, horses, and farm animals. The fox and turtle goals and two stand-in mod goals run through `BreedGoal.tick()`, where the new hook sits. A stand-in that breeds nothing leaves its pair unrecorded, and one that ends the pair's love, as an egg layer does, records both parents.
+- A species with no offspring. When the game's breeding gets no baby it changes nothing, so both animals stay in love and the goal breeds them again every three seconds. Family Tree records nothing for a pair that is still in love with no cooldown after `breed()`. None of the four mods has such a species with a breeding goal. Naturalist's birds, lizards, and snakes and the sunbird in Alex's Mobs have no `BreedGoal`. Every egg layer above ends the pair's love in its own `breed()`, which the mods' bytecode shows and the Forge sweeps confirm.
+- `BreedGoalMixin`'s two injects are optional. If another mod replaces `BreedGoal.tick()`, the game still starts and eggs from breeding goals record nothing. The smoke's stand-in egg check fails when the injects don't apply.
+- A portrait whose model throws while drawing is dropped, and the card shows the pet's initial from then on. On 1.20.1 to 1.21.5 that covers the whole draw. From 1.21.6 the game draws portraits after the screen, so only a failure while it reads the model's state is caught. No mod in these tests throws, so no live run reached the fallback. Asked for look 9999 with `-PmoddedVariants=0,9999 -PscreensOnly`, a Critters and Companions ferret doesn't keep the number, and Family Tree leaves the look it had.
 - Saves: two `familytree.dat` files that this code wrote on 1.20.1, each on a Fabric 1.20.1 dedicated server. One holds 81 Naturalist records with variants such as `naturalist:black_panther`, the other a Critters and Companions family with the variants `0` and `1`. This build, the published 1.5.0, 1.4.1, and 1.4.0 jars, and this build again each started on the file, listed every record, and cleared or restored one child's parents, which makes that version write the whole file. After every step the other records were identical, and no build wrote a `familytree.dat.unreadable-*` copy. 1.5.0 and older print a numbered variant as its number, such as `variant: 1`.
 - Protocol 4: this change adds no channel and no field, and `WireFormatTest` and the plugin's `WireParityTest` passed with the same bytes. No older client joined a server for it. An older client gets the new variant strings in the existing `variant_id` field and shows them as 1.5.0 does on the server console above.
 - The demo source compiles on every Fabric and NeoForge target and on Forge 1.20.1.

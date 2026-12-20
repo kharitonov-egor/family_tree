@@ -97,7 +97,7 @@ Family Tree 1.6.0 has built-in odds for the animals below. A data pack rule or a
 | Mod | Species | Baby's variant |
 | --- | --- | --- |
 | Wilder Wild | Moobloom | The table under [Example pack for Wilder Wild](#example-pack-for-wilder-wild) |
-| Naturalist | Crab, giant isopod, hedgehog, rat, tiger, tortoise | One parent's variant, 50% each |
+| Naturalist | Crab, giant isopod, hedgehog, rat, tiger | One parent's variant, 50% each |
 | Critters and Companions | Ferret, jumping spider, leaf insect, roly poly, sea bunny, snail, stag beetle, stick bug | One parent's variant, 50% each |
 | Friends&Foes | Moobloom | One parent's flower, 50% each |
 | Alex's Mobs | Mantis shrimp | One of its three variants at random |

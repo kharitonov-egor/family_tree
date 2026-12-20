@@ -86,8 +86,15 @@ public final class PetLifecycleListeners {
 
     public static void breedingEnds() {
         Breeding ended = BREEDING.get();
-        if (ended != null && ended.parent().level() instanceof ServerLevel world) onBredWithoutBaby(world, ended.parent(), ended.mate());
         BREEDING.remove();
+        if (ended == null || !(ended.parent().level() instanceof ServerLevel world)) return;
+        // A species without offspring leaves the pair as it was, and the goal breeds them again until their love runs out.
+        if (canStillBreed(ended.parent()) && canStillBreed(ended.mate())) return;
+        onBredWithoutBaby(world, ended.parent(), ended.mate());
+    }
+
+    private static boolean canStillBreed(Animal animal) {
+        return animal.isInLove() && animal.getAge() == 0;
     }
 
     public static void onBred(ServerLevel world, Animal parentA, Animal parentB, Animal child) {

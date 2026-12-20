@@ -280,6 +280,9 @@ public final class ModSweepCapture {
             if (pen.first == null || pen.baby != null) continue;
             String waited = pen.first.isInLove() || pen.second.isInLove() ? "the pair never bred in " + WAIT + " ticks"
                     : "the pair's love ended without a baby, as with an egg, a pregnancy, or the mod's own breeding goal";
+            FamilyTreeState state = FamilyTreeState.get(server);
+            if (state.get(pen.first.getUUID()) != null && state.get(pen.second.getUUID()) != null)
+                waited += ", and Family Tree had recorded both parents by then";
             try {
                 pen.first.setInLove(player);
                 pen.second.setInLove(player);
