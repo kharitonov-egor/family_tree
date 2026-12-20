@@ -5,6 +5,7 @@
 <h2>Breed better horses</h2>
 <p><img alt="A baby horse's stats beside both parents, with a green triangle for jump and a red one for health" src="https://raw.githubusercontent.com/kharitonov-egor/family_tree/main/docs/media/foal-stats.webp" /></p>
 <p>Every horse shows its speed, jump height, and health. A green ▲ marks a stat higher than both parents, a red ▼ one lower than both. Sort your herd by any stat to pick the next pair. Works for horses, donkeys, mules, llamas, and camels.</p>
+<p>Star Worm Equestrian (SWEM) foals join with both parents on Forge 1.20.1 and NeoForge 1.21.1, and Realistic Horse Genetics foals on Forge 1.20.1. SWEM horses have no stats here, because SWEM changes them with gait and training.</p>
 <p>Look at a mount or ride it, and the same stats show in your action bar.</p>
 <h2>Plan the next baby</h2>
 <p><img alt="The breeding planner for two horses: half siblings, each stat's range, and the chance to beat both parents" src="https://raw.githubusercontent.com/kharitonov-egor/family_tree/main/docs/breeding-planner.webp" /></p>
@@ -15,12 +16,14 @@
 <h2>Colors and genes</h2>
 <p><img alt="A pink lamb's tree: a white and a red parent, and a note that their wool colors mixed" src="https://raw.githubusercontent.com/kharitonov-egor/family_tree/main/docs/media/sheep-variant.webp" /></p>
 <p>Find out why a lamb came out pink or a panda brown. Rare colors, like a blue axolotl or a brown mooshroom, get a gold ★.</p>
+<p>Family Tree also reads the looks of animals from Naturalist, Critters and Companions, Friends&amp;Foes, and Alex's Mobs, and the planner has odds for some of them. The last three were tested on Forge 1.20.1 only.</p>
+<h2>Hang a tree on a wall</h2>
+<p><strong>Frame</strong> turns a tree into a map item. Use it on a wall and the tree hangs as maps in glow item frames, readable at night and visible to players without the mod. In survival it costs one empty map per block, and the tooltip tells you how many first. The plugin can't make framed trees.</p>
 <h2>Works on servers</h2>
 <p><img alt="One player's tree screen above another player's chest menu, both showing the same family on one server" src="https://raw.githubusercontent.com/kharitonov-egor/family_tree/main/docs/media/server-two-players.webp" /></p>
-<p>Install Family Tree on the server and it saves every player's animals with the world. Players with the mod press <strong>H</strong>. Players without it type <code>/familytree</code> and get chest menus.</p>
+<p>Install Family Tree on the server and it saves every player's animals with the world. Players with the mod press <strong>H</strong>. Players without it type <code>/familytree</code> for chest menus, or <code>/familytree help</code> for the commands they may run.</p>
 <p>Only an animal's owner or an operator can rename it, change its parents, or locate it. By default players see their own animals. A server can let everyone browse every family, with other players' animals view-only and their coordinates hidden.</p>
-<p>Server owners get a commented settings file, <code>familytree.*</code> permission nodes for LuckPerms, and a plugin for Paper, Purpur, and Spigot. The <a href="https://github.com/kharitonov-egor/family_tree/blob/main/docs/servers.md">server guide</a> lists every setting and node.</p>
-<p>A server can also put pets on BlueMap for owners who opt in, and the plugin adds PlaceholderAPI placeholders for scoreboards and chat. Both are off by default.</p>
+<p>Server owners get a commented settings file, <code>familytree.*</code> permission nodes for LuckPerms, a plugin for Paper, Purpur, and Spigot, and optional BlueMap markers and PlaceholderAPI placeholders. The <a href="https://github.com/kharitonov-egor/family_tree/blob/main/docs/servers.md">server guide</a> lists every setting and node.</p>
 <h2>Also</h2>
 <ul>
 <li>Export any family as a PNG. Exports leave out player names and coordinates.</li>
@@ -31,14 +34,15 @@
 <li>Machine-translated into 14 languages.</li>
 <li><strong>Send feedback</strong> on the Getting started and Settings screens sends nothing until you press Send.</li>
 </ul>
-<h2>New in 1.5.0</h2>
+<h2>New in 1.7.0</h2>
 <ul>
-<li>Minecraft 26.4 on NeoForge. It's a beta, because NeoForge only has beta builds for 26.4. Fabric and the Paper and Purpur plugin run on 26.4 too.</li>
-<li><code>/familytree appraise off</code> hides the mount stats in your action bar, and <code>/familytree appraise on</code> brings them back. It's for players without the client mod, which has its own setting.</li>
-<li><strong>Show example family</strong> in Settings hides the example horses.</li>
-<li>BlueMap markers passed their checks on Fabric, Paper, and Purpur 26.4, and PlaceholderAPI on Paper and Purpur 26.4. WTHIT tooltips work on Fabric 26.4 again.</li>
-<li>An optional <a href="https://github.com/kharitonov-egor/family_tree/blob/main/docs/breeding-rules.md#example-pack-for-wilder-wild">example data pack</a> gives the planner the calf odds for Wilder Wild's mooblooms on Minecraft 26.1 to 26.3.</li>
+<li>The tree screen fits the default GUI scale, with a <strong>More...</strong> drawer for tools that don't fit.</li>
+<li>A shorter browser header, horse coats, and a search box that lets <strong>H</strong> close the browser.</li>
+<li><code>/familytree help</code>, and Getting started and Settings in sections.</li>
+<li>Mount stats you can read against grass and dark coats.</li>
+<li>Framed trees shift up to 2 blocks to find room, and hang in glow frames.</li>
 </ul>
+<p>1.6.0 added framed trees, SWEM and Realistic Horse Genetics foals, and four modded animal sets.</p>
 <h2>Versions</h2>
 <table>
 <thead>
@@ -70,4 +74,4 @@
 <p>Use the same Family Tree version on the server and on modded clients.</p>
 <h2>AI disclosure</h2>
 <p>AI coding assistants, mainly Claude, wrote most of Family Tree's code, directed by the author. Releases pass automated tests on every supported Minecraft version, and checks in real clients and on real servers, before they go out.</p>
-<p><a href="https://github.com/kharitonov-egor/family_tree/blob/main/docs/commands.md">Commands</a> · <a href="https://github.com/kharitonov-egor/family_tree/releases/tag/v1.5.0">Release notes</a> · <a href="https://github.com/kharitonov-egor/family_tree/issues">Report a bug</a> · <a href="https://github.com/kharitonov-egor/family_tree">Source</a> · MIT licensed</p>
+<p><a href="https://github.com/kharitonov-egor/family_tree/blob/main/docs/commands.md">Commands</a> · <a href="https://github.com/kharitonov-egor/family_tree/releases/tag/v1.7.0">Release notes</a> · <a href="https://github.com/kharitonov-egor/family_tree/issues">Report a bug</a> · <a href="https://github.com/kharitonov-egor/family_tree">Source</a> · MIT licensed</p>
