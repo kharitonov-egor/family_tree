@@ -90,9 +90,10 @@ public final class DemoClient {
             if (tick == 23) {
                 capture(client, "example-tree.png");
                 List<String> keys = new ArrayList<>(List.of("familytree.rename.button", "familytree.locate.button",
-                        "familytree.export.button", "familytree.parents.button", "familytree.refresh", "familytree.planner.button"));
+                        "familytree.export.button", "familytree.parents.button", "familytree.parents.edit_button",
+                        "familytree.refresh", "familytree.planner.button", "familytree.frame.button", "familytree.export.open_folder"));
                 if (com.egakh.familytree.client.integration.MapWaypoints.available()) keys.add("familytree.waypoint.button");
-                for (String key : keys) requireUnavailable(tr(key));
+                for (String key : keys) requireAbsent(tr(key));
             }
             if (tick == 24) show(client, browser);
             if (tick == 25) {
@@ -206,12 +207,11 @@ public final class DemoClient {
         return field.getBoolean(browser);
     }
 
-    /** The example family hides the tools that would change or save something. */
-    private void requireUnavailable(String label) {
-        for (var widget : currentScreen.children()) {
-            if (!(widget instanceof Button button) || !button.getMessage().getString().equals(label)) continue;
-            if (button.active) throw new AssertionError(label + " is active in the example family");
-        }
+    /** The example family leaves out the tools that would change or save something. */
+    private void requireAbsent(String label) {
+        for (var widget : currentScreen.children())
+            if (widget instanceof Button button && button.getMessage().getString().equals(label))
+                throw new AssertionError(label + " is shown in the example family");
     }
 
     /** Thirty owned wolves without parents, so the list scrolls and the guide and example card show. */

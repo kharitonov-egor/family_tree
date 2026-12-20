@@ -19,7 +19,7 @@ import java.util.UUID;
 
 /**
  * Captures the tree screen's layout at the window's GUI scale: the example family, a four-generation horse tree with
- * stats, the drawer, the status after Frame, the parent editor, and the rename dialog. It uses no API newer than 1.6.0,
+ * stats, the drawer, the status after Frame, the parent editor, the rename dialog, and a species view with pages. It uses no API newer than 1.6.0,
  * so copying it into a 1.6.0 checkout captures the same scenes before the change.
  */
 public final class TreeScreenCapture {
@@ -92,7 +92,16 @@ public final class TreeScreenCapture {
         if (tick == 460) runner.show(client, FamilyTreeViewScreen.forSpecies(browser, snapshot, "minecraft:horse",
                 Component.translatable("entity.minecraft.horse")));
         if (tick == 480) runner.capture(client, prefix + "-07-horse-species.png");
-        if (tick == 490) {
+        if (tick == 485) {
+            List<AnimalRecord> herd = new ArrayList<>();
+            for (int i = 0; i < 80; i++) herd.add(horse(String.format("Herd %02d", i), null, null, i, "white/none", 0.2, 0.6, 20.0, owner));
+            tree = FamilyTreeViewScreen.forSpecies(browser, new FamilyTreeSnapshotPayload(herd, 120, 0L, false, false, false),
+                    "minecraft:horse", Component.translatable("entity.minecraft.horse"));
+            runner.show(client, tree);
+        }
+        if (tick == 487 && pressIfPresent(runner, DemoClient.tr("familytree.screen.more"))) notes.add("paged drawer");
+        if (tick == 489) runner.capture(client, prefix + "-08-paged-species.png");
+        if (tick == 495) {
             Files.writeString(client.gameDirectory.toPath().resolve("demo-result.txt"), "PASS: " + prefix + " " + notes + "\n");
             client.stop();
         }

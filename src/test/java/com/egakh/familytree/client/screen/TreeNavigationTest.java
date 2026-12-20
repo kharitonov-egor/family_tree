@@ -143,6 +143,16 @@ class TreeNavigationTest {
     }
 
     @Test
+    void aWidePageControlNarrowsTheDrawerInsteadOfRunningOffScreen() {
+        int[] tools = {82, 64, 52, 64, 76, 54, 64, 108, 46, 76, 54, 76, 159, 110};
+        int[] ranks = {4, 9, 2, 3, 6, 7, 5, 10, 11, 8, 13, 14, 0, 1};
+        boolean[] titleRow = {true, true, false, false, false, false, false, false, false, false, false, false, false, false};
+        TreeToolbar.Layout bar = TreeToolbar.arrange(tools, ranks, titleRow, 58, 300, 320, 240);
+        assertTrue(bar.compact());
+        assertToolbarFits(bar, 300, 320);
+    }
+
+    @Test
     void toolsThatFitBesideTheTitleShareItsRow() {
         int[] tools = {52, 64, 76, 54};
         TreeToolbar.Layout bar = TreeToolbar.arrange(tools, new int[]{2, 3, 6, 7}, new boolean[4], 58, 176, 480, 270);

@@ -103,6 +103,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
     private Button parentsButton, folderButton;
     private final List<net.minecraft.client.gui.components.AbstractWidget> drawerWidgets = new ArrayList<>();
     private boolean drawerOpen;
+    private int canvasWidth;
     private java.nio.file.Path exportedFile;
     private Component status = Component.empty();
     private boolean exporting;
@@ -389,6 +390,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         toolbar = TreeToolbar.arrange(widths, ranks, titleRow, toolWidth("familytree.screen.more"),
                 TITLE_LEFT + titleRoom + TreeToolbar.MARGIN, this.width, this.height);
         canvasTop = toolbar.canvasTop();
+        canvasWidth = this.width;
         for (int i = 0; i < tools.size(); i++) tools.get(i).place().accept(toolbar.slots().get(i));
         if (toolbar.compact()) {
             TreeToolbar.Slot slot = toolbar.more();
@@ -509,8 +511,9 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         FamilyTreeClient.showReturnHint(this.minecraft);
     }
 
+    /** The width the tools were laid out for, so a resize can find the old center before the new layout. */
     private int canvasRight() {
-        return this.width;
+        return canvasWidth > 0 ? canvasWidth : this.width;
     }
 
     private int canvasBottom() {
@@ -891,17 +894,16 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         int titleRight = toolbar == null ? this.width - TreeToolbar.MARGIN : toolbar.titleRight(this.width);
         gfx.text(this.font, TreeRenderer.ordered(this.font.plainSubstrByWidth(currentTitle(true).getString(),
                 Math.max(1, titleRight - TITLE_LEFT))), TITLE_LEFT, 13, 0xFFFFFFFF);
-        if (pageSlot != null && (!pageSlot.inDrawer() || drawerOpen)) {
-            gfx.centeredText(this.font, pageLabel(page), pageSlot.x() + pageSlot.width() / 2, pageSlot.y() + 5, 0xFFE0E6EE);
-        }
         Component hint = hovered != null
                 ? Component.translatable(hovered.older() ? "familytree.screen.tree.show_older" : "familytree.screen.tree.show_younger")
                 : status.getString().isEmpty() ? selectionHint() : status;
         Component zoomLabel = Component.translatable("familytree.screen.tree.zoom", Math.round(viewport.zoom * 100));
         int hintWidth = Math.max(1, this.width - 24 - this.font.width(zoomLabel));
         List<String> footer = footerLines(hint, hintWidth);
+        int footerTop = this.height - 25 - 12 * (footer.size() - 2);
+        if (footer.size() > 2) gfx.fill(0, footerTop - 4, this.width, canvasBottom(), 0xFF151A21);
         for (int i = 0; i < footer.size(); i++)
-            gfx.text(this.font, footer.get(i), 8, this.height - 25 + i * 12, 0xFFB0B7C0);
+            gfx.text(this.font, footer.get(i), 8, footerTop + i * 12, 0xFFB0B7C0);
         gfx.text(this.font, zoomLabel, this.width - this.font.width(zoomLabel) - 8, this.height - 14, 0xFFB0B7C0);
         if (portraitCapture != null) portraitCapture.draw(gfx, this.font, canvasRight(), canvasTop, canvasBottom());
         boolean drawer = drawerOpen && toolbar != null && toolbar.drawer() != null;
@@ -916,6 +918,10 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
             TreeToolbar.Box box = toolbar.drawer();
             gfx.fill(box.left(), box.top(), box.right(), box.bottom(), 0xF0151A21);
             FamilyTreeBrowserScreen.drawBorder(gfx, box.left(), box.top(), box.right(), box.bottom(), 0xFF3A4654);
+        }
+        if (pageSlot != null && (!pageSlot.inDrawer() || drawerOpen)) {
+            String label = this.font.plainSubstrByWidth(pageLabel(page).getString(), Math.max(1, pageSlot.width() - 44));
+            gfx.centeredText(this.font, label, pageSlot.x() + pageSlot.width() / 2, pageSlot.y() + 5, 0xFFE0E6EE);
         }
         renderWidgets(gfx, mouseX, mouseY, delta);
         //? if <1.21.6 {
@@ -946,18 +952,24 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
     }
 
     /**
-     * Two lines under the canvas: the hint or status, wrapped, and the pan controls when the first fits on one line. A
-     * status longer than two lines ends in an ellipsis.
+     * Two lines under the canvas: the hint or status, wrapped, then the pan controls where they fit. A status that needs
+     * more than two lines rises over the bottom of the canvas until it changes, so no instruction is cut short.
      */
     private List<String> footerLines(Component hint, int width) {
         List<String> lines = new ArrayList<>(wrap(hint, width));
         if (lines.isEmpty()) lines.add("");
+        String pan = Component.translatable("familytree.screen.tree.pan_controls").getString();
         if (lines.size() == 1) {
-            lines.add(this.font.plainSubstrByWidth(Component.translatable("familytree.screen.tree.pan_controls").getString(), width));
-            return lines;
+            lines.add(this.font.plainSubstrByWidth(pan, width));
+        } else if (lines.size() == 2) {
+            String joined = lines.get(1) + "  \u00B7  " + pan;
+            if (this.font.width(joined) <= width) lines.set(1, joined);
         }
-        if (lines.size() == 2) return lines;
-        return List.of(lines.get(0), trimToWidth(String.join(" ", lines.subList(1, lines.size())), width));
+        int most = Math.max(2, (canvasBottom() - canvasTop) / 2 / 12);
+        if (lines.size() <= most) return lines;
+        List<String> kept = new ArrayList<>(lines.subList(0, most - 1));
+        kept.add(trimToWidth(String.join(" ", lines.subList(most - 1, lines.size())), width));
+        return kept;
     }
 
     private TreeLayout.Node hoveredNode(double mouseX, double mouseY) {

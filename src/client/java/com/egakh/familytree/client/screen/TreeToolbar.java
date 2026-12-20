@@ -108,8 +108,13 @@ final class TreeToolbar {
         }
         int drawerTop = HEADER + ROW_HEIGHT + GAP;
         int columns = inDrawer > 2 && fits(2, widest, available) ? 2 : 1;
-        while (columns < inDrawer && drawerTop + DRAWER_PADDING * 2 + gridHeight(inDrawer, columns) > canvasBottom
-                && fits(columns + 1, widest, available)) columns++;
+        // A column more than fits narrows every cell, so a wide control such as the page arrows never pushes the
+        // drawer past the footer.
+        while (columns < inDrawer && drawerTop + DRAWER_PADDING * 2 + gridHeight(inDrawer, columns) > canvasBottom) {
+            columns++;
+            if (!fits(columns, widest, available))
+                widest = Math.max(1, (available - DRAWER_PADDING * 2 - (columns - 1) * GAP) / columns);
+        }
         int gridWidth = columns * (widest + GAP) - GAP;
         int drawerRight = screenWidth - MARGIN, drawerLeft = drawerRight - gridWidth - DRAWER_PADDING * 2;
         for (int i = 0, cell = 0; i < widths.length; i++) {
