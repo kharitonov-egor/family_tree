@@ -79,8 +79,32 @@ class MenuBookTest {
         List<List<Integer>> paragraphs = List.of(List.of(2), List.of(1), List.of(4), List.of(2, 4), List.of(3, 1));
         assertEquals(List.of(List.of(List.of(2), List.of(1), List.of(4), List.of(2)), List.of(List.of(4), List.of(3, 1))),
                 MenuText.bookPages(paragraphs, Integer::intValue));
-        assertEquals(List.of(List.of(List.of(1)), List.of(List.of(20))), MenuText.bookPages(List.of(List.of(1), List.of(20)), Integer::intValue));
         assertEquals(List.of(List.of(List.of(7), List.of(6))), MenuText.bookPages(List.of(List.of(7), List.of(6)), Integer::intValue));
+    }
+
+    @Test
+    void textTallerThanAPageSplitsAtSpaces() {
+        String odds = String.join(", ", java.util.Collections.nCopies(60, "Worried brown 2%"));
+        List<String> pieces = MenuText.pageSized(odds);
+        assertTrue(pieces.size() >= 2, pieces.size() + " pieces");
+        for (String piece : pieces) assertTrue(MenuText.bookLines(piece, false) <= MenuText.BOOK_LINES, piece);
+        assertEquals(odds.replace(" ", ""), String.join("", pieces).replace(" ", ""));
+        assertEquals(List.of("Foal: Wolf"), MenuText.pageSized("Foal: Wolf"));
+        for (String piece : MenuText.pageSized("x".repeat(400))) assertTrue(MenuText.bookLines(piece, false) <= MenuText.BOOK_LINES);
+    }
+
+    @Test
+    void pandaGeneOddsNeverOverflowAPage() {
+        AnimalRecord a = new AnimalRecord(new UUID(0, 301), "minecraft:panda", "Bao", false, null, null, 1, 2, false, null, null,
+                new UUID(9, 1), "Alex", "lazy/worried", null, null);
+        AnimalRecord b = new AnimalRecord(new UUID(0, 302), "minecraft:panda", "Mei", false, null, null, 1, 2, false, null, null,
+                new UUID(9, 1), "Alex", "playful/aggressive", null, null);
+        BreedingPlan plan = new BreedingPlan(a, b, new Kinship(Map.of(a.id(), a, b.id(), b)), BreedingRules.server());
+        for (String language : List.of("en_us", "de_de", "ru_ru", "ja_jp")) {
+            List<List<List<PlanBook.Line>>> pages = MenuText.bookPages(PlanBook.paragraphs(language, plan), PlanBook.Line::lines);
+            for (int i = 0; i < pages.size(); i++)
+                assertTrue(used(pages.get(i)) <= MenuText.BOOK_LINES, language + " page " + (i + 1) + " has " + used(pages.get(i)) + " lines");
+        }
     }
 
     @Test

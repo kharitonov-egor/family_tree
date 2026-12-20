@@ -110,6 +110,31 @@ public final class MenuText {
         return pages;
     }
 
+    /**
+     * Cuts text that is taller than a book page into pieces that each fit one, breaking at the last space that fits,
+     * or inside a word wider than the page. Text that fits comes back whole.
+     */
+    public static List<String> pageSized(String text) {
+        List<String> pieces = new ArrayList<>();
+        String rest = text;
+        while (bookLines(rest, false) > BOOK_LINES) {
+            int[] points = rest.codePoints().toArray();
+            int fit = 1;
+            while (fit < points.length && bookLines(new String(points, 0, fit + 1), false) <= BOOK_LINES) fit++;
+            int cut = fit;
+            for (int i = fit; i > 0; i--) {
+                if (points[i] == ' ') {
+                    cut = i;
+                    break;
+                }
+            }
+            pieces.add(new String(points, 0, cut).strip());
+            rest = new String(points, cut, points.length - cut).strip();
+        }
+        if (!rest.isEmpty() || pieces.isEmpty()) pieces.add(rest);
+        return pieces;
+    }
+
     /** Breaks text into tooltip lines. Wide CJK characters count as two columns. */
     public static List<String> wrap(String text, int columns) {
         List<String> lines = new ArrayList<>();

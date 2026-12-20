@@ -39,6 +39,7 @@ public final class Appraisals {
     public static final int RIDE_DELAY = 40;
     public static final int RIDE_SHOWN = 100;
     public static final int CHAT_SHOWN = 200;
+    public static final int ACTION_BAR_SHOWN = 80;
 
     private record Ride(UUID mount, long since) {}
 
@@ -46,6 +47,7 @@ public final class Appraisals {
     private final AppraisalOptOuts optOuts;
     private final Map<UUID, Ride> rides = new HashMap<>();
     private final Map<UUID, Long> quietUntil = new HashMap<>();
+    private final Map<UUID, Long> lastShown = new HashMap<>();
     private long ticks;
 
     public Appraisals(FamilyTreePlugin plugin, Path levelRoot) {
@@ -111,7 +113,10 @@ public final class Appraisals {
             Entity target = target(player);
             if (target == null || quiet(player.getUniqueId())) continue;
             MountAppraisal appraisal = appraisal(answer(player, new UUID(0, 0), target));
-            if (appraisal != null) plugin.chat().renderer().actionBar(player, AppraisalLine.line(plugin.chat().language(player), appraisal));
+            if (appraisal != null) {
+                plugin.chat().renderer().actionBar(player, AppraisalLine.line(plugin.chat().language(player), appraisal));
+                lastShown.put(player.getUniqueId(), ticks);
+            }
         }
     }
 
@@ -123,10 +128,15 @@ public final class Appraisals {
         return false;
     }
 
-    /** Clears the line and holds it back while chat shows a list the line would cover. */
+    /**
+     * Holds the line back while chat shows a list the line would cover, and clears a line still on screen. The count
+     * advances once per {@link #INTERVAL}, so the hold adds one interval to cover a click just after a run. The action
+     * bar may show another plugin's text instead, so it is cleared only right after this class sent a line.
+     */
     public void holdForChat(Player player) {
-        quietUntil.put(player.getUniqueId(), ticks + CHAT_SHOWN);
-        if (!plugin.bridge().hasAppraisalChannel(player)) plugin.chat().renderer().actionBar(player, Text.empty());
+        quietUntil.put(player.getUniqueId(), ticks + INTERVAL + CHAT_SHOWN);
+        Long shown = lastShown.remove(player.getUniqueId());
+        if (shown != null && ticks - shown < ACTION_BAR_SHOWN) plugin.chat().renderer().actionBar(player, Text.empty());
     }
 
     private Entity target(Player player) {
@@ -155,5 +165,6 @@ public final class Appraisals {
     public void forget(Player player) {
         rides.remove(player.getUniqueId());
         quietUntil.remove(player.getUniqueId());
+        lastShown.remove(player.getUniqueId());
     }
 }

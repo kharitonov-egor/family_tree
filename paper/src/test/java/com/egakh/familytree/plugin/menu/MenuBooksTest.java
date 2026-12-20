@@ -35,6 +35,20 @@ class MenuBooksTest {
     }
 
     @Test
+    void pandaGeneOddsNeverOverflowAPage() {
+        AnimalRecord a = new AnimalRecord(new UUID(0, 301), "minecraft:panda", "Bao", false, null, null, 1, 2, false, null, null,
+                new UUID(9, 1), "Alex", "lazy/worried", null, null);
+        AnimalRecord b = new AnimalRecord(new UUID(0, 302), "minecraft:panda", "Mei", false, null, null, 1, 2, false, null, null,
+                new UUID(9, 1), "Alex", "playful/aggressive", null, null);
+        BreedingPlan plan = new BreedingPlan(a, b, new Kinship(Map.of(a.id(), a, b.id(), b)), BreedingRules.server());
+        for (Text page : PlanBook.pages("en_us", plan)) {
+            int lines = 0;
+            for (String line : page.plain(VanillaLang::english).split("\n", -1)) lines += MenuText.bookLines(line, false);
+            assertTrue(lines <= MenuText.BOOK_LINES, lines + " lines on one page");
+        }
+    }
+
+    @Test
     void theBookCountsChildrenThePlayerCannotView() {
         List<Text> pages = FamilyBook.children("en_us", List.of(), 2);
         assertEquals(1, pages.size());

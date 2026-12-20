@@ -47,7 +47,14 @@ final class PlanBook {
                     paragraph = new ArrayList<>();
                     paragraphs.add(paragraph);
                 }
-                paragraph.add(new Line(shown, MenuText.bookLines(shown.plain(VanillaLang::english), false)));
+                String plain = shown.plain(VanillaLang::english);
+                int height = MenuText.bookLines(plain, false);
+                if (height <= MenuText.BOOK_LINES) {
+                    paragraph.add(new Line(shown, height));
+                    continue;
+                }
+                for (String piece : MenuText.pageSized(plain)) paragraph.add(new Line(Text.literal(piece)
+                        .color(line.muted() ? Text.Color.DARK_GRAY : Text.Color.BLACK), MenuText.bookLines(piece, false)));
             }
         }
         return paragraphs;

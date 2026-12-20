@@ -52,7 +52,14 @@ final class PlanBook {
                     paragraph = new ArrayList<>();
                     paragraphs.add(paragraph);
                 }
-                paragraph.add(new Line(ServerText.localize(language, shown), MenuText.bookLines(ServerText.plain(language, shown), false)));
+                String plain = ServerText.plain(language, shown);
+                int height = MenuText.bookLines(plain, false);
+                if (height <= MenuText.BOOK_LINES) {
+                    paragraph.add(new Line(ServerText.localize(language, shown), height));
+                    continue;
+                }
+                for (String piece : MenuText.pageSized(plain)) paragraph.add(new Line(Component.literal(piece)
+                        .withStyle(line.muted() ? ChatFormatting.DARK_GRAY : ChatFormatting.BLACK), MenuText.bookLines(piece, false)));
             }
         }
         return paragraphs;

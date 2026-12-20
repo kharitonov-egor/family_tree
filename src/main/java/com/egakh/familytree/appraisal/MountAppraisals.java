@@ -38,11 +38,14 @@ public final class MountAppraisals {
     public static final int RIDE_SHOWN = 100;
     /** How long Minecraft shows a chat line before it fades. */
     public static final int CHAT_SHOWN = 200;
+    /** How long Minecraft shows an action bar line, fading included. */
+    public static final int ACTION_BAR_SHOWN = 80;
 
     private record Ride(UUID mount, long since) {}
 
     private static final Map<UUID, Ride> RIDES = new HashMap<>();
     private static final Map<UUID, Long> QUIET_UNTIL = new HashMap<>();
+    private static final Map<UUID, Long> LAST_SHOWN = new HashMap<>();
     private static AppraisalOptOuts optOuts;
 
     private MountAppraisals() {}
@@ -112,7 +115,10 @@ public final class MountAppraisals {
             Entity target = target(player, now);
             if (target == null || quiet(player.getUUID(), now)) continue;
             MountAppraisal appraisal = appraisal(answer(player, new UUID(0, 0), target));
-            if (appraisal != null) actionBar(player, AppraisalText.line(appraisal));
+            if (appraisal != null) {
+                actionBar(player, AppraisalText.line(appraisal));
+                LAST_SHOWN.put(player.getUUID(), now);
+            }
         }
     }
 
@@ -136,10 +142,15 @@ public final class MountAppraisals {
         return false;
     }
 
-    /** Clears the line and holds it back while chat shows a list the line would cover. */
+    /**
+     * Holds the line back while chat shows a list the line would cover, and clears a line still on screen. The action
+     * bar may show another mod's text instead, so it is cleared only right after this class sent a line.
+     */
     public static void holdForChat(ServerPlayer player) {
-        QUIET_UNTIL.put(player.getUUID(), (long) player.level().getServer().getTickCount() + CHAT_SHOWN);
-        if (!clientAsks(player)) actionBar(player, Component.empty());
+        long now = player.level().getServer().getTickCount();
+        QUIET_UNTIL.put(player.getUUID(), now + CHAT_SHOWN);
+        Long shown = LAST_SHOWN.remove(player.getUUID());
+        if (shown != null && now - shown < ACTION_BAR_SHOWN) actionBar(player, Component.empty());
     }
 
     public static boolean showRide(long ridingFor) {
@@ -153,11 +164,13 @@ public final class MountAppraisals {
     public static void forget(UUID player) {
         RIDES.remove(player);
         QUIET_UNTIL.remove(player);
+        LAST_SHOWN.remove(player);
     }
 
     public static void clear() {
         RIDES.clear();
         QUIET_UNTIL.clear();
+        LAST_SHOWN.clear();
         optOuts = null;
     }
 }
