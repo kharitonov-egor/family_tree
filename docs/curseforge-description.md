@@ -20,7 +20,7 @@ Look at a mount or ride it, and the same stats show in your action bar.
 
 ![The breeding planner for two horses: half siblings, each stat's range, and the chance to beat both parents](https://raw.githubusercontent.com/kharitonov-egor/family_tree/main/docs/breeding-planner.webp)
 
-Pick two animals before you feed them. For horses, donkeys, mules, and llamas, the planner shows each stat's range and the chance the baby beats both parents. It also shows how closely the pair is related and, for many species, the odds of each color. **Best pairs** ranks the pairs in a herd of horses, donkeys, mules, or llamas.
+Pick two animals before you feed them. For horses, donkeys, mules, and llamas, the planner shows each stat's range and the chance the baby beats both parents. It also shows how closely the pair is related and, for many species, the odds of each color. **Best pairs** ranks pairs of horses, donkeys, or llamas, and horse and donkey pairs for mules.
 
 ## See relatives in the world
 
@@ -46,9 +46,9 @@ Family Tree also reads the looks of animals from Naturalist, Critters and Compan
 
 Install Family Tree on the server and it saves every player's animals with the world. Players with the mod press **H**. Players without it type `/familytree` for chest menus, or `/familytree help` for the commands they may run.
 
-By default, only an animal's owner or an operator can rename it, change its parents, or locate it. By default players see their own animals. A server can let everyone browse every family, with other players' animals view-only and their coordinates hidden.
+By default, only an animal's owner or an operator can rename it, change its parents, or locate it, and players see only their own animals. A server can let everyone browse every family, with other players' animals view-only and their coordinates hidden.
 
-Server owners get a commented settings file, `familytree.*` permission nodes for LuckPerms, and optional BlueMap markers. The [server guide](https://github.com/kharitonov-egor/family_tree/blob/main/docs/servers.md) lists every setting and node. The [plugin for Paper, Purpur, and Spigot](https://github.com/kharitonov-egor/family_tree/blob/main/docs/plugin.md) also adds PlaceholderAPI placeholders.
+Server owners get a commented settings file, `familytree.*` permission nodes for LuckPerms, and optional BlueMap markers. The [server guide](https://github.com/kharitonov-egor/family_tree/blob/main/docs/servers.md) lists every mod setting and permission node. The [plugin for Paper, Purpur, and Spigot](https://github.com/kharitonov-egor/family_tree/blob/main/docs/plugin.md) also adds PlaceholderAPI placeholders.
 
 ## Also
 
@@ -64,7 +64,7 @@ Server owners get a commented settings file, `familytree.*` permission nodes for
 
 - The tree screen fits the default GUI scale, with a **More...** drawer for tools that don't fit.
 - A shorter browser header, horse coats, and a search box that starts unfocused, so **H** closes the browser.
-- `/familytree help`, and Getting started and Settings in sections.
+- `/familytree help` lists the commands you may run. Getting started and Settings are split into sections.
 - Mount stats you can read against grass and dark coats.
 - Framed trees shift up to 2 blocks to find room, and hang in glow frames.
 
