@@ -393,7 +393,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
                 TITLE_LEFT + titleRoom + TreeToolbar.MARGIN, this.width, this.height);
         canvasTop = toolbar.canvasTop();
         canvasWidth = this.width;
-        footerFloor = Integer.MAX_VALUE;
+        refreshFooterFloor();
         for (int i = 0; i < tools.size(); i++) tools.get(i).place().accept(toolbar.slots().get(i));
         if (toolbar.compact()) {
             TreeToolbar.Slot slot = toolbar.more();
@@ -542,22 +542,24 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
     /** Fitting and centering keep cards above the stats panel, unless the panel would leave too little room. */
     private int treeBottom() {
         int panel = statsPanelHeight();
-        int reserved = canvasBottom() - panel - 6;
-        return panel == 0 || reserved - canvasTop < (canvasBottom() - canvasTop) * 3 / 5 ? canvasBottom() : reserved;
+        int reserved = canvasFloor() - panel - 6;
+        return panel == 0 || reserved - canvasTop < (canvasFloor() - canvasTop) * 3 / 5 ? canvasFloor() : reserved;
     }
 
     private void fitTree() {
         if (tree == null) return;
+        refreshFooterFloor();
         TreeLayout.Node anchor = tree.byId.get(selectedId);
         if (anchor == null && focusId != null) anchor = tree.byId.get(focusId);
         int bottom = treeBottom();
-        if (!viewport.fit(tree, anchor, 0, canvasRight(), treeTop(), bottom) && bottom < canvasBottom())
-            viewport.fit(tree, anchor, 0, canvasRight(), treeTop(), canvasBottom());
+        if (!viewport.fit(tree, anchor, 0, canvasRight(), treeTop(), bottom) && bottom < canvasFloor())
+            viewport.fit(tree, anchor, 0, canvasRight(), treeTop(), canvasFloor());
     }
 
     private void centerSelected() {
         TreeLayout.Node selected = tree.byId.get(selectedId);
         if (selected == null) return;
+        refreshFooterFloor();
         viewport.zoom = Math.max(1.0, viewport.zoom);
         viewport.center(selected.x + TreeLayout.NODE_WIDTH / 2.0,
                 selected.y + tree.cardHeight / 2.0, 0, canvasRight(), treeTop(), treeBottom());
@@ -855,9 +857,9 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float delta) {
         gfx.fill(0, 0, this.width, this.height, 0xCC0F1115);
-        Component zoomLabel = Component.translatable("familytree.screen.tree.zoom", Math.round(viewport.zoom * 100));
-        int hintWidth = Math.max(1, this.width - 24 - this.font.width(zoomLabel));
-        footerFloor = footerTop(footerLines(status.getString().isEmpty() ? selectionHint() : status, hintWidth)) - 4;
+        refreshFooterFloor();
+        Component zoomLabel = zoomLabel();
+        int hintWidth = footerWidth(zoomLabel);
         gfx.enableScissor(0, canvasTop, canvasRight(), canvasFloor());
         Marker hovered = null;
         TreeLayout.Node hoveredCard = hoveredNode(mouseX, mouseY);
@@ -921,7 +923,6 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         for (int i = 0; i < footer.size(); i++)
             gfx.text(this.font, footer.get(i), 8, footerTop + i * 12, 0xFFB0B7C0);
         gfx.text(this.font, zoomLabel, this.width - this.font.width(zoomLabel) - 8, this.height - 14, 0xFFB0B7C0);
-        if (portraitCapture != null) portraitCapture.draw(gfx, this.font, canvasRight(), canvasTop, canvasBottom());
         boolean drawer = drawerOpen && toolbar != null && toolbar.drawer() != null;
         //? if <1.21.6 {
         /*// The drawer covers card portraits, which sit above z=0 before 1.21.6.
@@ -943,6 +944,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         //? if <1.21.6 {
         /*if (drawer) gfx.pose().popPose();
         *///?}
+        if (portraitCapture != null) portraitCapture.draw(gfx, this.font, canvasRight(), canvasTop, canvasBottom());
         if (hoveredCard != null && hoveredCut && hovered == null && portraitCapture == null)
             drawCardTooltip(gfx, cards.get(hoveredCard.id), mouseX, mouseY);
     }
@@ -1004,6 +1006,18 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         //?} else {
         /*gfx.renderTooltip(this.font, lines, mouseX, mouseY);
         *///?}
+    }
+
+    private Component zoomLabel() {
+        return Component.translatable("familytree.screen.tree.zoom", Math.round(viewport.zoom * 100));
+    }
+
+    private int footerWidth(Component zoomLabel) {
+        return Math.max(1, this.width - 24 - this.font.width(zoomLabel));
+    }
+
+    private void refreshFooterFloor() {
+        footerFloor = footerTop(footerLines(status.getString().isEmpty() ? selectionHint() : status, footerWidth(zoomLabel()))) - 4;
     }
 
     private int footerTop(List<String> footer) {
@@ -1104,7 +1118,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
 
     /** Like the stats panel, the relationship panel keeps to a third of the canvas: then it drops its title and hints. */
     private boolean compactRelation() {
-        return (relationLines(true).size() + 1) * (this.font.lineHeight + 2) * 3 > canvasBottom() - canvasTop;
+        return (relationLines(true).size() + 1) * (this.font.lineHeight + 2) * 3 > canvasFloor() - canvasTop;
     }
 
     private int relationPanelHeight() {
@@ -1246,7 +1260,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
 
     /** Short canvases, such as GUI scale 4 in a small window, get a one-line summary instead of the full panel. */
     private boolean compactStats(AnimalRecord pet) {
-        return fullStatsRows(pet) * (this.font.lineHeight + 2) * 3 > canvasBottom() - canvasTop;
+        return fullStatsRows(pet) * (this.font.lineHeight + 2) * 3 > canvasFloor() - canvasTop;
     }
 
     private int statsPanelHeight() {

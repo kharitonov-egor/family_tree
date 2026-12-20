@@ -101,7 +101,12 @@ public final class TreeScreenCapture {
         }
         if (tick == 487 && pressIfPresent(runner, DemoClient.tr("familytree.screen.more"))) notes.add("paged drawer");
         if (tick == 489) runner.capture(client, prefix + "-08-paged-species.png");
-        if (tick == 491 && pressIfPresent(runner, ">")) notes.add("second page");
+        if (tick == 491) {
+            int first = page();
+            runner.press(">");
+            if (page() == first) throw new IllegalStateException("The next page button did not turn the page");
+            notes.add("second page");
+        }
         if (tick == 494) runner.capture(client, prefix + "-09-second-page.png");
         if (tick == 500) {
             Files.writeString(client.gameDirectory.toPath().resolve("demo-result.txt"), "PASS: " + prefix + " " + notes + "\n");
@@ -116,6 +121,12 @@ public final class TreeScreenCapture {
                 return true;
             }
         return false;
+    }
+
+    private int page() throws Exception {
+        var field = FamilyTreeViewScreen.class.getDeclaredField("page");
+        field.setAccessible(true);
+        return field.getInt(tree);
     }
 
     private String status() throws Exception {
