@@ -28,6 +28,12 @@ public final class RequestLimiter<K> {
         return true;
     }
 
+    /** Whether {@link #allow} would pass now. Starts no new interval. */
+    public boolean ready(K key) {
+        Long previous = last.get(key);
+        return previous == null || clock.getAsLong() - previous >= interval.getAsLong();
+    }
+
     public void remove(K key) { last.remove(key); }
     public void clear() { last.clear(); }
 }

@@ -178,6 +178,8 @@ if (project.hasProperty('demo')) {
                 systemProperty 'familytree.demo.integrations', (project.findProperty('integrations') ?: '').toString()
                 systemProperty 'familytree.demo.sendFeedback', project.hasProperty('sendFeedback').toString()
                 systemProperty 'familytree.demo.onboarding', project.hasProperty('onboarding').toString()
+                systemProperty 'familytree.demo.frame', project.hasProperty('frame').toString()
+                systemProperty 'familytree.demo.frameServer', (project.findProperty('frameServer') ?: '').toString()
             }
         }
     }

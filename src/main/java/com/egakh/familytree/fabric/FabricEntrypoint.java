@@ -11,6 +11,7 @@ import com.egakh.familytree.map.ServerMapMarkers;
 import com.egakh.familytree.network.FamilyTreePackets;
 import com.egakh.familytree.permissions.ServerPetAccess;
 import com.egakh.familytree.network.payloads.*;
+import com.egakh.familytree.frame.FramedTrees;
 import com.egakh.familytree.platform.FamilyTreePaths;
 import com.egakh.familytree.platform.ServerTransport;
 import com.egakh.familytree.settings.FamilyTreeServerSettings;
@@ -48,6 +49,7 @@ public final class FabricEntrypoint implements ModInitializer {
         PayloadTypeRegistry.clientboundPlay().register(RelativesResult.TYPE, RelativesResult.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(AppraisalResult.TYPE, AppraisalResult.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(BreedingRulesPayload.TYPE, BreedingRulesPayload.STREAM_CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(FrameResult.TYPE, FrameResult.STREAM_CODEC);
         //?} else {
         /*ServerTransport.configure((player, type) -> ServerPlayNetworking.canSend(player, type.id()),
                 (player, packet) -> ServerPlayNetworking.send(player, packet.type().id(), PayloadCodecs.encode(packet)));
@@ -58,6 +60,7 @@ public final class FabricEntrypoint implements ModInitializer {
         PayloadCodecs.register(RelativesResult.TYPE, RelativesResult.STREAM_CODEC);
         PayloadCodecs.register(AppraisalResult.TYPE, AppraisalResult.STREAM_CODEC);
         PayloadCodecs.register(BreedingRulesPayload.TYPE, BreedingRulesPayload.STREAM_CODEC);
+        PayloadCodecs.register(FrameResult.TYPE, FrameResult.STREAM_CODEC);
         *///?}
         register(LinkParentsRequest.TYPE, LinkParentsRequest.STREAM_CODEC, FamilyTreePackets::link);
         register(OpenFamilyTreeRequest.TYPE, OpenFamilyTreeRequest.STREAM_CODEC, FamilyTreePackets::open);
@@ -67,6 +70,7 @@ public final class FabricEntrypoint implements ModInitializer {
         register(WaypointRequest.TYPE, WaypointRequest.STREAM_CODEC, FamilyTreePackets::waypoint);
         register(RelativesRequest.TYPE, RelativesRequest.STREAM_CODEC, FamilyTreePackets::relatives);
         register(AppraisalRequest.TYPE, AppraisalRequest.STREAM_CODEC, FamilyTreePackets::appraise);
+        register(FrameTileRequest.TYPE, FrameTileRequest.STREAM_CODEC, FramedTrees::upload);
         ServerTickEvents.END_SERVER_TICK.register(MountAppraisals::tick);
         ServerEntityEvents.ENTITY_LOAD.register(PetLifecycleListeners::onLoad);
         ServerEntityEvents.ENTITY_UNLOAD.register(PetLifecycleListeners::onUnload);

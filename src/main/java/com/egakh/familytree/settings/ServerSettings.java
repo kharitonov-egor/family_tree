@@ -14,7 +14,8 @@ public record ServerSettings(ViewPolicy viewPolicy, int operatorLevel, OwnerActi
                              boolean vanillaMenu, List<String> commandAliases, int listLimit, Cooldowns cooldowns,
                              boolean linkingStick, String linkingStickName, int linkingSelectionSeconds,
                              String serverLanguage, boolean farmLimitMessage, boolean locateTeleportLink,
-                             boolean discoverPetsOnLoad, TrackingRules tracking, boolean mountAppraisal, MapMarkers mapMarkers) {
+                             boolean discoverPetsOnLoad, TrackingRules tracking, boolean mountAppraisal, MapMarkers mapMarkers,
+                             FramedTrees framedTrees) {
 
     public enum ViewPolicy { OP_ONLY_ALL, EVERYONE_ALL, OWN_ONLY }
 
@@ -24,8 +25,8 @@ public record ServerSettings(ViewPolicy viewPolicy, int operatorLevel, OwnerActi
     }
 
     /** Milliseconds. Zero turns a cooldown off. */
-    public record Cooldowns(int open, int scan, int serverScan, int locate, int edit, int relatives) {
-        public static final Cooldowns DEFAULT = new Cooldowns(500, 2_000, 2_000, 250, 250, 200);
+    public record Cooldowns(int open, int scan, int serverScan, int locate, int edit, int relatives, int frame) {
+        public static final Cooldowns DEFAULT = new Cooldowns(500, 2_000, 2_000, 250, 250, 200, 5_000);
     }
 
     /** Pets on a web map such as BlueMap. Off by default, and only for owners who opt in. */
@@ -33,6 +34,11 @@ public record ServerSettings(ViewPolicy viewPolicy, int operatorLevel, OwnerActi
         public static final MapMarkers DEFAULT = new MapMarkers(false, 60);
         public static final int MIN_SECONDS = 10;
         public static final int MAX_SECONDS = 3_600;
+    }
+
+    /** Family trees on maps for a wall. {@code cost} takes one empty map per tile in survival and adventure mode. */
+    public record FramedTrees(boolean enabled, boolean cost) {
+        public static final FramedTrees DEFAULT = new FramedTrees(true, true);
     }
 
     public static final String AUTO_LANGUAGE = "auto";
@@ -43,7 +49,7 @@ public record ServerSettings(ViewPolicy viewPolicy, int operatorLevel, OwnerActi
 
     public static final ServerSettings DEFAULT = new ServerSettings(ViewPolicy.OP_ONLY_ALL, 2, OwnerActions.DEFAULT,
             true, List.of(), 100, Cooldowns.DEFAULT, true, "familytree", 120, AUTO_LANGUAGE, true, true, true,
-            TrackingRules.DEFAULT, true, MapMarkers.DEFAULT);
+            TrackingRules.DEFAULT, true, MapMarkers.DEFAULT, FramedTrees.DEFAULT);
 
     public ServerSettings {
         commandAliases = List.copyOf(commandAliases);
@@ -70,7 +76,8 @@ public record ServerSettings(ViewPolicy viewPolicy, int operatorLevel, OwnerActi
                 reader.number("serverScanCooldownMillis", c.serverScan(), 0, MAX_COOLDOWN),
                 reader.number("locateCooldownMillis", c.locate(), 0, MAX_COOLDOWN),
                 reader.number("editCooldownMillis", c.edit(), 0, MAX_COOLDOWN),
-                reader.number("relativesCooldownMillis", c.relatives(), 0, MAX_COOLDOWN));
+                reader.number("relativesCooldownMillis", c.relatives(), 0, MAX_COOLDOWN),
+                reader.number("frameCooldownMillis", c.frame(), 0, MAX_COOLDOWN));
         boolean stick = reader.flag("linkingStick", d.linkingStick);
         String stickName = reader.text("linkingStickName", d.linkingStickName, ServerSettings::validStickName,
                 "familytree.config.bad_name");
@@ -86,12 +93,15 @@ public record ServerSettings(ViewPolicy viewPolicy, int operatorLevel, OwnerActi
         MapMarkers map = new MapMarkers(reader.flag("mapMarkers", d.mapMarkers.enabled()),
                 reader.number("mapMarkerSeconds", d.mapMarkers.seconds(), MapMarkers.MIN_SECONDS, MapMarkers.MAX_SECONDS));
 
+        FramedTrees frames = new FramedTrees(reader.flag("framedTrees", d.framedTrees.enabled()),
+                reader.flag("framedTreeCost", d.framedTrees.cost()));
+
         Set<String> unknown = new TreeSet<>(properties.stringPropertyNames());
         for (Setting setting : SETTINGS) unknown.remove(setting.key());
         List<SettingProblem> problems = new ArrayList<>(reader.problems());
         for (String key : unknown) problems.add(new SettingProblem(key, "familytree.config.unknown_key", key));
         return new Parsed(new ServerSettings(view, level, owners, menu, aliases, listLimit, cooldowns, stick,
-                stickName, selection, language, farmMessage, teleport, discover, tracking, appraisal, map),
+                stickName, selection, language, farmMessage, teleport, discover, tracking, appraisal, map, frames),
                 List.copyOf(problems), reader.rejected(), Set.copyOf(unknown));
     }
 
@@ -115,6 +125,7 @@ public record ServerSettings(ViewPolicy viewPolicy, int operatorLevel, OwnerActi
     private static final String CHAT = "Chat";
     private static final String ANIMALS = "Animals";
     private static final String MAP = "Web map";
+    private static final String FRAMES = "Framed family trees";
     private static final String BOOLEAN = "true, false";
 
     public static final List<Setting> SETTINGS = List.of(
@@ -173,6 +184,9 @@ public record ServerSettings(ViewPolicy viewPolicy, int operatorLevel, OwnerActi
                     "Per player: the relatives key, the menu's Show relatives nearby, and mount stats from the client mod.",
                     "Mount stats use their own cooldown of the same length."),
                     "0 to " + MAX_COOLDOWN, s -> Integer.toString(s.cooldowns.relatives())),
+            new Setting(COOLDOWNS, "frameCooldownMillis", List.of(
+                    "Per player: making a framed family tree. Each tree saves one map per tile plus one for the item."),
+                    "0 to " + MAX_COOLDOWN, s -> Integer.toString(s.cooldowns.frame())),
             new Setting(STICK, "linkingStick", List.of(
                     "Whether a stick renamed to linkingStickName links parents and adds animals when players click them.",
                     "false turns the stick off for everyone."),
@@ -240,7 +254,17 @@ public record ServerSettings(ViewPolicy viewPolicy, int operatorLevel, OwnerActi
             new Setting(MAP, "mapMarkerSeconds", List.of(
                     "How often the web map markers move to the pets' latest positions. Only loaded pets move;",
                     "Family Tree never loads chunks for this."),
-                    MapMarkers.MIN_SECONDS + " to " + MapMarkers.MAX_SECONDS, s -> Integer.toString(s.mapMarkers.seconds())));
+                    MapMarkers.MIN_SECONDS + " to " + MapMarkers.MAX_SECONDS, s -> Integer.toString(s.mapMarkers.seconds())),
+            new Setting(FRAMES, "framedTrees", List.of(
+                    "Whether players with the client mod can put a family tree on maps and hang it on a wall. The client",
+                    "draws the picture and the server saves it as map items, so false also keeps players from uploading",
+                    "pictures. Trees already on a wall stay. This is the default for the familytree.frame permission node.",
+                    "The Paper and Spigot plugin doesn't make framed trees yet."),
+                    BOOLEAN, s -> Boolean.toString(s.framedTrees.enabled())),
+            new Setting(FRAMES, "framedTreeCost", List.of(
+                    "Whether a framed tree costs one empty map per tile in survival and adventure mode.",
+                    "Creative players never pay."),
+                    BOOLEAN, s -> Boolean.toString(s.framedTrees.cost())));
 
     private static final List<String> HEADER = List.of(
             "Family Tree server settings",

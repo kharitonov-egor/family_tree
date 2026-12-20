@@ -48,6 +48,7 @@ public final class NeoForgeClient {
             event.register(com.egakh.familytree.network.payloads.RelativesResult.TYPE, (packet, context) -> FamilyTreeClient.receive(packet));
             event.register(com.egakh.familytree.network.payloads.AppraisalResult.TYPE, (packet, context) -> FamilyTreeClient.receive(packet));
             event.register(com.egakh.familytree.network.payloads.BreedingRulesPayload.TYPE, (packet, context) -> FamilyTreeClient.receive(packet));
+            event.register(com.egakh.familytree.network.payloads.FrameResult.TYPE, (packet, context) -> FamilyTreeClient.receive(packet));
         });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> client.tick(Minecraft.getInstance()));
     }

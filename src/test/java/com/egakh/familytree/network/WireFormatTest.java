@@ -63,7 +63,21 @@ class WireFormatTest {
                         Optional.of(new HorseStats(0.3375, 0.7, 30.0, null)),
                         new AppraisalResult.Parents(Optional.of(new HorseStats(0.25, null, null, null)), Optional.empty())),
                         WireFormatTest::registryBuffer));
+        assertEquals("0000000000000037000000000000003804030b0546726564610308090a",
+                bytes(FrameTileRequest.STREAM_CODEC, new FrameTileRequest(new UUID(55, 56), 4, 3, 11, "Freda", new byte[]{8, 9, 10}), WireFormatTest::registryBuffer));
+        assertEquals("0000000000000039000000000000003a020c",
+                bytes(FrameResult.STREAM_CODEC, new FrameResult(new UUID(57, 58), FrameResult.Status.NEED_MAPS, 12), WireFormatTest::registryBuffer));
         assertEquals("0c7b2272756c6573223a5b5d7d", bytes(BreedingRulesPayload.STREAM_CODEC, new BreedingRulesPayload("{\"rules\":[]}"), WireFormatTest::registryBuffer));
+    }
+
+    /** A tile of a framed tree has to fit what Minecraft 1.20.1 lets a client send. */
+    @Test void aFullFrameTileStaysUnderTheServerboundLimit() {
+        byte[] colors = new byte[com.egakh.familytree.frame.FrameGrid.TILE_BYTES];
+        java.util.Arrays.fill(colors, (byte) 34);
+        String hex = bytes(FrameTileRequest.STREAM_CODEC, new FrameTileRequest(new UUID(1, 2), 8, 6, 47,
+                "\u732b".repeat(com.egakh.familytree.frame.FrameUploads.MAX_TITLE), colors), WireFormatTest::registryBuffer);
+        assertTrue(hex.length() / 2 < 32_767, hex.length() / 2 + " bytes");
+        assertEquals(16 + 3 + 2 + 3 * 64 + 3 + 16_384, hex.length() / 2);
     }
 
     private static <B extends ByteBuf, T> String bytes(StreamCodec<? super B, T> codec, T value, Function<ByteBuf, B> wrap) {

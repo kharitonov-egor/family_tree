@@ -11,4 +11,5 @@ final class LegacyClientPackets {
     static void receive(RelativesResult packet) { FamilyTreeClient.receive(packet); }
     static void receive(AppraisalResult packet) { FamilyTreeClient.receive(packet); }
     static void receive(BreedingRulesPayload packet) { FamilyTreeClient.receive(packet); }
+    static void receive(FrameResult packet) { FamilyTreeClient.receive(packet); }
 }

@@ -4,20 +4,37 @@ import com.egakh.familytree.data.AnimalRecord;
 import com.egakh.familytree.data.FamilyTreeState;
 import com.egakh.familytree.data.HorseStats;
 import com.egakh.familytree.event.PetLifecycleListeners;
+import com.egakh.familytree.frame.FrameData;
+import com.egakh.familytree.frame.FrameGrid;
+import com.egakh.familytree.frame.FrameUploads;
+import com.egakh.familytree.frame.FramedTreeItems;
+import com.egakh.familytree.frame.FramedTrees;
 import com.egakh.familytree.naming.PetRenaming;
 import com.egakh.familytree.permissions.PetAccess;
 import com.egakh.familytree.platform.FamilyTreePaths;
 import com.egakh.familytree.settings.FamilyTreeServerSettings;
 import com.egakh.familytree.util.EntityVariants;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -66,7 +83,7 @@ public final class SmokeChecks {
             require(baby.deceased() && baby.deathCause() != null, "Death history missing");
             require(state.all().size() >= oldCount + 3, "Old history disappeared");
             horseChecks(world, state);
-            String animals = animalChecks(server, world, state);
+            String animals = animalChecks(server, world, state) + "; " + frameChecks(world);
             Files.writeString(Path.of("smoke-result.txt"), "PASS: old history=" + oldCount
                     + "; automatic discovery; breeding mixin; owner inheritance; permissions; rename; death record"
                     + "; horse discovery, breeding, and owner inheritance; horse stats at birth and unload; llama strength"
@@ -260,6 +277,145 @@ public final class SmokeChecks {
             else Files.writeString(config, original);
             FamilyTreeServerSettings.load();
         }
+    }
+
+    /**
+     * Makes a framed tree from drawn tiles, hangs it on a wall, and takes it down. The map numbers go into a file,
+     * so the next run on the same world checks that the maps survived the restart.
+     */
+    private static String frameChecks(ServerLevel world) throws Exception {
+        Path saved = Path.of("frame-smoke.txt");
+        String restart = "no earlier run to compare";
+        if (Files.exists(saved)) {
+            for (String entry : Files.readString(saved).trim().split(",")) {
+                String[] mapAndColor = entry.split("=");
+                require(framedColor(world, Integer.parseInt(mapAndColor[0])) == Integer.parseInt(mapAndColor[1]),
+                        "Map " + mapAndColor[0] + " changed after a restart");
+            }
+            restart = "maps kept after a restart";
+        }
+        int columns = 3, rows = 2;
+        byte[][] tiles = new byte[columns * rows][FrameGrid.TILE_BYTES];
+        for (int index = 0; index < tiles.length; index++) Arrays.fill(tiles[index], (byte) (8 + 4 * index));
+        ItemStack kit = FramedTreeItems.create(world, new FrameUploads.Picture(columns, rows, "Smoke family", tiles), "en_us");
+        FrameData data = FramedTreeItems.read(kit);
+        require(data != null && data.kit() && data.maps().length == 6 && data.title().equals("Smoke family"), "The framed tree item lost its data");
+        StringBuilder numbers = new StringBuilder();
+        for (int index = 0; index < 6; index++) {
+            require(framedColor(world, data.maps()[index]) == 8 + 4 * index, "Tile " + index + " has the wrong colors");
+            numbers.append(index == 0 ? "" : ",").append(data.maps()[index]).append('=').append(8 + 4 * index);
+        }
+        framedColor(world, data.preview());
+        Direction face = Direction.SOUTH;
+        for (int x = 5; x <= 9; x++) {
+            for (int y = 79; y <= 82; y++) {
+                world.setBlockAndUpdate(new BlockPos(x, y, 10), Blocks.STONE.defaultBlockState());
+                world.setBlockAndUpdate(new BlockPos(x, y, 11), Blocks.AIR.defaultBlockState());
+            }
+        }
+        BlockPos clicked = new BlockPos(7, 80, 11);
+        AABB wall = new AABB(4, 78, 10, 11, 84, 13);
+        require(FramedTrees.hang(world, clicked.above(3), face, data, "en_us", pos -> true).isEmpty()
+                && world.getEntitiesOfClass(ItemFrame.class, wall).isEmpty(),
+                "A framed tree hung past the top of its wall");
+        require(FramedTrees.hang(world, clicked, face, data, "en_us", pos -> pos.getX() != 8).isEmpty(),
+                "A framed tree hung where a block is protected");
+        List<ItemFrame> frames = FramedTrees.hang(world, clicked, face, data, "en_us", pos -> true);
+        require(frames.size() == 6 && world.getEntitiesOfClass(ItemFrame.class, wall).size() == 6,
+                "The framed tree did not hang six frames");
+        for (int index = 0; index < 6; index++) {
+            ItemFrame frame = frames.get(index);
+            FrameData tile = FramedTreeItems.read(frame.getItem());
+            require(tile != null && tile.index() == index && tile.map() == data.maps()[index], "Frame " + index + " holds the wrong map");
+            require(frame.getPos().getX() == 6 + index % 3 && frame.getPos().getY() == 81 - index / 3,
+                    "Frame " + index + " hangs at " + frame.getPos() + ", so the picture is out of order for a viewer");
+            require(FramedTrees.holdsTile(frame), "A tile's frame can be turned");
+            require(!frame.isSilent(), "Frame " + index + " stayed silent after hanging");
+        }
+        require(FramedTrees.takeDown(frames.get(4), null), "Taking down a tile was left to Minecraft");
+        takenDown(world, wall, frames, data, 1, "A direct call");
+        require(FramedTrees.takeDown(frames.get(2), null) && FramedTrees.takeDown(frames.get(4), null),
+                "A frame its tree took down was left to Minecraft");
+        takenDown(world, wall, frames, data, 0, "A second request for the drop");
+
+        frames = FramedTrees.hang(world, clicked, face, data, "en_us", pos -> true);
+        damage(world, frames.get(1));
+        takenDown(world, wall, frames, data, 1, "A punch");
+
+        frames = FramedTrees.hang(world, clicked, face, data, "en_us", pos -> true);
+        BlockPos behind = frames.get(0).getPos().relative(face.getOpposite());
+        world.setBlockAndUpdate(behind, Blocks.AIR.defaultBlockState());
+        for (int tick = 0; tick < 110 && !frames.get(0).isRemoved(); tick++) frames.get(0).tick();
+        world.setBlockAndUpdate(behind, Blocks.STONE.defaultBlockState());
+        takenDown(world, wall, frames, data, 1, "A broken wall");
+
+        frames = FramedTrees.hang(world, clicked, face, data, "en_us", pos -> true);
+        frames.get(3).move(MoverType.PISTON, new Vec3(1, 0, 0));
+        takenDown(world, wall, frames, data, 1, "A piston");
+
+        frames = FramedTrees.hang(world, clicked, face, data, "en_us", pos -> true);
+        world.explode((Entity) null, 7.5, 81.0, 12.5, 3.0F, Level.ExplosionInteraction.NONE);
+        takenDown(world, wall, frames, data, 1, "An explosion");
+
+        entityDrops(world, false);
+        frames = FramedTrees.hang(world, clicked, face, data, "en_us", pos -> true);
+        damage(world, frames.get(5));
+        entityDrops(world, true);
+        takenDown(world, wall, frames, data, 0, "A punch with entity drops off");
+
+        frames = FramedTrees.hang(world, clicked, face, data, "en_us", pos -> true);
+        damage(world, frames.get(0));
+        takenDown(world, wall, frames, data, 1, "A punch with entity drops back on");
+        Files.writeString(saved, numbers.toString());
+        return "framed tree maps, hanging, and taking down by a punch, a broken wall, a piston, and an explosion; " + restart;
+    }
+
+    /** Every frame of the tree is gone, and the wall holds exactly {@code expected} items, each the whole tree. */
+    private static void takenDown(ServerLevel world, AABB wall, List<ItemFrame> frames, FrameData data, int expected, String cause) {
+        require(frames.size() == data.maps().length, cause + ": the tree did not hang first");
+        long left = world.getEntitiesOfClass(ItemFrame.class, wall).stream().filter(frame -> !frame.isRemoved()).count();
+        require(left == 0 && frames.stream().allMatch(Entity::isRemoved), cause + " left " + left + " frames on the wall");
+        List<ItemEntity> drops = world.getEntitiesOfClass(ItemEntity.class, wall);
+        require(drops.size() == expected, cause + " dropped " + drops.size() + " items instead of " + expected);
+        for (ItemEntity drop : drops) {
+            FrameData dropped = FramedTreeItems.read(drop.getItem());
+            require(dropped != null && dropped.kit() && dropped.samePicture(data) && dropped.map() == data.preview(),
+                    cause + " dropped something other than the whole tree");
+            drop.discard();
+        }
+    }
+
+    /** Minecraft's own damage, which an item frame with an item answers by dropping the item. */
+    private static void damage(ServerLevel world, Entity target) throws Exception {
+        var source = world.damageSources().generic();
+        for (var method : Entity.class.getMethods()) {
+            if (!method.getName().equals("hurtServer")) continue;
+            method.invoke(target, world, source, 1.0F);
+            return;
+        }
+        Entity.class.getMethod("hurt", net.minecraft.world.damagesource.DamageSource.class, float.class).invoke(target, source, 1.0F);
+    }
+
+    /** The game rule got a new name in 1.21.11, so this tries each spelling. The checks around it prove one worked. */
+    private static void entityDrops(ServerLevel world, boolean drops) {
+        MinecraftServer server = world.getServer();
+        for (String rule : List.of("doEntityDrops", "entity_drops", "minecraft:entity_drops")) {
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "gamerule " + rule + " " + drops);
+        }
+    }
+
+    /** The first byte of a stored map, after checking that it is locked and one color throughout. */
+    private static int framedColor(ServerLevel world, int map) throws Exception {
+        Object data = null;
+        for (var method : ServerLevel.class.getMethods()) {
+            if (!method.getName().equals("getMapData") || method.getParameterCount() != 1) continue;
+            Class<?> key = method.getParameterTypes()[0];
+            data = method.invoke(world, key == String.class ? "map_" + map : key.getConstructor(int.class).newInstance(map));
+        }
+        require(data instanceof MapItemSavedData, "Map " + map + " is missing");
+        var stored = (MapItemSavedData) data;
+        require(stored.locked, "Map " + map + " is not locked, so the world could redraw it");
+        return stored.colors[0];
     }
 
     private static boolean exists(String className) {
