@@ -20,6 +20,7 @@ public final class FamilyTreeHelpScreen extends FamilyTreeScreen {
     private final List<Line> lines = new ArrayList<>();
     private int scroll;
     private boolean dragging;
+    private double grab;
 
     public FamilyTreeHelpScreen(Screen parent) { super(Component.translatable("familytree.help.title")); this.parent = parent; }
 
@@ -110,6 +111,8 @@ public final class FamilyTreeHelpScreen extends FamilyTreeScreen {
         int track = trackLeft();
         if (!isLeftButton(button) || maxScroll() == 0 || x < track - 2 || x >= track + SCROLLBAR + 2 || y < TOP || y >= bottom()) return false;
         dragging = true;
+        int thumbTop = thumbTop();
+        grab = y >= thumbTop && y < thumbTop + thumbHeight() ? y - thumbTop : thumbHeight() / 2.0;
         scrollTo(y);
         return true;
     }
@@ -124,7 +127,7 @@ public final class FamilyTreeHelpScreen extends FamilyTreeScreen {
 
     private void scrollTo(double y) {
         int range = bottom() - TOP - thumbHeight();
-        double position = range <= 0 ? 0 : (y - TOP - thumbHeight() / 2.0) / range;
+        double position = range <= 0 ? 0 : (y - TOP - grab) / range;
         scroll = (int) Math.round(Math.max(0, Math.min(1, position)) * maxScroll());
     }
 

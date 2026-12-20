@@ -9,12 +9,12 @@ softdepend: [PlaceholderAPI, BlueMap]
 commands:
   familytree:
     description: Browse families in a chest menu, or list, locate, and edit recorded animals.
-    usage: /familytree [menu|list|scan|locate|info|pair|unpair|setage|setbirth|breed|map|appraise|prune|reload|settings]
+    usage: /familytree help lists the commands you can run.
 # Every node defaults to false here because Bukkit and LuckPerms treat a plugin.yml default as a set node.
 # Family Tree applies the defaults from config.yml to nodes no permission plugin sets.
 permissions:
   familytree.use:
-    description: /familytree, list, info, and the client mod's screens. Everyone by default.
+    description: /familytree, help, list, info, and the client mod's screens. Everyone by default.
     default: false
   familytree.menu:
     description: The chest menu. Everyone by default.

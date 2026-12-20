@@ -31,6 +31,9 @@ public final class CommandHelp {
     /** Admin commands that the usage line leaves out, with arguments that are the same in every language. */
     private static final Map<String, String> UNLISTED = Map.of("reload", "", "settings", "[all]");
 
+    /** {@code map on} also needs the locate node. A player without it may still run {@code map off}. */
+    public static final String MAP_ON = "map on";
+
     private CommandHelp() {}
 
     /** The groups with at least one command the player may run, holding only those commands. */
@@ -40,7 +43,10 @@ public final class CommandHelp {
         for (Map.Entry<String, List<String>> group : GROUPS) {
             List<Command> commands = new ArrayList<>();
             for (String name : group.getValue()) {
-                if (mayRun.test(name)) commands.add(new Command(name, arguments.getOrDefault(name, UNLISTED.getOrDefault(name, ""))));
+                if (!mayRun.test(name)) continue;
+                String shown = arguments.getOrDefault(name, UNLISTED.getOrDefault(name, ""));
+                if (name.equals("map") && !mayRun.test(MAP_ON)) shown = "[off]";
+                commands.add(new Command(name, shown));
             }
             if (!commands.isEmpty()) groups.add(new Group(group.getKey(), List.copyOf(commands)));
         }

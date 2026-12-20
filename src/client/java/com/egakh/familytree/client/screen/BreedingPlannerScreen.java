@@ -95,7 +95,7 @@ public final class BreedingPlannerScreen extends FamilyTreeScreen {
         first.active = anyPair;
         Button second = addRenderableWidget(Button.builder(parentLabel(2, secondId), button -> pickSecond())
                 .bounds(x + half + 4, 32, rowWidth - half - 4, 18).build());
-        second.active = firstId != null;
+        second.active = hasMate(records.get(firstId));
         treeButton = addRenderableWidget(Button.builder(Component.translatable("familytree.planner.show_tree"), button -> {
             if (firstId != null && secondId != null)
                 minecraft.setScreen(FamilyTreeViewScreen.forRelationship(this, snapshot, firstId, secondId));
@@ -121,6 +121,10 @@ public final class BreedingPlannerScreen extends FamilyTreeScreen {
         return snapshot.records().stream().filter(BreedingPlannerScreen::usable)
                 .filter(pet -> living.entrySet().stream().anyMatch(other -> BreedingPair.canBreed(pet.speciesId(), other.getKey())
                         && other.getValue() > (other.getKey().equals(pet.speciesId()) ? 1 : 0))).toList();
+    }
+
+    private boolean hasMate(AnimalRecord first) {
+        return first != null && snapshot.records().stream().anyMatch(pet -> mates(first, pet));
     }
 
     private void pickFirst() {
@@ -153,7 +157,7 @@ public final class BreedingPlannerScreen extends FamilyTreeScreen {
         AnimalRecord first = records.get(firstId), second = records.get(secondId);
         plan = first != null && second != null ? new BreedingPlan(first, second, kinship, BreedingRules.client()) : null;
         if (plan == null) {
-            if (first == null && firstCandidates().isEmpty()) paragraph(Component.translatable("familytree.planner.no_pairs"), MUTED);
+            if (first == null ? firstCandidates().isEmpty() : !hasMate(first)) paragraph(Component.translatable("familytree.planner.no_pairs"), MUTED);
             else paragraph(Component.translatable(first == null ? "familytree.planner.empty" : "familytree.planner.pick_mate", first == null ? "" : PetNames.isolate(first.name())), MUTED);
             contentHeight = measure();
             return;

@@ -69,12 +69,14 @@ public class FamilyTreeSettingsScreen extends FamilyTreeScreen {
         this.parent = parent;
     }
 
-    /** Two columns when the screen is wide enough, so every section fits at GUI scale 4 on a 1000-pixel-tall window. */
+    /** Two columns when the screen is wide enough, or when one column would push Back below the screen. */
     @Override
     protected void init() {
         headings.clear();
         refreshers.clear();
-        boolean columns = width >= TWO_COLUMNS;
+        int stacked = -GAP;
+        for (Section section : SECTIONS) stacked += HEADING + section.toggles().size() * ROW + GAP;
+        boolean columns = width >= TWO_COLUMNS || stacked + 2 * 30 > height;
         int totalWidth = Math.min(columns ? 420 : 260, width - 32);
         int columnWidth = columns ? (totalWidth - 8) / 2 : totalWidth;
         int left = width / 2 - totalWidth / 2;

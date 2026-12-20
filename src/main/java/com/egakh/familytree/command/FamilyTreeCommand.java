@@ -174,6 +174,7 @@ public final class FamilyTreeCommand {
 
     /** The subcommands the command list shows this player. */
     private static boolean mayRun(CommandSourceStack source, String subcommand) {
+        if (subcommand.equals(CommandHelp.MAP_ON)) return mayRun(source, "map") && mayRun(source, "locate");
         FamilyTreePermission permission = switch (subcommand) {
             case "menu" -> source.getPlayer() != null && FamilyTreeServerSettings.vanillaMenu() ? FamilyTreePermission.MENU : null;
             case "scan" -> FamilyTreePermission.SCAN;

@@ -26,6 +26,14 @@ class CommandHelpTest {
     }
 
     @Test
+    void mapOffersOnlyOffWithoutTheLocateNode() {
+        String usage = LangTables.template(LangTables.DEFAULT, "familytree.command.usage");
+        CommandHelp.Command map = CommandHelp.groups(usage, sub -> !sub.equals("locate") && !sub.equals(CommandHelp.MAP_ON)).stream()
+                .filter(group -> group.labelKey().equals("familytree.command.help.map")).findFirst().orElseThrow().commands().get(0);
+        assertEquals(new CommandHelp.Command("map", "[off]"), map);
+    }
+
+    @Test
     void everyCommandSuggestsItselfWithRoomForItsArguments() {
         String usage = LangTables.template(LangTables.DEFAULT, "familytree.command.usage");
         Map<String, CommandHelp.Command> all = new java.util.HashMap<>();
