@@ -24,11 +24,14 @@ import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.decoration.GlowItemFrame;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -318,8 +321,36 @@ public final class SmokeChecks {
         require(FramedTrees.hang(world, clicked.above(3), face, data, "en_us", pos -> true).isEmpty()
                 && world.getEntitiesOfClass(ItemFrame.class, wall).isEmpty(),
                 "A framed tree hung past the top of its wall");
-        require(FramedTrees.hang(world, clicked, face, data, "en_us", pos -> pos.getX() != 8).isEmpty(),
+        require(FramedTrees.hang(world, clicked, face, data, "en_us", pos -> !pos.equals(clicked)).isEmpty(),
                 "A framed tree hung where a block is protected");
+        BlockPos neighbor = new BlockPos(7, 81, 11);
+        require(FramedTrees.hang(world, new BlockPos(9, 82, 11), face, data, "en_us", pos -> !pos.equals(neighbor)).isEmpty(),
+                "A framed tree moved onto a protected block");
+        BlockPos torch = new BlockPos(7, 81, 11);
+        world.setBlockAndUpdate(torch, Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, face));
+        require(FramedTrees.hang(world, new BlockPos(9, 82, 11), face, data, "en_us", pos -> true).isEmpty(),
+                "A framed tree moved over a wall torch");
+        world.setBlockAndUpdate(torch, Blocks.AIR.defaultBlockState());
+        ArmorStand stand = new ArmorStand(world, 7.5, 81.0, 11.25);
+        stand.setNoGravity(true);
+        world.addFreshEntity(stand);
+        require(FramedTrees.hang(world, new BlockPos(9, 82, 11), face, data, "en_us", pos -> true).isEmpty(),
+                "A framed tree moved over an armor stand");
+        stand.discard();
+        ArmorStand edge = new ArmorStand(world, 6.85, 81.0, 11.25);
+        edge.setNoGravity(true);
+        world.addFreshEntity(edge);
+        require(FramedTrees.hang(world, new BlockPos(9, 82, 11), face, data, "en_us", pos -> true).isEmpty(),
+                "A framed tree moved over the edge of an armor stand that its maps would cover");
+        edge.discard();
+        List<ItemFrame> shifted = FramedTrees.hang(world, new BlockPos(9, 82, 11), face, data, "en_us", pos -> true);
+        require(shifted.size() == 6 && shifted.get(0).getPos().equals(new BlockPos(7, 82, 11))
+                && shifted.get(5).getPos().equals(new BlockPos(9, 81, 11)),
+                "A framed tree aimed at the wall's top corner did not move down and left onto the wall");
+        require(shifted.stream().allMatch(frame -> frame instanceof GlowItemFrame), "A framed tree hung in plain item frames");
+        require(FramedTrees.hang(world, new BlockPos(8, 81, 11), face, data, "en_us", pos -> true).isEmpty()
+                && world.getEntitiesOfClass(ItemFrame.class, wall).size() == 6, "A framed tree hung over another one");
+        shifted.forEach(Entity::discard);
         List<ItemFrame> frames = FramedTrees.hang(world, clicked, face, data, "en_us", pos -> true);
         require(frames.size() == 6 && world.getEntitiesOfClass(ItemFrame.class, wall).size() == 6,
                 "The framed tree did not hang six frames");

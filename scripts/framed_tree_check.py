@@ -114,6 +114,10 @@ class Check:
         match = re.search(r'Test passed[.,] [Cc]ount: (\d+)', self.ask(f'execute if entity {selector}'))
         return int(match.group(1)) if match else 0
 
+    def hung_frames(self):
+        """Family Tree 1.7 hangs glow item frames, and earlier releases plain ones."""
+        return self.count('@e[type=minecraft:item_frame]') + self.count('@e[type=minecraft:glow_item_frame]')
+
     def check(self, what, passed, detail=''):
         self.results.append(f'{"PASS" if passed else "FAIL"} {what}' + (f' ({detail})' if detail and not passed else ''))
         print(self.results[-1], flush=True)
@@ -201,7 +205,7 @@ class Check:
         self.console('familytree pair Moss Fern Clover')
         verdict = self.development_client('frame')
         self.check('the client mod frames a family and hangs it on a dedicated server', verdict.startswith('PASS'), verdict)
-        self.frames = self.count('@e[type=minecraft:item_frame]')
+        self.frames = self.hung_frames()
         self.check('the server holds the tree as item frames', self.frames >= 2, str(self.frames))
 
     def carries_one_map(self):
@@ -217,7 +221,7 @@ class Check:
         self.console('tp Viewer 0.5 101 3.2 0 0')
         time.sleep(2)
         self.click('1')
-        left = self.count('@e[type=minecraft:item_frame]')
+        left = self.hung_frames()
         drops = self.count('@e[type=minecraft:item]')
         caught = drops == 0 and self.carries_one_map()
         self.check('a punch from a vanilla client takes the whole tree down as one item', left == 0 and (drops == 1 or caught),
@@ -229,7 +233,7 @@ class Check:
         self.console('tp Viewer 0.5 101 3.2 0 0')
         time.sleep(2)
         self.click('3')
-        hung = self.count('@e[type=minecraft:item_frame]')
+        hung = self.hung_frames()
         self.check('a vanilla client hangs the tree again with a right click', self.frames > 0 and hung == self.frames, f'{hung} of {self.frames} frames')
         self.console('tp Viewer 0.5 101 1.0 0 -9')
         time.sleep(4)

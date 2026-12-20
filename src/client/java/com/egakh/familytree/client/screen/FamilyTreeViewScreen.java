@@ -98,6 +98,8 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
     private Button waypointButton;
     private Button exportButton;
     private Button frameButton;
+    private TreeLayout.Result frameTooltipTree;
+    private boolean frameTooltipCreative;
     private UUID frameRequest;
     private int frameTicks, frameColumns, frameRows;
     private Button parentsButton, folderButton;
@@ -341,6 +343,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
             tools.add(new Tool(toolWidth("familytree.frame.button"), 11, slot -> {
                 frameButton = tool(slot, "familytree.frame.button", button -> frameTree());
                 frameButton.setTooltip(Tooltip.create(Component.translatable("familytree.frame.tooltip")));
+                frameTooltipTree = null;
             }));
         }
         if (!example) {
@@ -681,6 +684,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
                 && (ClientTransport.canSend(WaypointRequest.TYPE) || selected.lastSeen() != null);
         if (exportButton != null) exportButton.active = !exporting;
         if (frameButton != null) frameButton.active = !exporting;
+        updateFrameTooltip();
         if (moreButton != null) moreButton.active = portraitCapture == null;
         if (folderButton != null) folderButton.active = exportedFile != null;
         if (previousPage != null) previousPage.active = page > 0;
@@ -705,6 +709,32 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         if (shown == null) return;
         status = Component.translatable("familytree.export.saving");
         withPortraits(shown, portraits -> writeExport(shown, portraits));
+    }
+
+    /** Says how big a wall the shown tree takes and what it costs, worked out again when the tree or game mode changes. */
+    private void updateFrameTooltip() {
+        if (frameButton == null || tree == null || this.minecraft == null) return;
+        boolean creative = this.minecraft.player != null && this.minecraft.player.getAbilities().instabuild;
+        if (tree == frameTooltipTree && creative == frameTooltipCreative) return;
+        frameTooltipTree = tree;
+        frameTooltipCreative = creative;
+        TreeLayout.Result shown = tree.cardHeight == TreeLayout.NODE_HEIGHT ? tree : layoutShown(layoutAll(TreeLayout.NODE_HEIGHT));
+        MutableComponent text;
+        try {
+            TreeImageExporter.requireExportable(shown);
+            int[] size = FramedTreeImage.size(picture(shown, Map.of()));
+            if (!FrameGrid.valid(size[0], size[1])) {
+                text = Component.translatable("familytree.frame.too_large", size[0], size[1], FrameGrid.MAX_COLUMNS, FrameGrid.MAX_ROWS);
+            } else {
+                text = Component.translatable("familytree.frame.tooltip.size", size[0], size[1]).append("\n")
+                        .append(creative ? Component.translatable("familytree.frame.tooltip.creative")
+                                : Component.translatable("familytree.frame.tooltip.cost", size[0] * size[1]));
+            }
+        } catch (IllegalArgumentException tooLarge) {
+            text = singlePetTree() ? Component.translatable("familytree.export.too_large")
+                    : Component.translatable("familytree.export.family_too_large", shown.nodes.size());
+        }
+        frameButton.setTooltip(Tooltip.create(text));
     }
 
     /** Draws the tree for a wall of maps and sends it to the server, which answers with the item that hangs it. */
@@ -854,6 +884,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         super.tick();
         if (portraitCapture != null && this.minecraft != null) portraitCapture.tick(this.minecraft, canvasRight());
         if (frameRequest != null && ++frameTicks > FRAME_REPLY_TICKS) frameFinished(Component.translatable("familytree.frame.failed"));
+        updateFrameTooltip();
     }
 
     @Override

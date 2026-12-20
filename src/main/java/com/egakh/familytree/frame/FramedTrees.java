@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.decoration.GlowItemFrame;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -33,7 +34,7 @@ import java.util.WeakHashMap;
 import java.util.function.Predicate;
 
 /**
- * Family trees on a wall: a grid of vanilla item frames, each with a locked map. Players without the mod see them,
+ * Family trees on a wall: a grid of vanilla glow item frames, each with a locked map. Players without the mod see them,
  * the world saves them like any other map, and Family Tree's own save holds nothing about them.
  */
 public final class FramedTrees {
@@ -118,19 +119,20 @@ public final class FramedTrees {
     }
 
     /**
-     * Hangs one frame per tile, with the bottom row's middle tile at {@code clicked}. It hangs none, and returns an
-     * empty list, when any tile has no free wall behind it or {@code allowed} refuses its block.
+     * Hangs one glow item frame per tile, with the bottom row's middle tile at {@code clicked}. When that spot has no
+     * room it tries the shifts {@link FrameGrid#shifts} lists, in order, with the stricter checks of {@link #frames}.
+     * It hangs none, and returns an empty list, when no spot has a free wall behind every tile that {@code allowed}
+     * accepts. Glow frames show the maps at full light, so the tree reads at night like a vanilla glow frame's map.
      */
     public static List<ItemFrame> hang(Level level, BlockPos clicked, Direction face, FrameData data, String language,
             Predicate<BlockPos> allowed) {
         if (face.getAxis().isVertical()) return List.of();
         Direction right = face.getCounterClockWise();
-        List<ItemFrame> frames = new ArrayList<>();
-        for (int index = 0; index < data.maps().length; index++) {
-            BlockPos pos = tilePos(clicked, right, data, index);
-            ItemFrame frame = new ItemFrame(level, pos, face);
-            if (!allowed.test(pos) || !frame.survives()) return List.of();
-            frames.add(frame);
+        List<ItemFrame> frames = List.of();
+        for (int[] shift : FrameGrid.shifts(data.columns(), data.rows())) {
+            boolean shifted = shift[0] != 0 || shift[1] != 0;
+            frames = frames(level, clicked.relative(right, shift[0]).above(shift[1]), face, right, data, allowed, shifted);
+            if (!frames.isEmpty()) break;
         }
         for (int index = 0; index < frames.size(); index++) {
             ItemFrame frame = frames.get(index);
@@ -140,8 +142,36 @@ public final class FramedTrees {
             frame.setSilent(false);
             level.addFreshEntity(frame);
         }
-        frames.get(0).playPlacementSound();
+        if (!frames.isEmpty()) frames.get(0).playPlacementSound();
         return frames;
+    }
+
+    /**
+     * The frames for one spot, or none when any tile can't hang there. A shifted spot is one the player didn't aim at,
+     * so it also needs a flat wall, an empty block in front, and no entity such as an armor stand in the way.
+     */
+    private static List<ItemFrame> frames(Level level, BlockPos anchor, Direction face, Direction right, FrameData data,
+            Predicate<BlockPos> allowed, boolean shifted) {
+        List<ItemFrame> frames = new ArrayList<>();
+        for (int index = 0; index < data.maps().length; index++) {
+            BlockPos pos = tilePos(anchor, right, data, index);
+            BlockPos wall = pos.relative(face.getOpposite());
+            ItemFrame frame = new GlowItemFrame(level, pos, face);
+            if (!allowed.test(pos) || !frame.survives()) return List.of();
+            if (shifted && (!level.getBlockState(wall).isFaceSturdy(level, wall, face) || !level.getBlockState(pos).isAir()
+                    || !level.getEntities(frame, filledFrameBox(frame, pos, face)).isEmpty())) return List.of();
+            frames.add(frame);
+        }
+        return frames;
+    }
+
+    /** An empty frame's box is smaller than the map it will hold, so check the whole block face at the frame's depth. */
+    private static AABB filledFrameBox(ItemFrame frame, BlockPos pos, Direction face) {
+        AABB depth = frame.getBoundingBox(), block = new AABB(pos);
+        Direction.Axis axis = face.getAxis();
+        return new AABB(axis == Direction.Axis.X ? depth.minX : block.minX, axis == Direction.Axis.Y ? depth.minY : block.minY,
+                axis == Direction.Axis.Z ? depth.minZ : block.minZ, axis == Direction.Axis.X ? depth.maxX : block.maxX,
+                axis == Direction.Axis.Y ? depth.maxY : block.maxY, axis == Direction.Axis.Z ? depth.maxZ : block.maxZ);
     }
 
     /**
