@@ -128,6 +128,7 @@
   "familytree.variant.rare": "Редкий",
   "familytree.variant.parents": "Родители: %s и %s",
   "familytree.variant.wool": "Шерсть: %s",
+  "familytree.variant.numbered": "Вариант %s",
   "familytree.variant.note.mixed": "Цвета шерсти родителей смешались.",
   "familytree.variant.note.hidden_gene": "У него проявился ген, который родители несли скрыто.",
   "familytree.variant.note.axolotl": "Редкая мутация: выведенный аксолотль бывает синим в 1 случае из 1200.",

@@ -128,6 +128,7 @@
   "familytree.variant.rare": "稀有",
   "familytree.variant.parents": "父母：%s和%s",
   "familytree.variant.wool": "%s羊毛",
+  "familytree.variant.numbered": "变种 %s",
   "familytree.variant.note.mixed": "父母的羊毛颜色混合了。",
   "familytree.variant.note.hidden_gene": "它显现出父母隐性携带的基因。",
   "familytree.variant.note.axolotl": "稀有突变：繁殖出的美西螈每1200只中有1只是蓝色。",

@@ -3,6 +3,7 @@ package com.egakh.familytree.util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.StringRepresentable;
@@ -10,7 +11,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.panda.Panda;
 //? if >=1.21.5 {
 import net.minecraft.core.component.DataComponentType;
-import net.minecraft.core.registries.BuiltInRegistries;
 import java.util.List;
 //?} else {
 /*import net.minecraft.world.entity.VariantHolder;
@@ -19,8 +19,7 @@ import net.minecraft.world.entity.animal.Sheep;
 import net.minecraft.world.item.DyeColor;
 *///?}
 //? if <1.21 {
-/*import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.entity.animal.FrogVariant;
+/*import net.minecraft.world.entity.animal.FrogVariant;
 *///?}
 //? if >=1.21.5 && <26.1 {
 /*import net.minecraft.world.item.EitherHolder;
@@ -30,6 +29,7 @@ import net.minecraft.world.entity.animal.FrogVariant;
  * Reads and applies variants without code for each species, so modded animals that use
  * Minecraft's variant system work too. Enum variants use their serialized name and registry
  * variants their full key, matching what earlier versions saved for cats, wolves, and llamas.
+ * Animals from other mods that keep their variant elsewhere go through {@link ModdedVariants}.
  */
 public final class EntityVariants {
     //? if >=1.21.5 {
@@ -39,6 +39,33 @@ public final class EntityVariants {
     private EntityVariants() {}
 
     public static String read(Entity entity) {
+        String variant = readKnown(entity);
+        return variant != null || !modded(entity) ? variant : ModdedVariants.read(entity);
+    }
+
+    /** Returns false when the variant is unknown on this version. */
+    public static boolean apply(Entity entity, String variant, HolderLookup.Provider access) {
+        if (variant == null) return false;
+        return applyKnown(entity, variant, access) || modded(entity) && ModdedVariants.apply(entity, variant, access);
+    }
+
+    static boolean registered(Identifier registry, Identifier id, HolderLookup.Provider access) {
+        try {
+            return inRegistry(ResourceKey.createRegistryKey(registry), id, access);
+        } catch (IllegalStateException missingRegistry) {
+            return false;
+        }
+    }
+
+    private static <T> boolean inRegistry(ResourceKey<Registry<T>> registryKey, Identifier id, HolderLookup.Provider access) {
+        return access.lookupOrThrow(registryKey).get(ResourceKey.create(registryKey, id)).isPresent();
+    }
+
+    private static boolean modded(Entity entity) {
+        return !"minecraft".equals(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getNamespace());
+    }
+
+    private static String readKnown(Entity entity) {
         if (entity instanceof Panda panda)
             return panda.getMainGene().getSerializedName() + "/" + panda.getHiddenGene().getSerializedName();
         //? if >=1.21.5 {
@@ -55,9 +82,7 @@ public final class EntityVariants {
         return null;
     }
 
-    /** Returns false when the variant is unknown on this version. */
-    public static boolean apply(Entity entity, String variant, HolderLookup.Provider access) {
-        if (variant == null) return false;
+    private static boolean applyKnown(Entity entity, String variant, HolderLookup.Provider access) {
         if (entity instanceof Panda panda) {
             String[] genes = VariantRules.pandaGenes(variant);
             Panda.Gene main = genes == null ? null : gene(genes[0]), hidden = genes == null ? null : gene(genes[1]);
@@ -96,7 +121,7 @@ public final class EntityVariants {
         return false;
     }
 
-    private static String format(Object value) {
+    static String format(Object value) {
         if (value instanceof Holder<?> holder)
             return holder.unwrapKey().map(key -> key.identifier().toString()).orElse(null);
         //? if >=1.21.5 && <26.1 {
@@ -113,7 +138,7 @@ public final class EntityVariants {
         return null;
     }
 
-    private static Object parse(Object current, String variant, HolderLookup.Provider access) {
+    static Object parse(Object current, String variant, HolderLookup.Provider access) {
         if (current instanceof Holder<?> holder) {
             Identifier id = Identifier.tryParse(variant);
             return id == null ? null : sameRegistry(holder, id, access);

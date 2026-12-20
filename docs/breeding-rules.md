@@ -66,7 +66,7 @@ Variant IDs are the strings Family Tree saves in `variant_id`:
 - A registry key for cats, frogs, wolves, pigs, cows, and chickens, such as `minecraft:warm`.
 - `coat/markings` for horses, such as `white/black_dots`.
 - `main/hidden` for panda genes, such as `brown/normal`.
-- Whatever a modded animal's variant returns, for modded species.
+- Whatever a modded animal's variant returns, for modded species. Naturalist and Wilder Wild use registry keys such as `naturalist:white_tiger` and `wilderwild:poppy`. Critters and Companions and Alex's Mobs number their variants from 0, and Family Tree saves `0` and shows "Variant 1". A Friends&Foes moobloom saves its flower's name, such as `buttercup`.
 
 A rule only answers for two parents of the same species whose variants Family Tree has read. Frogs have no built-in odds, because a frog's variant depends on where its tadpole grows up, so the planner shows frog odds only when a rule gives them.
 
@@ -90,15 +90,34 @@ Loaded 3 breeding rules from data packs; skipped 1
 
 Other files still load. A skipped file never stops the server or `/reload`.
 
+### Animals from other mods
+
+Family Tree 1.6.0 has built-in odds for the animals below. A data pack rule or a provider for the same species still answers first, so a rule you already use keeps working, and you can override any of these.
+
+| Mod | Species | Baby's variant |
+| --- | --- | --- |
+| Wilder Wild | Moobloom | The table under [Example pack for Wilder Wild](#example-pack-for-wilder-wild) |
+| Naturalist | Crab, giant isopod, hedgehog, rat, tiger, tortoise | One parent's variant, 50% each |
+| Critters and Companions | Ferret, jumping spider, leaf insect, roly poly, sea bunny, snail, stag beetle, stick bug | One parent's variant, 50% each |
+| Friends&Foes | Moobloom | One parent's flower, 50% each |
+| Alex's Mobs | Mantis shrimp | One of its three variants at random |
+| Alex's Mobs | Hummingbird, seal | Always the first variant |
+
+For any other modded animal the planner says it can't predict variants, until a rule or provider gives odds. [Animals from other mods](testing.md#animals-from-other-mods) in the testing guide lists what was measured and which animals have no odds.
+
 ### Example pack for Wilder Wild
 
-[`examples/wilder-wild-breeding-rules`](../examples/wilder-wild-breeding-rules) gives the planner the odds for moobloom calves in [Wilder Wild](https://github.com/FrozenBlock/WilderWild) by FrozenBlock. It isn't in the Family Tree jars. Add it if you play with Wilder Wild on Minecraft 26.1 to 26.3 and have Family Tree 1.4.1 or newer. Wilder Wild's 1.21 releases breed mooblooms the same way, but this pack isn't tested there, and Minecraft 1.21.8 and older can't load it.
+[`examples/wilder-wild-breeding-rules`](../examples/wilder-wild-breeding-rules) gives the planner the odds for moobloom calves in [Wilder Wild](https://github.com/FrozenBlock/WilderWild) by FrozenBlock. Family Tree 1.6.0 has the same odds built in, so you no longer need the pack. It stays here as a worked example of a rule, and for Family Tree 1.4.1 and 1.5.0 with Wilder Wild on Minecraft 26.1 to 26.3. Minecraft 1.21.8 and older can't load it.
+
+If the pack is already in your world, leave it or delete it. With it, the planner uses its rule, which gives the same odds. Without it, 1.6.0 uses the built-in ones. `ExamplePackTest` compares the two for all 225 ordered pairs of the 15 flowers.
+
+To install it on 1.4.1 or 1.5.0:
 
 1. Download this repository from GitHub with **Code**, **Download ZIP**, and unpack it.
 2. Copy the `wilder-wild-breeding-rules` folder from `examples/` into the `datapacks` folder of your world. On a server, players don't need a copy.
 3. Run `/reload` or open the world again. If you have no other rules, the log says `Loaded 1 breeding rules from data packs; skipped 0`.
 
-Without the pack, the planner says it can't predict variants for animals from other mods. With it, the planner shows these odds:
+On 1.4.1 and 1.5.0 without the pack, the planner says it can't predict variants for animals from other mods. The pack and 1.6.0 give these odds:
 
 | Parents' flowers | Calf's flower |
 | --- | --- |
@@ -118,9 +137,9 @@ The odds come from Wilder Wild 4.3.3's source:
 - [`moobloom_variant/`](https://github.com/FrozenBlock/WilderWild/tree/cd031362ab26b0a24cdc97442517f497f62a3918/common/src/generated/resources/data/wilderwild/wilderwild/moobloom_variant) lists the 15 mooblooms and their flowers.
 - [`orange_dye_from_marigold.json`](https://github.com/FrozenBlock/WilderWild/blob/cd031362ab26b0a24cdc97442517f497f62a3918/common/src/generated/resources/data/wilderwild/recipe/orange_dye_from_marigold.json), [`magenta_dye_from_carnation.json`](https://github.com/FrozenBlock/WilderWild/blob/cd031362ab26b0a24cdc97442517f497f62a3918/common/src/generated/resources/data/wilderwild/recipe/magenta_dye_from_carnation.json), and [`purple_dye_from_pasqueflower.json`](https://github.com/FrozenBlock/WilderWild/blob/cd031362ab26b0a24cdc97442517f497f62a3918/common/src/generated/resources/data/wilderwild/recipe/purple_dye_from_pasqueflower.json) give the dyes of Wilder Wild's own flowers. The other flowers and the mixes use Minecraft's recipes.
 
-The game agrees with them. The [modded rules runner](testing.md#breeding-rules-for-a-modded-animal) bred 2,000 calves with the mod's own code for each of the 120 pairs of flowers, and every pair fit the planner's odds. It ran with Wilder Wild 4.3.3 on Fabric and NeoForge 26.2 and 26.3, and with 4.2.9 on Fabric 26.1.2.
+The game agrees with them. The [modded rules runner](testing.md#breeding-rules-for-a-modded-animal) bred 2,000 calves with the mod's own code for each of the 120 pairs of flowers, and every pair fit the planner's odds. With the pack it ran with Wilder Wild 4.3.3 on Fabric and NeoForge 26.2 and 26.3, and with 4.2.9 on Fabric 26.1.2. The testing guide lists the runs of the built-in odds without the pack.
 
-A mod or data pack that adds mooblooms or changes dye recipes also changes what Wilder Wild breeds. The example pack doesn't follow such changes, so edit its rule to match. Wilder Wild's crabs, ostriches, and penguins need no rule, because their babies have no variants to choose from.
+A mod or data pack that adds mooblooms or changes dye recipes also changes what Wilder Wild breeds. Neither the built-in odds nor the example pack follow such changes. A moobloom with a flower Family Tree doesn't know gets one parent's flower in the planner, so write a rule to match. Wilder Wild's crabs, ostriches, and penguins need no rule, because their babies have no variants to choose from.
 
 ## Java API
 

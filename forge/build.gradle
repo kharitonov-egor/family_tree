@@ -60,7 +60,12 @@ sourceSets.test {
     compileClasspath += sourceSets.main.compileClasspath
     runtimeClasspath += sourceSets.main.runtimeClasspath
 }
+// Released Forge mods use SRG names and a development run uses Mojang's, so a jar in the run directory's mods/
+// folder crashes. Jars in its extra-mods/ folder go through the same remapping as the integration mods.
+def extraDemoModsDir = file("../build/demo-forge-${mcVersion}/extra-mods")
+def extraDemoMods = project.hasProperty('demo') ? (extraDemoModsDir.listFiles()?.findAll { it.name.endsWith('.jar') } ?: []) : []
 repositories {
+    if (!extraDemoMods.isEmpty()) flatDir { dirs extraDemoModsDir }
     exclusiveContent {
         forRepository { maven { url = 'https://api.modrinth.com/maven' } }
         filter { includeGroup 'maven.modrinth' }
@@ -86,6 +91,7 @@ dependencies {
         modRuntimeOnly(coordinates) { transitive = false }
         if (name == 'wthit') modRuntimeOnly("maven.modrinth:badpackets:${integrationVersions.badpackets}") { transitive = false }
     }
+    extraDemoMods.each { jar -> modRuntimeOnly("extra-demo-mods:${jar.name - '.jar'}:local") }
     testImplementation platform('org.junit:junit-bom:5.12.2')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -164,6 +170,9 @@ if (project.hasProperty('demo')) {
                 if (project.hasProperty('moddedFood')) systemProperty 'familytree.demo.moddedFood', project.property('moddedFood').toString()
                 if (project.hasProperty('moddedVariants')) systemProperty 'familytree.demo.moddedVariants', project.property('moddedVariants').toString()
                 systemProperty 'familytree.demo.withoutRule', project.hasProperty('withoutRule').toString()
+                systemProperty 'familytree.demo.builtInOdds', project.hasProperty('builtInOdds').toString()
+                systemProperty 'familytree.demo.screensOnly', project.hasProperty('screensOnly').toString()
+                systemProperty 'familytree.demo.sweep', (project.findProperty('sweep') ?: '').toString()
                 systemProperty 'familytree.demo.integrationScene', (project.hasProperty('integrationScene') || project.hasProperty('integrations')).toString()
                 systemProperty 'familytree.demo.integrations', (project.findProperty('integrations') ?: '').toString()
                 systemProperty 'familytree.demo.sendFeedback', project.hasProperty('sendFeedback').toString()

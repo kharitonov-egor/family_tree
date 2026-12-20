@@ -64,6 +64,13 @@ def fabricGameVersion = mcVersion.replaceFirst(/-snapshot-(\d+)$/, '-alpha.$1').
 def minecraftDep = minecraftRanges[target] ?: "=${fabricGameVersion}"
 // Fabric API for 26.4 requires Loader 0.20.0. Other targets keep the tested minimum from gradle.properties.
 def loaderVersion = ['26.4': '0.20.1'][target] ?: project.loader_version
+// A mod under test can need a newer Fabric API or Loader than the release declares. Demo runs take -PdemoLoader and
+// -PdemoFabricApi, such as 0.160.0+26.2, which only the target with the same +suffix uses. Release builds take neither.
+if (project.hasProperty('demo')) {
+    loaderVersion = project.findProperty('demoLoader') ?: loaderVersion
+    def api = project.findProperty('demoFabricApi')?.toString()
+    if (api != null && api.endsWith(fabricApiVersion.substring(fabricApiVersion.indexOf('+')))) fabricApiVersion = api
+}
 def obfuscated = mcVersion.startsWith('1.')
 def javaVersion = mcVersion == '1.20.1' ? 17 : obfuscated ? 21 : 25
 
@@ -285,6 +292,9 @@ if (project.hasProperty('demo')) {
                 if (project.hasProperty('moddedFood')) vmArg "-Dfamilytree.demo.moddedFood=${project.property('moddedFood')}"
                 if (project.hasProperty('moddedVariants')) vmArg "-Dfamilytree.demo.moddedVariants=${project.property('moddedVariants')}"
                 vmArg "-Dfamilytree.demo.withoutRule=${project.hasProperty('withoutRule')}"
+                vmArg "-Dfamilytree.demo.builtInOdds=${project.hasProperty('builtInOdds')}"
+                vmArg "-Dfamilytree.demo.screensOnly=${project.hasProperty('screensOnly')}"
+                vmArg "-Dfamilytree.demo.sweep=${project.findProperty('sweep') ?: ''}"
                 vmArg "-Dfamilytree.demo.integrationScene=${project.hasProperty('integrationScene') || project.hasProperty('integrations')}"
                 vmArg "-Dfamilytree.demo.integrations=${project.findProperty('integrations') ?: ''}"
                 vmArg "-Dfamilytree.demo.sendFeedback=${project.hasProperty('sendFeedback')}"

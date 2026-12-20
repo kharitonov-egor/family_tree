@@ -128,6 +128,7 @@
   "familytree.variant.rare": "Rzadki",
   "familytree.variant.parents": "Rodzice: %s i %s",
   "familytree.variant.wool": "Wełna: %s",
+  "familytree.variant.numbered": "Wariant %s",
   "familytree.variant.note.mixed": "Kolory wełny rodziców się zmieszały.",
   "familytree.variant.note.hidden_gene": "Ujawnia gen, który rodzice nosili ukryty.",
   "familytree.variant.note.axolotl": "Rzadka mutacja: wyhodowany aksolotl jest niebieski 1 raz na 1200.",

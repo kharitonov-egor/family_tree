@@ -31,7 +31,8 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(javaVersion)
 java.withSourcesJar()
 
 neoForge {
-    version = neoVersions[mcVersion]
+    // A mod under test can need a newer NeoForge than the release declares. Demo runs take -PdemoNeoForge.
+    version = project.hasProperty('demo') && project.hasProperty('demoNeoForge') ? project.property('demoNeoForge') : neoVersions[mcVersion]
     runs {
         client { client() }
         server { server(); programArgument '--nogui' }
@@ -156,6 +157,9 @@ if (project.hasProperty('demo')) {
                 if (project.hasProperty('moddedFood')) systemProperty 'familytree.demo.moddedFood', project.property('moddedFood').toString()
                 if (project.hasProperty('moddedVariants')) systemProperty 'familytree.demo.moddedVariants', project.property('moddedVariants').toString()
                 systemProperty 'familytree.demo.withoutRule', project.hasProperty('withoutRule').toString()
+                systemProperty 'familytree.demo.builtInOdds', project.hasProperty('builtInOdds').toString()
+                systemProperty 'familytree.demo.screensOnly', project.hasProperty('screensOnly').toString()
+                systemProperty 'familytree.demo.sweep', (project.findProperty('sweep') ?: '').toString()
                 systemProperty 'familytree.demo.integrationScene', (project.hasProperty('integrationScene') || project.hasProperty('integrations')).toString()
                 systemProperty 'familytree.demo.integrations', (project.findProperty('integrations') ?: '').toString()
                 systemProperty 'familytree.demo.sendFeedback', project.hasProperty('sendFeedback').toString()

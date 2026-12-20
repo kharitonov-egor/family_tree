@@ -24,6 +24,27 @@ class VariantRulesTest {
         assertFalse(rare("minecraft:axolotl", null));
     }
 
+    @Test void moddedVariantsAreLabeledUnlessNamedAfterTheSpecies() {
+        assertTrue(labeled("naturalist:tiger", "naturalist:white_tiger"));
+        assertFalse(labeled("naturalist:tiger", "naturalist:tiger"));
+        assertFalse(labeled("naturalist:bear", "naturalist:bear"));
+        assertTrue(labeled("crittersandcompanions:ferret", "0"));
+        assertFalse(labeled("crittersandcompanions:otter", null));
+        assertFalse(labeled("minecraft:cat", "minecraft:tabby"));
+        assertTrue(labeled("minecraft:axolotl", "lucy"));
+    }
+
+    @Test void onlyShortWholeNumbersCountAsNumberedVariants() {
+        assertEquals(0, number("0"));
+        assertEquals(20, number("20"));
+        assertNull(number("naturalist:tiger"));
+        assertNull(number("-1"));
+        assertNull(number("12345"));
+        assertNull(number(""));
+        assertNull(number(null));
+        assertEquals("White tiger", humanize("naturalist:white_tiger"));
+    }
+
     @Test void babiesMatchingAParentInheritedTheirVariant() {
         assertEquals(INHERITED, outcome("minecraft:axolotl", "lucy", "lucy", "wild"));
         assertEquals(NEW, outcome("minecraft:axolotl", "blue", "lucy", "wild"));

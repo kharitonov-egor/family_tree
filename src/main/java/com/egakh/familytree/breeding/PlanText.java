@@ -118,8 +118,7 @@ public final class PlanText {
         };
         if (label != null) return label;
         String coat = VariantRules.coatKey(species, variant);
-        return coat == null ? Component.literal(VariantRules.humanize(variant))
-                : Component.translatableWithFallback(coat, VariantRules.humanize(variant));
+        return coat == null ? VariantText.named(variant) : Component.translatableWithFallback(coat, VariantRules.humanize(variant));
     }
 
     public static Component title(VariantOdds.Kind kind) {

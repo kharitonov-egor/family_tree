@@ -128,6 +128,7 @@
   "familytree.variant.rare": "Rara",
   "familytree.variant.parents": "Padres: %s y %s",
   "familytree.variant.wool": "Lana %s",
+  "familytree.variant.numbered": "Variante %s",
   "familytree.variant.note.mixed": "Los colores de lana de los padres se mezclaron.",
   "familytree.variant.note.hidden_gene": "Muestra un gen que sus padres llevaban oculto.",
   "familytree.variant.note.axolotl": "Mutación rara: un ajolote criado sale azul 1 vez de cada 1.200.",

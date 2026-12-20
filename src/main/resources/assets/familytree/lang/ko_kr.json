@@ -128,6 +128,7 @@
   "familytree.variant.rare": "희귀",
   "familytree.variant.parents": "부모: %s, %s",
   "familytree.variant.wool": "%s 양털",
+  "familytree.variant.numbered": "변형 %s",
   "familytree.variant.note.mixed": "부모의 양털 색이 섞였습니다.",
   "familytree.variant.note.hidden_gene": "부모가 숨겨 가지고 있던 유전자가 나타났습니다.",
   "familytree.variant.note.axolotl": "희귀 돌연변이: 번식한 아홀로틀은 1,200마리 중 1마리꼴로 파란색입니다.",

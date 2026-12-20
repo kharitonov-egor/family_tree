@@ -32,8 +32,14 @@ public final class VariantText {
                     Component.translatableWithFallback("color.minecraft." + variant, VariantRules.humanize(variant)));
         if (VariantRules.PANDA.equals(species)) return panda(variant);
         String key = VariantRules.labelKey(species, variant);
-        return key == null ? Component.literal(VariantRules.humanize(variant))
-                : Component.translatableWithFallback(key, VariantRules.humanize(variant));
+        return key == null ? named(variant) : Component.translatableWithFallback(key, VariantRules.humanize(variant));
+    }
+
+    /** A variant without a translation: "Variant 3" for the mods that number theirs from 0, otherwise its ID in words. */
+    public static MutableComponent named(String variant) {
+        Integer number = VariantRules.number(variant);
+        return number == null ? Component.literal(VariantRules.humanize(variant))
+                : Component.translatable("familytree.variant.numbered", number + 1);
     }
 
     public static MutableComponent label(AnimalRecord pet) {

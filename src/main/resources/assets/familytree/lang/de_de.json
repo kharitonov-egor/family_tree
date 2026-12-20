@@ -128,6 +128,7 @@
   "familytree.variant.rare": "Selten",
   "familytree.variant.parents": "Eltern: %s und %s",
   "familytree.variant.wool": "%s Wolle",
+  "familytree.variant.numbered": "Variante %s",
   "familytree.variant.note.mixed": "Die Wollfarben der Eltern haben sich gemischt.",
   "familytree.variant.note.hidden_gene": "Es zeigt ein Gen, das seine Eltern verdeckt trugen.",
   "familytree.variant.note.axolotl": "Seltene Mutation: Ein gezüchteter Axolotl ist in 1 von 1.200 Fällen blau.",

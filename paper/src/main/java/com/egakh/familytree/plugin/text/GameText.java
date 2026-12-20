@@ -38,7 +38,14 @@ public final class GameText {
             return Messages.tr(language, "familytree.variant.wool", Text.vanilla("color.minecraft." + variant));
         if (VariantRules.PANDA.equals(species)) return panda(language, variant);
         String key = VariantRules.labelKey(species, variant);
-        return key != null && Messages.has(language, key) ? Messages.tr(language, key) : Text.literal(VariantRules.humanize(variant));
+        return key != null && Messages.has(language, key) ? Messages.tr(language, key) : named(language, variant);
+    }
+
+    /** A variant without a translation: "Variant 3" for the mods that number theirs from 0, otherwise its ID in words. */
+    public static Text named(String language, String variant) {
+        Integer number = VariantRules.number(variant);
+        return number == null ? Text.literal(VariantRules.humanize(variant))
+                : Messages.tr(language, "familytree.variant.numbered", number + 1);
     }
 
     public static Text variant(String language, AnimalRecord pet) {

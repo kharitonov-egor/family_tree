@@ -111,7 +111,7 @@ public final class PlanLines {
         };
         if (label != null) return label;
         String coat = VariantRules.coatKey(species, variant);
-        return coat == null ? Text.literal(VariantRules.humanize(variant)) : ownOrHumanized(language, coat, variant);
+        return coat == null ? GameText.named(language, variant) : ownOrHumanized(language, coat, variant);
     }
 
     private static Text ownOrHumanized(String language, String key, String variant) {

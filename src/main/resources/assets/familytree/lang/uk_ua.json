@@ -128,6 +128,7 @@
   "familytree.variant.rare": "Рідкісний",
   "familytree.variant.parents": "Батьки: %s і %s",
   "familytree.variant.wool": "Вовна: %s",
+  "familytree.variant.numbered": "Варіант %s",
   "familytree.variant.note.mixed": "Кольори вовни батьків змішалися.",
   "familytree.variant.note.hidden_gene": "У нього проявився ген, який батьки несли приховано.",
   "familytree.variant.note.axolotl": "Рідкісна мутація: виведений аксолотль буває синім в 1 випадку з 1200.",

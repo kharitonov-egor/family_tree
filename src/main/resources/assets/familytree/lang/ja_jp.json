@@ -128,6 +128,7 @@
   "familytree.variant.rare": "レア",
   "familytree.variant.parents": "両親：%sと%s",
   "familytree.variant.wool": "%sの羊毛",
+  "familytree.variant.numbered": "種類%s",
   "familytree.variant.note.mixed": "両親の羊毛の色が混ざりました。",
   "familytree.variant.note.hidden_gene": "両親が隠し持っていた遺伝子が表れています。",
   "familytree.variant.note.axolotl": "レアな突然変異：繁殖したウーパールーパーが青くなるのは1200匹に1匹です。",

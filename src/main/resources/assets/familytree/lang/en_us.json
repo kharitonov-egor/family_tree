@@ -128,6 +128,7 @@
   "familytree.variant.rare": "Rare",
   "familytree.variant.parents": "Parents: %s and %s",
   "familytree.variant.wool": "%s wool",
+  "familytree.variant.numbered": "Variant %s",
   "familytree.variant.note.mixed": "The parents' wool colors mixed.",
   "familytree.variant.note.hidden_gene": "It shows a gene its parents carried hidden.",
   "familytree.variant.note.axolotl": "Rare mutation: a bred axolotl is blue 1 time in 1,200.",
