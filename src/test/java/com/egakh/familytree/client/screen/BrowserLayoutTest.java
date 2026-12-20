@@ -118,6 +118,11 @@ class BrowserLayoutTest {
         BrowserLayout.Plan wide = BrowserLayout.plan(noSortOrScope, 800, 500);
         assertFalse(wide.statusCycle());
         assertNotNull(wide.slot("filter0"));
+        for (int width = 400; width <= 800; width++) {
+            BrowserLayout.Plan plan = BrowserLayout.plan(noSortOrScope, width, 900);
+            if (plan.statusCycle()) continue;
+            assertEquals(plan.slot("search").y(), plan.slot("filter2").y(), width + " wraps the status buttons");
+        }
     }
 
     @Test

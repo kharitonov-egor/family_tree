@@ -99,10 +99,11 @@ final class BrowserLayout {
     }
 
     static boolean compact(Widths widths, int room) {
-        int used = Math.max(SEARCH_MIN, room * 2 / 5) + widths.discover() + widths.sort() + widths.scope();
-        int controls = 2 + (widths.sort() > 0 ? 1 : 0) + (widths.scope() > 0 ? 1 : 0);
-        for (int filter : widths.filters()) { used += filter; controls++; }
-        return used + (controls - 1) * HeaderFlow.GAP > room;
+        int used = Math.max(SEARCH_MIN, room * 2 / 5) + HeaderFlow.GAP + widths.discover();
+        for (int i = 0; i < widths.filters().length; i++) used += widths.filters()[i] + (i == 0 ? HeaderFlow.GROUP_GAP : HeaderFlow.GAP);
+        if (widths.sort() > 0) used += HeaderFlow.GROUP_GAP + widths.sort();
+        if (widths.scope() > 0) used += HeaderFlow.GROUP_GAP + widths.scope();
+        return used > room;
     }
 
     /** Settings, Getting started, and Refresh left of the centered title, or nothing when they would touch it. */

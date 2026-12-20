@@ -189,9 +189,11 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
                 && snapshot.records().stream().anyMatch(HorseStatsText::has);
     }
 
+    /** Newer games move keyboard focus to the first widget after rebuilding, so the search box takes it back after. */
     private void relayout() {
         searchHadFocus = search != null && search.isFocused();
         rebuildWidgets();
+        if (searchHadFocus && search != null) setFocused(search);
     }
 
     @Override
