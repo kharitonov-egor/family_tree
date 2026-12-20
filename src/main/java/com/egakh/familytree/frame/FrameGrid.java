@@ -1,5 +1,9 @@
 package com.egakh.familytree.frame;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
 /**
  * How a framed tree's maps sit on a wall. Tiles run left to right, top row first, as the viewer sees them. The
  * block the player clicks holds the bottom row's middle tile; with an even width the extra column is on the right.
@@ -9,6 +13,7 @@ public final class FrameGrid {
     public static final int TILE_BYTES = TILE * TILE;
     public static final int MAX_COLUMNS = 8;
     public static final int MAX_ROWS = 6;
+    public static final int MAX_SHIFT = 2;
 
     private FrameGrid() {}
 
@@ -24,6 +29,21 @@ public final class FrameGrid {
     /** Blocks above the clicked block. */
     public static int up(int columns, int rows, int index) {
         return rows - 1 - index / columns;
+    }
+
+    /**
+     * Where to try the tree's anchor when the clicked spot has no room, as {right, up} offsets from the clicked block,
+     * nearest first. A shift moves at most {@link #MAX_SHIFT} blocks down or sideways, and the clicked block always
+     * stays under one of the tree's tiles. Ties go to shifting down, then left. The first entry is no shift.
+     */
+    public static List<int[]> shifts(int columns, int rows) {
+        int leftmost = -(columns - 1 - (columns - 1) / 2), rightmost = (columns - 1) / 2;
+        List<int[]> shifts = new ArrayList<>();
+        for (int right = Math.max(leftmost, -MAX_SHIFT); right <= Math.min(rightmost, MAX_SHIFT); right++)
+            for (int down = 0; down <= Math.min(rows - 1, MAX_SHIFT); down++) shifts.add(new int[]{right, -down});
+        shifts.sort(Comparator.<int[]>comparingInt(shift -> Math.abs(shift[0]) + Math.abs(shift[1]))
+                .thenComparingInt(shift -> Math.abs(shift[0])).thenComparingInt(shift -> shift[0]));
+        return shifts;
     }
 
     /** Cuts a picture stored row by row into tiles. Width and height must be multiples of {@link #TILE}. */

@@ -99,6 +99,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
     private Button waypointButton;
     private Button exportButton;
     private Button frameButton;
+    private TreeLayout.Result frameTooltipTree;
     private UUID frameRequest;
     private int frameTicks, frameColumns, frameRows;
     private Button parentsButton, folderButton, refreshButton;
@@ -327,6 +328,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         if (frames) {
             frameButton = tool(slots.next(), "familytree.frame.button", button -> frameTree());
             frameButton.setTooltip(Tooltip.create(Component.translatable("familytree.frame.tooltip")));
+            frameTooltipTree = null;
         }
         parentsButton = tool(slots.next(), "familytree.parents.button", button -> {
             AnimalRecord selected = records.get(selectedId);
@@ -602,6 +604,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
                 && (ClientTransport.canSend(WaypointRequest.TYPE) || selected.lastSeen() != null);
         exportButton.active = live && !exporting;
         if (frameButton != null) frameButton.active = live && !exporting;
+        updateFrameTooltip();
         refreshButton.active = live;
         if (previousPage != null) previousPage.active = page > 0;
         if (nextPage != null) nextPage.active = page < forestPages.size() - 1;
@@ -625,6 +628,31 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         if (shown == null) return;
         status = Component.translatable("familytree.export.saving");
         withPortraits(shown, portraits -> writeExport(shown, portraits));
+    }
+
+    /** Says how big a wall the shown tree takes and what it costs, worked out again only when the tree changes. */
+    private void updateFrameTooltip() {
+        if (frameButton == null || tree == null || tree == frameTooltipTree || this.minecraft == null) return;
+        frameTooltipTree = tree;
+        int[] size;
+        try {
+            TreeLayout.Result shown = tree.cardHeight == TreeLayout.NODE_HEIGHT ? tree : layoutShown(layoutAll(TreeLayout.NODE_HEIGHT));
+            TreeImageExporter.requireExportable(shown);
+            size = FramedTreeImage.size(picture(shown, Map.of()));
+        } catch (IllegalArgumentException tooLarge) {
+            frameButton.setTooltip(Tooltip.create(Component.translatable("familytree.frame.tooltip")));
+            return;
+        }
+        MutableComponent text;
+        if (!FrameGrid.valid(size[0], size[1])) {
+            text = Component.translatable("familytree.frame.too_large", size[0], size[1], FrameGrid.MAX_COLUMNS, FrameGrid.MAX_ROWS);
+        } else {
+            boolean creative = this.minecraft.player != null && this.minecraft.player.getAbilities().instabuild;
+            text = Component.translatable("familytree.frame.tooltip.size", size[0], size[1]).append("\n")
+                    .append(creative ? Component.translatable("familytree.frame.tooltip.creative")
+                            : Component.translatable("familytree.frame.tooltip.cost", size[0] * size[1]));
+        }
+        frameButton.setTooltip(Tooltip.create(text));
     }
 
     /** Draws the tree for a wall of maps and sends it to the server, which answers with the item that hangs it. */

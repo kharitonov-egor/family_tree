@@ -24,6 +24,7 @@ import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.decoration.GlowItemFrame;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -318,8 +319,16 @@ public final class SmokeChecks {
         require(FramedTrees.hang(world, clicked.above(3), face, data, "en_us", pos -> true).isEmpty()
                 && world.getEntitiesOfClass(ItemFrame.class, wall).isEmpty(),
                 "A framed tree hung past the top of its wall");
-        require(FramedTrees.hang(world, clicked, face, data, "en_us", pos -> pos.getX() != 8).isEmpty(),
+        require(FramedTrees.hang(world, clicked, face, data, "en_us", pos -> !pos.equals(clicked)).isEmpty(),
                 "A framed tree hung where a block is protected");
+        List<ItemFrame> shifted = FramedTrees.hang(world, new BlockPos(9, 82, 11), face, data, "en_us", pos -> true);
+        require(shifted.size() == 6 && shifted.get(0).getPos().equals(new BlockPos(7, 82, 11))
+                && shifted.get(5).getPos().equals(new BlockPos(9, 81, 11)),
+                "A framed tree aimed at the wall's top corner did not move down and left onto the wall");
+        require(shifted.stream().allMatch(frame -> frame instanceof GlowItemFrame), "A framed tree hung in plain item frames");
+        require(FramedTrees.hang(world, new BlockPos(8, 81, 11), face, data, "en_us", pos -> true).isEmpty()
+                && world.getEntitiesOfClass(ItemFrame.class, wall).size() == 6, "A framed tree hung over another one");
+        shifted.forEach(Entity::discard);
         List<ItemFrame> frames = FramedTrees.hang(world, clicked, face, data, "en_us", pos -> true);
         require(frames.size() == 6 && world.getEntitiesOfClass(ItemFrame.class, wall).size() == 6,
                 "The framed tree did not hang six frames");
