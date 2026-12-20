@@ -1,0 +1,2003 @@
+{
+  "sampled_at_utc": "2026-12-20T17:19:16.521093+00:00",
+  "project_id": "CVQKDAe7",
+  "downloads": 3480,
+  "followers": 17,
+  "versions": [
+    {
+      "id": "ygZts8fy",
+      "version": "1.7.0+plugin",
+      "minecraft": [
+        "1.20.1",
+        "1.21.1",
+        "1.21.4",
+        "1.21.5",
+        "1.21.8",
+        "1.21.10",
+        "1.21.11",
+        "26.1.2",
+        "26.2",
+        "26.3",
+        "26.4"
+      ],
+      "loaders": [
+        "paper",
+        "purpur",
+        "spigot"
+      ],
+      "downloads": 7
+    },
+    {
+      "id": "4sNKsros",
+      "version": "1.7.0+1.20.1-forge",
+      "minecraft": [
+        "1.20.1"
+      ],
+      "loaders": [
+        "forge"
+      ],
+      "downloads": 1
+    },
+    {
+      "id": "CpD0stZi",
+      "version": "1.7.0+26.4-neoforge",
+      "minecraft": [
+        "26.4"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 1
+    },
+    {
+      "id": "7UyRwbsb",
+      "version": "1.7.0+26.3-neoforge",
+      "minecraft": [
+        "26.3"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 1
+    },
+    {
+      "id": "24SThvuM",
+      "version": "1.7.0+26.2-neoforge",
+      "minecraft": [
+        "26.2"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 1
+    },
+    {
+      "id": "KOzHF0vO",
+      "version": "1.7.0+1.21.11-neoforge",
+      "minecraft": [
+        "1.21.11"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 0
+    },
+    {
+      "id": "U89j34eR",
+      "version": "1.7.0+1.21.10-neoforge",
+      "minecraft": [
+        "1.21.10"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 1
+    },
+    {
+      "id": "HhwtU2Qw",
+      "version": "1.7.0+1.21.8-neoforge",
+      "minecraft": [
+        "1.21.8"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 0
+    },
+    {
+      "id": "ceof6kug",
+      "version": "1.7.0+1.21.5-neoforge",
+      "minecraft": [
+        "1.21.5"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 0
+    },
+    {
+      "id": "Z6wlmlrH",
+      "version": "1.7.0+1.21.4-neoforge",
+      "minecraft": [
+        "1.21.4"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 0
+    },
+    {
+      "id": "BV2misLZ",
+      "version": "1.7.0+1.21.1-neoforge",
+      "minecraft": [
+        "1.21.1"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 4
+    },
+    {
+      "id": "cPzfS0U0",
+      "version": "1.7.0+26.4",
+      "minecraft": [
+        "26.4"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "downloads": 8
+    },
+    {
+      "id": "g6n4D8Sg",
+      "version": "1.7.0+26.3",
+      "minecraft": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 6
+    },
+    {
+      "id": "HVWJyWhu",
+      "version": "1.7.0+26.2",
+      "minecraft": [
+        "26.2"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 3
+    },
+    {
+      "id": "AdkOM4w2",
+      "version": "1.7.0+26.1.2",
+      "minecraft": [
+        "26.1.2"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 0
+    },
+    {
+      "id": "YEk6pIGZ",
+      "version": "1.7.0+26.1.1",
+      "minecraft": [
+        "26.1.1"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 1
+    },
+    {
+      "id": "y6tAqGc6",
+      "version": "1.7.0+1.21.11",
+      "minecraft": [
+        "1.21.11"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 2
+    },
+    {
+      "id": "mYYAQxiO",
+      "version": "1.7.0+1.21.10",
+      "minecraft": [
+        "1.21.9",
+        "1.21.10"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 1
+    },
+    {
+      "id": "iszPJu4M",
+      "version": "1.7.0+1.21.8",
+      "minecraft": [
+        "1.21.6",
+        "1.21.7",
+        "1.21.8"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 0
+    },
+    {
+      "id": "yxzxnivx",
+      "version": "1.7.0+1.21.5",
+      "minecraft": [
+        "1.21.5"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 1
+    },
+    {
+      "id": "1UphanfN",
+      "version": "1.7.0+1.21.4",
+      "minecraft": [
+        "1.21.4"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 0
+    },
+    {
+      "id": "hptKvU2p",
+      "version": "1.7.0+1.21.1",
+      "minecraft": [
+        "1.21.1"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 1
+    },
+    {
+      "id": "j7B0Gpa5",
+      "version": "1.7.0+1.20.1",
+      "minecraft": [
+        "1.20.1"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 2
+    },
+    {
+      "id": "nE6hbSr3",
+      "version": "1.6.0+plugin",
+      "minecraft": [
+        "1.20.1",
+        "1.21.1",
+        "1.21.4",
+        "1.21.5",
+        "1.21.8",
+        "1.21.10",
+        "1.21.11",
+        "26.1.2",
+        "26.2",
+        "26.3",
+        "26.4"
+      ],
+      "loaders": [
+        "paper",
+        "purpur",
+        "spigot"
+      ],
+      "downloads": 8
+    },
+    {
+      "id": "H4ELREx3",
+      "version": "1.6.0+1.20.1-forge",
+      "minecraft": [
+        "1.20.1"
+      ],
+      "loaders": [
+        "forge"
+      ],
+      "downloads": 3
+    },
+    {
+      "id": "wjzcsSQg",
+      "version": "1.6.0+26.4-neoforge",
+      "minecraft": [
+        "26.4"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 3
+    },
+    {
+      "id": "Xk125XrY",
+      "version": "1.6.0+26.3-neoforge",
+      "minecraft": [
+        "26.3"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 3
+    },
+    {
+      "id": "csbUsb8O",
+      "version": "1.6.0+26.2-neoforge",
+      "minecraft": [
+        "26.2"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 2
+    },
+    {
+      "id": "ZAnLE8p4",
+      "version": "1.6.0+1.21.11-neoforge",
+      "minecraft": [
+        "1.21.11"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 1
+    },
+    {
+      "id": "BolZk3Nk",
+      "version": "1.6.0+1.21.10-neoforge",
+      "minecraft": [
+        "1.21.10"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 1
+    },
+    {
+      "id": "R3zhCxtu",
+      "version": "1.6.0+1.21.8-neoforge",
+      "minecraft": [
+        "1.21.8"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 1
+    },
+    {
+      "id": "hCRVmSvB",
+      "version": "1.6.0+1.21.5-neoforge",
+      "minecraft": [
+        "1.21.5"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 2
+    },
+    {
+      "id": "czoXW84Q",
+      "version": "1.6.0+1.21.4-neoforge",
+      "minecraft": [
+        "1.21.4"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 1
+    },
+    {
+      "id": "yuBZKV3S",
+      "version": "1.6.0+1.21.1-neoforge",
+      "minecraft": [
+        "1.21.1"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 4
+    },
+    {
+      "id": "6Ur3NXJ7",
+      "version": "1.6.0+26.4",
+      "minecraft": [
+        "26.4"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "downloads": 3
+    },
+    {
+      "id": "sw5SugkP",
+      "version": "1.6.0+26.3",
+      "minecraft": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 3
+    },
+    {
+      "id": "hWhvGDok",
+      "version": "1.6.0+26.2",
+      "minecraft": [
+        "26.2"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 3
+    },
+    {
+      "id": "dpk6xWYZ",
+      "version": "1.6.0+26.1.2",
+      "minecraft": [
+        "26.1.2"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 1
+    },
+    {
+      "id": "Mhdk0Jfs",
+      "version": "1.6.0+26.1.1",
+      "minecraft": [
+        "26.1.1"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 2
+    },
+    {
+      "id": "tHj0TR0Z",
+      "version": "1.6.0+1.21.11",
+      "minecraft": [
+        "1.21.11"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 3
+    },
+    {
+      "id": "RwN2D4nh",
+      "version": "1.6.0+1.21.10",
+      "minecraft": [
+        "1.21.9",
+        "1.21.10"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 2
+    },
+    {
+      "id": "F90KHgt4",
+      "version": "1.6.0+1.21.8",
+      "minecraft": [
+        "1.21.6",
+        "1.21.7",
+        "1.21.8"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 2
+    },
+    {
+      "id": "OlXulxLK",
+      "version": "1.6.0+1.21.5",
+      "minecraft": [
+        "1.21.5"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 2
+    },
+    {
+      "id": "OQg10C9w",
+      "version": "1.6.0+1.21.4",
+      "minecraft": [
+        "1.21.4"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 3
+    },
+    {
+      "id": "ZEHiBvPj",
+      "version": "1.6.0+1.21.1",
+      "minecraft": [
+        "1.21.1"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 4
+    },
+    {
+      "id": "c65wbZ0U",
+      "version": "1.6.0+1.20.1",
+      "minecraft": [
+        "1.20.1"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 3
+    },
+    {
+      "id": "IxEEcgbt",
+      "version": "1.5.0+26.4",
+      "minecraft": [
+        "26.4"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "downloads": 50
+    },
+    {
+      "id": "CFPVESps",
+      "version": "1.5.0+plugin",
+      "minecraft": [
+        "1.20.1",
+        "1.21.1",
+        "1.21.4",
+        "1.21.5",
+        "1.21.8",
+        "1.21.10",
+        "1.21.11",
+        "26.1.2",
+        "26.2",
+        "26.3",
+        "26.4"
+      ],
+      "loaders": [
+        "paper",
+        "purpur",
+        "spigot"
+      ],
+      "downloads": 24
+    },
+    {
+      "id": "L2dtfS3E",
+      "version": "1.5.0+1.20.1-forge",
+      "minecraft": [
+        "1.20.1"
+      ],
+      "loaders": [
+        "forge"
+      ],
+      "downloads": 15
+    },
+    {
+      "id": "TBU47vcC",
+      "version": "1.5.0+26.4-neoforge",
+      "minecraft": [
+        "26.4"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 6
+    },
+    {
+      "id": "o7XL8zmN",
+      "version": "1.5.0+26.3-neoforge",
+      "minecraft": [
+        "26.3"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 10
+    },
+    {
+      "id": "FyvqLyWh",
+      "version": "1.5.0+26.2-neoforge",
+      "minecraft": [
+        "26.2"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 6
+    },
+    {
+      "id": "fXEshOg5",
+      "version": "1.5.0+1.21.11-neoforge",
+      "minecraft": [
+        "1.21.11"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 4
+    },
+    {
+      "id": "lvvKEm3Y",
+      "version": "1.5.0+1.21.10-neoforge",
+      "minecraft": [
+        "1.21.10"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 4
+    },
+    {
+      "id": "3GVY3I6w",
+      "version": "1.5.0+1.21.8-neoforge",
+      "minecraft": [
+        "1.21.8"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 2
+    },
+    {
+      "id": "6kL1tT9k",
+      "version": "1.5.0+1.21.5-neoforge",
+      "minecraft": [
+        "1.21.5"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 3
+    },
+    {
+      "id": "5BpnkB90",
+      "version": "1.5.0+1.21.4-neoforge",
+      "minecraft": [
+        "1.21.4"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 3
+    },
+    {
+      "id": "YvbWKXvm",
+      "version": "1.5.0+1.21.1-neoforge",
+      "minecraft": [
+        "1.21.1"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 48
+    },
+    {
+      "id": "PUkrtO8x",
+      "version": "1.5.0+26.3",
+      "minecraft": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 31
+    },
+    {
+      "id": "w9RkRImy",
+      "version": "1.5.0+26.2",
+      "minecraft": [
+        "26.2"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 10
+    },
+    {
+      "id": "yOA0I4MZ",
+      "version": "1.5.0+26.1.2",
+      "minecraft": [
+        "26.1.2"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 3
+    },
+    {
+      "id": "OTPPyBDU",
+      "version": "1.5.0+26.1.1",
+      "minecraft": [
+        "26.1.1"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 4
+    },
+    {
+      "id": "hVMKRNHV",
+      "version": "1.5.0+1.21.11",
+      "minecraft": [
+        "1.21.11"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 11
+    },
+    {
+      "id": "lxhF2X1N",
+      "version": "1.5.0+1.21.10",
+      "minecraft": [
+        "1.21.9",
+        "1.21.10"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 5
+    },
+    {
+      "id": "wBCgkaei",
+      "version": "1.5.0+1.21.8",
+      "minecraft": [
+        "1.21.6",
+        "1.21.7",
+        "1.21.8"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 3
+    },
+    {
+      "id": "LRtLMcBU",
+      "version": "1.5.0+1.21.5",
+      "minecraft": [
+        "1.21.5"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 5
+    },
+    {
+      "id": "vTFtLG4Q",
+      "version": "1.5.0+1.21.4",
+      "minecraft": [
+        "1.21.4"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 4
+    },
+    {
+      "id": "UtNURPgG",
+      "version": "1.5.0+1.21.1",
+      "minecraft": [
+        "1.21.1"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 15
+    },
+    {
+      "id": "zt2wS4HL",
+      "version": "1.5.0+1.20.1",
+      "minecraft": [
+        "1.20.1"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 10
+    },
+    {
+      "id": "kOFqgPlb",
+      "version": "1.4.1+26.4",
+      "minecraft": [
+        "26.4"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "downloads": 123
+    },
+    {
+      "id": "GDYIDsxi",
+      "version": "1.4.1+plugin",
+      "minecraft": [
+        "1.20.1",
+        "1.21.1",
+        "1.21.4",
+        "1.21.5",
+        "1.21.8",
+        "1.21.10",
+        "1.21.11",
+        "26.1.2",
+        "26.2",
+        "26.3",
+        "26.4"
+      ],
+      "loaders": [
+        "paper",
+        "purpur",
+        "spigot"
+      ],
+      "downloads": 40
+    },
+    {
+      "id": "VFcsNEuj",
+      "version": "1.4.1+1.20.1-forge",
+      "minecraft": [
+        "1.20.1"
+      ],
+      "loaders": [
+        "forge"
+      ],
+      "downloads": 21
+    },
+    {
+      "id": "VermKlKH",
+      "version": "1.4.1+26.3-neoforge",
+      "minecraft": [
+        "26.3"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 14
+    },
+    {
+      "id": "bBFrbyFP",
+      "version": "1.4.1+26.2-neoforge",
+      "minecraft": [
+        "26.2"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 5
+    },
+    {
+      "id": "PL7IvNyD",
+      "version": "1.4.1+1.21.11-neoforge",
+      "minecraft": [
+        "1.21.11"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 6
+    },
+    {
+      "id": "zLK3zKiY",
+      "version": "1.4.1+1.21.10-neoforge",
+      "minecraft": [
+        "1.21.10"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 5
+    },
+    {
+      "id": "GwxpBmiP",
+      "version": "1.4.1+1.21.8-neoforge",
+      "minecraft": [
+        "1.21.8"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 3
+    },
+    {
+      "id": "xtzReboE",
+      "version": "1.4.1+1.21.5-neoforge",
+      "minecraft": [
+        "1.21.5"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 4
+    },
+    {
+      "id": "B9aNH50v",
+      "version": "1.4.1+1.21.4-neoforge",
+      "minecraft": [
+        "1.21.4"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 4
+    },
+    {
+      "id": "yiBK7mBK",
+      "version": "1.4.1+1.21.1-neoforge",
+      "minecraft": [
+        "1.21.1"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 43
+    },
+    {
+      "id": "KqpFGDrb",
+      "version": "1.4.1+26.3",
+      "minecraft": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 60
+    },
+    {
+      "id": "fz86RQT7",
+      "version": "1.4.1+26.2",
+      "minecraft": [
+        "26.2"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 19
+    },
+    {
+      "id": "H80FDls7",
+      "version": "1.4.1+26.1.2",
+      "minecraft": [
+        "26.1.2"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 9
+    },
+    {
+      "id": "I3DCzi7t",
+      "version": "1.4.1+26.1.1",
+      "minecraft": [
+        "26.1.1"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 3
+    },
+    {
+      "id": "EeIu914P",
+      "version": "1.4.1+1.21.11",
+      "minecraft": [
+        "1.21.11"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 9
+    },
+    {
+      "id": "QQw1BGob",
+      "version": "1.4.1+1.21.10",
+      "minecraft": [
+        "1.21.9",
+        "1.21.10"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 6
+    },
+    {
+      "id": "kxjceQzv",
+      "version": "1.4.1+1.21.8",
+      "minecraft": [
+        "1.21.6",
+        "1.21.7",
+        "1.21.8"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 4
+    },
+    {
+      "id": "C03uDsVY",
+      "version": "1.4.1+1.21.5",
+      "minecraft": [
+        "1.21.5"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 3
+    },
+    {
+      "id": "PUIlqWv6",
+      "version": "1.4.1+1.21.4",
+      "minecraft": [
+        "1.21.4"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 4
+    },
+    {
+      "id": "KArmtmU3",
+      "version": "1.4.1+1.21.1",
+      "minecraft": [
+        "1.21.1"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 31
+    },
+    {
+      "id": "Pu0fBUsT",
+      "version": "1.4.1+1.20.1",
+      "minecraft": [
+        "1.20.1"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 14
+    },
+    {
+      "id": "vXlB37mJ",
+      "version": "1.4.0+plugin",
+      "minecraft": [
+        "1.20.1",
+        "1.21.1",
+        "1.21.10",
+        "1.21.11",
+        "1.21.4",
+        "1.21.5",
+        "1.21.8",
+        "26.1.2",
+        "26.2",
+        "26.3"
+      ],
+      "loaders": [
+        "paper",
+        "purpur",
+        "spigot"
+      ],
+      "downloads": 77
+    },
+    {
+      "id": "ldRHqhqR",
+      "version": "1.4.0+1.20.1-forge",
+      "minecraft": [
+        "1.20.1"
+      ],
+      "loaders": [
+        "forge"
+      ],
+      "downloads": 75
+    },
+    {
+      "id": "9Zu9P8Nu",
+      "version": "1.4.0+26.3-neoforge",
+      "minecraft": [
+        "26.3"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 250
+    },
+    {
+      "id": "sblzqPdn",
+      "version": "1.4.0+26.2-neoforge",
+      "minecraft": [
+        "26.2"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 21
+    },
+    {
+      "id": "wk0rSvz0",
+      "version": "1.4.0+1.21.11-neoforge",
+      "minecraft": [
+        "1.21.11"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 18
+    },
+    {
+      "id": "nifWkCsR",
+      "version": "1.4.0+1.21.10-neoforge",
+      "minecraft": [
+        "1.21.10"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 13
+    },
+    {
+      "id": "f6he6au3",
+      "version": "1.4.0+1.21.8-neoforge",
+      "minecraft": [
+        "1.21.8"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 14
+    },
+    {
+      "id": "Yn64SFAk",
+      "version": "1.4.0+1.21.5-neoforge",
+      "minecraft": [
+        "1.21.5"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 12
+    },
+    {
+      "id": "otzRmb8o",
+      "version": "1.4.0+1.21.4-neoforge",
+      "minecraft": [
+        "1.21.4"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 13
+    },
+    {
+      "id": "XNz3U0M2",
+      "version": "1.4.0+1.21.1-neoforge",
+      "minecraft": [
+        "1.21.1"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 193
+    },
+    {
+      "id": "Ua13dUca",
+      "version": "1.4.0+26.3",
+      "minecraft": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 396
+    },
+    {
+      "id": "FuWvfRRA",
+      "version": "1.4.0+26.2",
+      "minecraft": [
+        "26.2"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 59
+    },
+    {
+      "id": "k6kkwcnx",
+      "version": "1.4.0+26.1.2",
+      "minecraft": [
+        "26.1.2"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 25
+    },
+    {
+      "id": "6fc70pDZ",
+      "version": "1.4.0+26.1.1",
+      "minecraft": [
+        "26.1.1"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 6
+    },
+    {
+      "id": "6vzUi2qD",
+      "version": "1.4.0+1.21.11",
+      "minecraft": [
+        "1.21.11"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 41
+    },
+    {
+      "id": "1mR4pYen",
+      "version": "1.4.0+1.21.10",
+      "minecraft": [
+        "1.21.10",
+        "1.21.9"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 13
+    },
+    {
+      "id": "tqu8xQPn",
+      "version": "1.4.0+1.21.8",
+      "minecraft": [
+        "1.21.6",
+        "1.21.7",
+        "1.21.8"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 5
+    },
+    {
+      "id": "bxbTMheN",
+      "version": "1.4.0+1.21.5",
+      "minecraft": [
+        "1.21.5"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 7
+    },
+    {
+      "id": "UJIik1RQ",
+      "version": "1.4.0+1.21.4",
+      "minecraft": [
+        "1.21.4"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 10
+    },
+    {
+      "id": "qLaOzmUB",
+      "version": "1.4.0+1.21.1",
+      "minecraft": [
+        "1.21.1"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 63
+    },
+    {
+      "id": "VJhkzlNZ",
+      "version": "1.4.0+1.20.1",
+      "minecraft": [
+        "1.20.1"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 46
+    },
+    {
+      "id": "sL4BPTIV",
+      "version": "1.3.0+1.20.1-forge",
+      "minecraft": [
+        "1.20.1"
+      ],
+      "loaders": [
+        "forge"
+      ],
+      "downloads": 17
+    },
+    {
+      "id": "OeYloFLR",
+      "version": "1.3.0+26.3-neoforge",
+      "minecraft": [
+        "26.3"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 79
+    },
+    {
+      "id": "PTspgQGn",
+      "version": "1.3.0+26.2-neoforge",
+      "minecraft": [
+        "26.2"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 11
+    },
+    {
+      "id": "viFVLWmR",
+      "version": "1.3.0+1.21.11-neoforge",
+      "minecraft": [
+        "1.21.11"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 13
+    },
+    {
+      "id": "etIaVf2y",
+      "version": "1.3.0+1.21.10-neoforge",
+      "minecraft": [
+        "1.21.10"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 9
+    },
+    {
+      "id": "edhTwIOQ",
+      "version": "1.3.0+1.21.8-neoforge",
+      "minecraft": [
+        "1.21.8"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 12
+    },
+    {
+      "id": "g1RZs75M",
+      "version": "1.3.0+1.21.5-neoforge",
+      "minecraft": [
+        "1.21.5"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 10
+    },
+    {
+      "id": "P0Ccz8JD",
+      "version": "1.3.0+1.21.4-neoforge",
+      "minecraft": [
+        "1.21.4"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 8
+    },
+    {
+      "id": "jeJjt9aY",
+      "version": "1.3.0+1.21.1-neoforge",
+      "minecraft": [
+        "1.21.1"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 17
+    },
+    {
+      "id": "VdIpR1bF",
+      "version": "1.3.0+26.3",
+      "minecraft": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 14
+    },
+    {
+      "id": "y3LGzJd9",
+      "version": "1.3.0+26.2",
+      "minecraft": [
+        "26.2"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 14
+    },
+    {
+      "id": "3BPPGRLw",
+      "version": "1.3.0+26.1.2",
+      "minecraft": [
+        "26.1.2"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 11
+    },
+    {
+      "id": "3vigylMc",
+      "version": "1.3.0+26.1.1",
+      "minecraft": [
+        "26.1.1"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 6
+    },
+    {
+      "id": "QAyrjtmu",
+      "version": "1.3.0+1.21.11",
+      "minecraft": [
+        "1.21.11"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 12
+    },
+    {
+      "id": "gk5S1qrA",
+      "version": "1.3.0+1.21.10",
+      "minecraft": [
+        "1.21.10",
+        "1.21.9"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 7
+    },
+    {
+      "id": "kfYUrr2F",
+      "version": "1.3.0+1.21.8",
+      "minecraft": [
+        "1.21.6",
+        "1.21.7",
+        "1.21.8"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 6
+    },
+    {
+      "id": "TiJje8dL",
+      "version": "1.3.0+1.21.5",
+      "minecraft": [
+        "1.21.5"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 6
+    },
+    {
+      "id": "oqoaMDMO",
+      "version": "1.3.0+1.21.4",
+      "minecraft": [
+        "1.21.4"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 5
+    },
+    {
+      "id": "3oksZvIp",
+      "version": "1.3.0+1.21.1",
+      "minecraft": [
+        "1.21.1"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 8
+    },
+    {
+      "id": "s6I6Cd5M",
+      "version": "1.3.0+1.20.1",
+      "minecraft": [
+        "1.20.1"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 8
+    },
+    {
+      "id": "MSFj8fc6",
+      "version": "1.2.0+1.20.1-forge",
+      "minecraft": [
+        "1.20.1"
+      ],
+      "loaders": [
+        "forge"
+      ],
+      "downloads": 15
+    },
+    {
+      "id": "PazcPRe7",
+      "version": "1.2.0+26.3-neoforge",
+      "minecraft": [
+        "26.3"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 55
+    },
+    {
+      "id": "3VDhZFhw",
+      "version": "1.2.0+26.2-neoforge",
+      "minecraft": [
+        "26.2"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 12
+    },
+    {
+      "id": "wTTkX7HF",
+      "version": "1.2.0+1.21.11-neoforge",
+      "minecraft": [
+        "1.21.11"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 10
+    },
+    {
+      "id": "IaNeiP4i",
+      "version": "1.2.0+1.21.1-neoforge",
+      "minecraft": [
+        "1.21.1"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 16
+    },
+    {
+      "id": "wqP9CmtP",
+      "version": "1.2.0+26.3",
+      "minecraft": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 18
+    },
+    {
+      "id": "Q2HgMQAr",
+      "version": "1.2.0+26.2",
+      "minecraft": [
+        "26.2"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 8
+    },
+    {
+      "id": "eAAejfmm",
+      "version": "1.2.0+26.1.2",
+      "minecraft": [
+        "26.1.2"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 8
+    },
+    {
+      "id": "PF6W9whG",
+      "version": "1.2.0+26.1.1",
+      "minecraft": [
+        "26.1.1"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 6
+    },
+    {
+      "id": "YKQsZqIq",
+      "version": "1.2.0+1.21.11",
+      "minecraft": [
+        "1.21.11"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 4
+    },
+    {
+      "id": "ZkLx5pHV",
+      "version": "1.2.0+1.21.1",
+      "minecraft": [
+        "1.21.1"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 6
+    },
+    {
+      "id": "QEWn24GF",
+      "version": "1.2.0+1.20.1",
+      "minecraft": [
+        "1.20.1"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "downloads": 3
+    },
+    {
+      "id": "5UzarrUr",
+      "version": "1.1.0+26.3-neoforge",
+      "minecraft": [
+        "26.3"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 46
+    },
+    {
+      "id": "RrAPiIsq",
+      "version": "1.1.0+26.2-neoforge",
+      "minecraft": [
+        "26.2"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 18
+    },
+    {
+      "id": "IKgBmqcQ",
+      "version": "1.1.0+1.21.1-neoforge",
+      "minecraft": [
+        "1.21.1"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 52
+    },
+    {
+      "id": "e3OxEhY2",
+      "version": "1.1.0+26.3",
+      "minecraft": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "downloads": 139
+    },
+    {
+      "id": "tfjzJUBN",
+      "version": "1.1.0+26.2",
+      "minecraft": [
+        "26.2"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "downloads": 35
+    },
+    {
+      "id": "ahE0auNt",
+      "version": "1.1.0+26.1.2",
+      "minecraft": [
+        "26.1.2"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "downloads": 19
+    },
+    {
+      "id": "QJDV6Zoy",
+      "version": "1.1.0+26.1.1",
+      "minecraft": [
+        "26.1.1"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "downloads": 4
+    },
+    {
+      "id": "ykGw8OCE",
+      "version": "1.1.0+1.21.1",
+      "minecraft": [
+        "1.21.1"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "downloads": 27
+    },
+    {
+      "id": "ti1SA9Y9",
+      "version": "1.0.1+26.2-neoforge",
+      "minecraft": [
+        "26.2"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 9
+    },
+    {
+      "id": "6wMBl7QV",
+      "version": "1.0.1+26.2",
+      "minecraft": [
+        "26.2"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "downloads": 5
+    },
+    {
+      "id": "zZ7XDQ7N",
+      "version": "1.0.1+26.1.1",
+      "minecraft": [
+        "26.1.1"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "downloads": 4
+    },
+    {
+      "id": "eNGeeei2",
+      "version": "1.0.1+1.21.1",
+      "minecraft": [
+        "1.21.1"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "downloads": 5
+    },
+    {
+      "id": "BOZjhFKj",
+      "version": "1.0.0+26.2-neoforge",
+      "minecraft": [
+        "26.2"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "downloads": 7
+    },
+    {
+      "id": "kY4JANHl",
+      "version": "1.0.0+26.2",
+      "minecraft": [
+        "26.2"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "downloads": 3
+    },
+    {
+      "id": "xd1hwrgB",
+      "version": "1.0.0+26.1.1",
+      "minecraft": [
+        "26.1.1"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "downloads": 5
+    },
+    {
+      "id": "fOgNsZkp",
+      "version": "1.0.0+1.21.1",
+      "minecraft": [
+        "1.21.1"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "downloads": 2
+    },
+    {
+      "id": "UjzGnJhH",
+      "version": "0.3.3+26.2",
+      "minecraft": [
+        "26.2"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "downloads": 1
+    },
+    {
+      "id": "q4SLmIfB",
+      "version": "0.3.3+26.1.1",
+      "minecraft": [
+        "26.1.1"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "downloads": 2
+    },
+    {
+      "id": "9j4QmEV4",
+      "version": "0.3.2",
+      "minecraft": [
+        "26.1.1"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "downloads": 273
+    },
+    {
+      "id": "tJWEkJby",
+      "version": "0.3.1",
+      "minecraft": [
+        "26.1",
+        "26.1.1",
+        "26.1.2"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "downloads": 166
+    },
+    {
+      "id": "jKecFBLl",
+      "version": "0.3.0",
+      "minecraft": [
+        "26.1",
+        "26.1.1",
+        "26.1.2"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "downloads": 8
+    },
+    {
+      "id": "7GlRejNW",
+      "version": "0.2.0",
+      "minecraft": [
+        "26.1",
+        "26.1.1",
+        "26.1.2"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "downloads": 24
+    },
+    {
+      "id": "s4Kl7GsD",
+      "version": "0.1.1",
+      "minecraft": [
+        "26.1",
+        "26.1.1",
+        "26.1.2"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "downloads": 27
+    }
+  ]
+}
