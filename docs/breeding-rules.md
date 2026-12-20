@@ -66,7 +66,7 @@ Variant IDs are the strings Family Tree saves in `variant_id`:
 - A registry key for cats, frogs, wolves, pigs, cows, and chickens, such as `minecraft:warm`.
 - `coat/markings` for horses, such as `white/black_dots`.
 - `main/hidden` for panda genes, such as `brown/normal`.
-- Whatever a modded animal's variant returns, for modded species. Naturalist and Wilder Wild use registry keys such as `naturalist:white_tiger` and `wilderwild:poppy`. Critters and Companions and Alex's Mobs number their variants from 0, and Family Tree saves `0` and shows "Variant 1". A Friends&Foes moobloom saves its flower's name, such as `buttercup`.
+- Whatever the mod returns for a modded animal's variant. Naturalist and Wilder Wild use registry keys such as `naturalist:white_tiger` and `wilderwild:poppy`. Critters and Companions and Alex's Mobs number their variants from 0, and Family Tree saves `0` and shows "Variant 1". A Friends&Foes moobloom saves its flower's name, such as `buttercup`.
 
 A rule only answers for two parents of the same species whose variants Family Tree has read. Frogs have no built-in odds, because a frog's variant depends on where its tadpole grows up, so the planner shows frog odds only when a rule gives them.
 

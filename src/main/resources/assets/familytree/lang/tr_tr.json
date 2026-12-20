@@ -465,7 +465,7 @@
   "familytree.planner.variant.other_share": "başka şekilde belirlenir %s",
   "familytree.planner.note.frog": "Kurbağa rengi tahmin edilmez, çünkü renk iribaşın büyüdüğü biyoma bağlıdır.",
   "familytree.planner.note.rabbit": "20'de 1 ihtimalle yavru tavşan, doğduğu biyomun seçtiği bir kürk alır.",
-  "familytree.planner.note.modded": "Family Tree başka modlardaki hayvanların varyantlarını tahmin edemez.",
+  "familytree.planner.note.modded": "Family Tree bu türün varyantlarını tahmin edemez.",
   "familytree.planner.note.unknown_parent": "Bir ebeveynin varyantı henüz kaydedilmedi, bu yüzden olasılıklar gösterilmiyor.",
   "familytree.planner.note.rule": "Bu olasılıklar bir modun ya da sunucunun eklediği bir üreme kuralından gelir.",
   "familytree.planner.show_tree": "Akrabalığı göster",

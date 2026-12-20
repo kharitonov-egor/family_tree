@@ -46,7 +46,7 @@ final class ModdedVariants {
                 String variant = access.read(animal);
                 if (variant != null) return variant;
             } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
-                report(animal, failure);
+                report(animal.getClass(), failure);
             }
         }
         return null;
@@ -59,7 +59,7 @@ final class ModdedVariants {
                 if (access.read(animal) == null) continue;
                 return access.apply(animal, variant, registries);
             } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
-                report(animal, failure);
+                report(animal.getClass(), failure);
             }
         }
         return false;
@@ -219,8 +219,7 @@ final class ModdedVariants {
         }
     }
 
-    private static void report(Object animal, Throwable failure) {
-        Class<?> type = animal instanceof Class<?> named ? named : animal.getClass();
+    private static void report(Class<?> type, Throwable failure) {
         Throwable cause = failure instanceof InvocationTargetException wrapped && wrapped.getCause() != null ? wrapped.getCause() : failure;
         if (REPORTED.add(type)) FamilyTreeMod.LOGGER.warn("Family Tree can't read the variant of {}", type.getName(), cause);
     }

@@ -465,7 +465,7 @@
   "familytree.planner.variant.other_share": "別の方法で決定 %s",
   "familytree.planner.note.frog": "カエルの色は予測しません。オタマジャクシが育つバイオームで色が決まるためです。",
   "familytree.planner.note.rabbit": "20回に1回、子ウサギは生まれたバイオームで決まる毛色になります。",
-  "familytree.planner.note.modded": "Family Treeは他のModの動物の種類を予測できません。",
+  "familytree.planner.note.modded": "Family Treeはこの動物の種類を予測できません。",
   "familytree.planner.note.unknown_parent": "親の種類がまだ記録されていないため、確率は表示されません。",
   "familytree.planner.note.rule": "この確率はModまたはサーバーが追加した繁殖ルールによるものです。",
   "familytree.planner.show_tree": "血縁を表示",

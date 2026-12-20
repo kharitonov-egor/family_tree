@@ -465,7 +465,7 @@
   "familytree.planner.variant.other_share": "определяется иначе %s",
   "familytree.planner.note.frog": "Цвет лягушек не предсказывается: он зависит от биома, в котором растёт головастик.",
   "familytree.planner.note.rabbit": "В 1 случае из 20 крольчонок получает окрас, выбранный биомом, где он родился.",
-  "familytree.planner.note.modded": "Family Tree не может предсказать варианты животных из других модов.",
+  "familytree.planner.note.modded": "Family Tree не может предсказать варианты для этого вида.",
   "familytree.planner.note.unknown_parent": "Вариант одного из родителей ещё не записан, поэтому шансы не показаны.",
   "familytree.planner.note.rule": "Эти шансы взяты из правила разведения, добавленного модом или сервером.",
   "familytree.planner.show_tree": "Показать родство",

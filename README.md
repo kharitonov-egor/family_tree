@@ -134,7 +134,7 @@ Minecraft treats every camel as tamed, and skeleton trap horses are tamed withou
 
 Choose **Breeding planner** at the top of the browser, or select an animal in the tree and choose **Plan breeding**. For horses, donkeys, mules, and llamas, the planner shows each foal stat's lowest, most likely, and highest value and the chance the foal beats both parents, computed exactly from Minecraft's breeding code. It also lists variant odds for sheep, axolotls, mooshrooms, pandas, horses, rabbits, and other species, names how the two animals are related, and gives the baby's inbreeding coefficient. **Best pairs** ranks a herd's pairs by expected speed, jump, health, chest slots, or an overall score.
 
-Mods and data packs can give the planner their own odds for new animals or changed breeding, as [Breeding rules](docs/breeding-rules.md) explains. The planner already knows the mooblooms in Wilder Wild and the animals with several looks in Naturalist and Critters and Companions, as [Animals from other mods](docs/breeding-rules.md#animals-from-other-mods) lists.
+Mods and data packs can give the planner their own odds for new animals or changed breeding, as [Breeding rules](docs/breeding-rules.md) explains. The planner already knows Wilder Wild's mooblooms and several animals from Naturalist, Critters and Companions, Friends&Foes, and Alex's Mobs, as [Animals from other mods](docs/breeding-rules.md#animals-from-other-mods) lists.
 
 Shift-click a second card in a tree to name how the two animals are related, such as half siblings or first cousins, and light up the link between them. Players without the client mod use `/familytree breed <a> <b>` or **Plan breeding** on a pet's family page in the chest menu.
 
@@ -162,7 +162,7 @@ An automated scene in Minecraft 26.3. The player named two sheep with name tags 
 
 Modded animals use the same rules. Naturalist was tested on Forge 1.20.1, Fabric 1.20.1, 1.21.1, 26.2, and 26.3, and NeoForge 1.21.1, 26.2, and 26.3. Critters and Companions, Friends&Foes, and Alex's Mobs were tested on Forge 1.20.1. In each test the mod's own AI bred the animals after a player fed them, and the baby joined with both parents and its model in the browser.
 
-Family Tree shows a modded animal's variant as text, such as "Tiger · White tiger" for Naturalist. Critters and Companions and Alex's Mobs number their looks without naming them, so those read "Variant 1", "Variant 2", and so on. Animals that lay eggs through the game's breeding, such as Naturalist's alligators, record both parents for the player who fed them, as turtles do. [The testing guide](docs/testing.md#animals-from-other-mods) lists every species and what doesn't work, such as Friends&Foes crabs and penguins, which breed through the mod's own code.
+Family Tree shows a modded animal's variant as text, such as "White tiger" for a Naturalist tiger. Critters and Companions and Alex's Mobs number their looks without naming them, so those read "Variant 1", "Variant 2", and so on. Animals that lay eggs through the game's breeding, such as Naturalist's alligators, record both parents for the player who fed them, as turtles do. [The testing guide](docs/testing.md#animals-from-other-mods) lists every species and what doesn't work, such as Friends&Foes crabs and penguins, which breed through the mod's own code.
 
 ### Server settings for animals
 

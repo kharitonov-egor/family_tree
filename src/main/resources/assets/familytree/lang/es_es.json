@@ -465,7 +465,7 @@
   "familytree.planner.variant.other_share": "decidida de otra forma %s",
   "familytree.planner.note.frog": "El color de las ranas no se predice, porque depende del bioma donde crece el renacuajo.",
   "familytree.planner.note.rabbit": "1 vez de cada 20, una cría de conejo recibe un pelaje elegido por el bioma donde nace.",
-  "familytree.planner.note.modded": "Family Tree no puede predecir variantes de animales de otros mods.",
+  "familytree.planner.note.modded": "Family Tree no puede predecir variantes para esta especie.",
   "familytree.planner.note.unknown_parent": "La variante de un progenitor aún no está registrada, así que no se muestran probabilidades.",
   "familytree.planner.note.rule": "Estas probabilidades vienen de una regla de cría que añadió un mod o el servidor.",
   "familytree.planner.show_tree": "Ver parentesco",

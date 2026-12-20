@@ -465,7 +465,7 @@
   "familytree.planner.variant.other_share": "anders bestimmt %s",
   "familytree.planner.note.frog": "Froschfarben werden nicht vorhergesagt, denn die Farbe hängt vom Biom ab, in dem die Kaulquappe aufwächst.",
   "familytree.planner.note.rabbit": "In 1 von 20 Fällen bekommt ein junges Kaninchen ein Fell, das das Biom seiner Geburt bestimmt.",
-  "familytree.planner.note.modded": "Family Tree kann Varianten von Tieren aus anderen Mods nicht vorhersagen.",
+  "familytree.planner.note.modded": "Family Tree kann Varianten dieser Art nicht vorhersagen.",
   "familytree.planner.note.unknown_parent": "Die Variante eines Elternteils ist noch nicht erfasst, daher werden keine Chancen angezeigt.",
   "familytree.planner.note.rule": "Diese Chancen stammen aus einer Zuchtregel, die eine Mod oder der Server hinzugefügt hat.",
   "familytree.planner.show_tree": "Verwandtschaft zeigen",

@@ -465,7 +465,7 @@
   "familytree.planner.variant.other_share": "decidida de outra forma %s",
   "familytree.planner.note.frog": "A cor dos sapos não é prevista, pois depende do bioma onde o girino cresce.",
   "familytree.planner.note.rabbit": "1 vez em 20, um filhote de coelho recebe uma pelagem escolhida pelo bioma onde nasce.",
-  "familytree.planner.note.modded": "O Family Tree não consegue prever variantes de animais de outros mods.",
+  "familytree.planner.note.modded": "O Family Tree não consegue prever variantes para esta espécie.",
   "familytree.planner.note.unknown_parent": "A variante de um genitor ainda não foi registrada, então as chances não são mostradas.",
   "familytree.planner.note.rule": "Essas chances vêm de uma regra de criação adicionada por um mod ou pelo servidor.",
   "familytree.planner.show_tree": "Mostrar parentesco",

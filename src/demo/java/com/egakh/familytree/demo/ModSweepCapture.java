@@ -7,6 +7,7 @@ import com.egakh.familytree.client.screen.FamilyTreeBrowserScreen;
 import com.egakh.familytree.data.AnimalRecord;
 import com.egakh.familytree.data.FamilyTreeState;
 import com.egakh.familytree.util.EntityVariants;
+import com.egakh.familytree.util.VariantRules;
 import com.egakh.familytree.util.VariantText;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -41,8 +42,10 @@ import java.util.concurrent.CompletableFuture;
 public final class ModSweepCapture {
     static final String MOD = System.getProperty("familytree.demo.sweep", "");
     private static final int CELL = 8, FIRST_Z = 8, BABIES = 2000, SAMPLE = 400, MAX_VARIANTS = 8, WAIT = 400, SUMMONED = 24;
-    private static final Comparator<String> NUMBERS_FIRST = Comparator.<String, Integer>comparing(text -> number(text) ? Integer.parseInt(text) : Integer.MAX_VALUE)
-            .thenComparing(Comparator.naturalOrder());
+    private static final Comparator<String> NUMBERS_FIRST = Comparator.<String, Integer>comparing(text -> {
+        Integer number = VariantRules.number(text);
+        return number == null ? Integer.MAX_VALUE : number;
+    }).thenComparing(Comparator.naturalOrder());
 
     private static final class Pen {
         final String species;
@@ -50,7 +53,7 @@ public final class ModSweepCapture {
         List<String> variants = List.of();
         String variantA, variantB, fed = "", bred = "no baby";
         UUID baby;
-        boolean parentsRecorded, sampled;
+        boolean parentsRecorded;
         final Map<String, Map<String, Integer>> born = new LinkedHashMap<>();
         final List<String> notes = new ArrayList<>();
 
@@ -326,7 +329,6 @@ public final class ModSweepCapture {
                     }
                     pen.born.put(variants.get(a) + " + " + variants.get(b), born);
                 }
-            pen.sampled = true;
         } catch (Exception | LinkageError failure) {
             pen.notes.add("sampling babies failed: " + failure);
         }
@@ -339,7 +341,8 @@ public final class ModSweepCapture {
         try {
             CompoundTag tag = new CompoundTag();
             Entity.class.getMethod("saveWithoutId", CompoundTag.class).invoke(animal, tag);
-            if (number(variant)) tag.putInt("Variant", Integer.parseInt(variant));
+            Integer number = VariantRules.number(variant);
+            if (number != null) tag.putInt("Variant", number);
             else tag.putString("Variant", variant);
             Entity.class.getMethod("load", CompoundTag.class).invoke(animal, tag);
         } catch (ReflectiveOperationException | RuntimeException newerGame) {
@@ -383,10 +386,6 @@ public final class ModSweepCapture {
             labels.add(variant + (label == null ? " (no label)" : " \"" + label.getString() + "\""));
         }
         return labels.toString();
-    }
-
-    private static boolean number(String text) {
-        return !text.isEmpty() && text.length() < 5 && text.chars().allMatch(Character::isDigit);
     }
 
     private static void run(MinecraftServer server, String... commands) {

@@ -465,7 +465,7 @@
   "familytree.planner.variant.other_share": "ustalony inaczej %s",
   "familytree.planner.note.frog": "Kolor żab nie jest przewidywany, bo zależy od biomu, w którym dorasta kijanka.",
   "familytree.planner.note.rabbit": "Raz na 20 razy młody królik dostaje maść wybraną przez biom, w którym się rodzi.",
-  "familytree.planner.note.modded": "Family Tree nie przewiduje wariantów zwierząt z innych modów.",
+  "familytree.planner.note.modded": "Family Tree nie przewiduje wariantów dla tego gatunku.",
   "familytree.planner.note.unknown_parent": "Wariant jednego z rodziców nie jest jeszcze zapisany, więc szanse nie są pokazane.",
   "familytree.planner.note.rule": "Te szanse pochodzą z reguły hodowli dodanej przez mod lub serwer.",
   "familytree.planner.show_tree": "Pokaż pokrewieństwo",

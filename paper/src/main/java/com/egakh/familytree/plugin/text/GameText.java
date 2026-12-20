@@ -52,6 +52,21 @@ public final class GameText {
         return pet == null ? null : variant(language, pet.speciesId(), pet.variantId());
     }
 
+    /** A labeled line such as "Variant: Pink wool", or just "Variant 2" when the label already says Variant. */
+    public static Text variantLine(String language, AnimalRecord pet) {
+        Text label = variant(language, pet);
+        if (label == null) return null;
+        return VariantRules.number(pet.variantId()) != null ? label : Messages.tr(language, "familytree.variant.line", label);
+    }
+
+    /** The indented line for {@code /familytree info}, skipping "variant:" when the label already says Variant. */
+    public static Text variantInfoLine(String language, AnimalRecord pet) {
+        Text label = variant(language, pet);
+        if (label == null) return null;
+        if (!rare(pet) && VariantRules.number(pet.variantId()) != null) return Text.literal("  ").append(label);
+        return Messages.tr(language, rare(pet) ? "familytree.command.info.variant_rare" : "familytree.command.info.variant", label);
+    }
+
     /** Prefers the origin saved at birth. Without one, compares current variants only for species that keep theirs for life. */
     public static VariantRules.Outcome outcome(AnimalRecord pet, Function<UUID, AnimalRecord> lookup) {
         if (pet.variantOrigin() != null) return VariantRules.Outcome.parse(pet.variantOrigin());

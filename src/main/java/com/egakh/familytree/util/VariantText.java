@@ -46,6 +46,21 @@ public final class VariantText {
         return pet == null ? null : label(pet.speciesId(), pet.variantId());
     }
 
+    /** A labeled line such as "Variant: Pink wool", or just "Variant 2" when the label already says Variant. */
+    public static MutableComponent line(AnimalRecord pet) {
+        MutableComponent label = label(pet);
+        if (label == null) return null;
+        return VariantRules.number(pet.variantId()) != null ? label : Component.translatable("familytree.variant.line", label);
+    }
+
+    /** The indented line for {@code /familytree info}, skipping "variant:" when the label already says Variant. */
+    public static MutableComponent infoLine(AnimalRecord pet) {
+        MutableComponent label = label(pet);
+        if (label == null) return null;
+        if (!rare(pet) && VariantRules.number(pet.variantId()) != null) return Component.literal("  ").append(label);
+        return Component.translatable(rare(pet) ? "familytree.command.info.variant_rare" : "familytree.command.info.variant", label);
+    }
+
     public static MutableComponent horseCoat(String coat) {
         return Component.translatableWithFallback("familytree.variant.horse." + coat, VariantRules.humanize(coat));
     }

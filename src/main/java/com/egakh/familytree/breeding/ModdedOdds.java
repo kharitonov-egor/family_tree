@@ -17,7 +17,7 @@ import java.util.Set;
  * before these do.
  */
 final class ModdedOdds {
-    static final String WILDER_WILD_MOOBLOOM = "wilderwild:moobloom";
+    private static final String WILDER_WILD_MOOBLOOM = "wilderwild:moobloom";
     /** The dye each Wilder Wild moobloom flower crafts into, the same in 4.2.1 on 1.21.1 and 4.3.3 on 26.3. */
     private static final Map<String, String> MOOBLOOM_DYES = Map.ofEntries(
             Map.entry("wilderwild:allium", "magenta"), Map.entry("wilderwild:azure_bluet", "light_gray"),
@@ -76,6 +76,7 @@ final class ModdedOdds {
         String dyeA = MOOBLOOM_DYES.get(a), dyeB = MOOBLOOM_DYES.get(b);
         if (dyeA == null || dyeB == null || dyeA.equals(dyeB)) return List.of();
         String mixed = VariantOdds.mixedWool(dyeA, dyeB);
+        if (mixed == null) return List.of();
         return MOOBLOOM_DYES.keySet().stream().filter(flower -> MOOBLOOM_DYES.get(flower).equals(mixed)).sorted().toList();
     }
 }

@@ -465,7 +465,7 @@
   "familytree.planner.variant.other_share": "以其他方式决定 %s",
   "familytree.planner.note.frog": "不预测青蛙的颜色，因为颜色取决于蝌蚪长大的生物群系。",
   "familytree.planner.note.rabbit": "每20次中有1次，小兔子的毛色由出生地的生物群系决定。",
-  "familytree.planner.note.modded": "Family Tree无法预测其他模组动物的变种。",
+  "familytree.planner.note.modded": "Family Tree无法预测这个物种的变种。",
   "familytree.planner.note.unknown_parent": "某位亲代的变种尚未记录，因此不显示概率。",
   "familytree.planner.note.rule": "这些概率来自模组或服务器添加的繁殖规则。",
   "familytree.planner.show_tree": "显示亲缘关系",

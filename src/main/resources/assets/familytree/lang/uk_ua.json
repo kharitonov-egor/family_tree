@@ -465,7 +465,7 @@
   "familytree.planner.variant.other_share": "визначається інакше %s",
   "familytree.planner.note.frog": "Колір жаб не передбачається: він залежить від біому, де росте пуголовок.",
   "familytree.planner.note.rabbit": "В 1 випадку з 20 кроленя отримує забарвлення, яке вибирає біом, де воно народилося.",
-  "familytree.planner.note.modded": "Family Tree не може передбачити варіанти тварин з інших модів.",
+  "familytree.planner.note.modded": "Family Tree не може передбачити варіанти для цього виду.",
   "familytree.planner.note.unknown_parent": "Варіант одного з батьків ще не записано, тому шанси не показано.",
   "familytree.planner.note.rule": "Ці шанси взято з правила розведення, яке додав мод або сервер.",
   "familytree.planner.show_tree": "Показати спорідненість",

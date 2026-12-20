@@ -219,7 +219,7 @@ The runner builds a glass pen for every entity type in the namespace that is an 
 
 ### Results for 1.6.0
 
-Each row is one sweep of this branch's code. Every sweep ended with no pair outside the planner's odds.
+Each row is one sweep of 1.6.0 on 2026-12-19. Every sweep ended with no pair outside the planner's odds.
 
 | Mod | Loader and game | Animal species | Babies recorded | Bred by the mod's AI | Pairs that fit the odds |
 | --- | --- | --- | --- | --- | --- |
@@ -243,7 +243,7 @@ Babies that the direct call recorded but the AI didn't are species that hadn't b
 
 Naturalist behaves the same on all eight rows.
 
-- Family Tree reads a variant for every animal. Six species have several looks and breed: crab, giant isopod, hedgehog, rat, tiger, and tortoise. The browser, the tree, and the planner show them as text, such as "Tiger · White tiger". The baby takes one parent's look, 50% each, and all 45 pairs fit.
+- Family Tree reads a variant for every animal. Six species have several looks and breed: crab, giant isopod, hedgehog, rat, tiger, and tortoise. The browser shows "Tiger · White tiger", and the tree and planner show "White tiger". The baby takes one parent's look, 50% each, and all 45 pairs fit.
 - A species with one look has a variant named after itself, such as `naturalist:bear`. Family Tree saves it and shows no text for it. A plain tiger gets no text either.
 - Birds, lizards, snakes, and jungle scorpions have several looks and show them, but the mod breeds no baby for them, so the planner has no odds.
 - Butterflies breed caterpillars. The caterpillar is recorded with both butterflies as parents, and the planner has no odds.
@@ -270,7 +270,7 @@ Naturalist behaves the same on all eight rows.
 
 - 47 of 60 species bred through the mod's AI in the pens and were recorded with both parents. Seven more were recorded only through the direct call. Caimans, crocodiles, platypuses, and terrapins lay eggs on their own, and the player who fed them gets both parents' records. Mimic octopuses, orcas, and shoebills didn't breed within 20 seconds in a dry glass pen.
 - The mod numbers the looks of ten species. Family Tree saves the number and shows "Variant 1" for 0: banana slug, capuchin monkey, emu, enderiophage, hummingbird, mantis shrimp, orca, rain frog, seal, and toucan.
-- The planner has odds for three of them, and all 15 pairs fit. A mantis shrimp calf gets one of the three looks at random whatever its parents have. Hummingbird and seal babies always get the first look.
+- The planner has odds for three of them, and all 15 pairs fit. A baby mantis shrimp gets one of the three looks at random whatever its parents have. Hummingbird and seal babies always get the first look.
 - Banana slugs, capuchin monkeys, emus, rain frogs, and toucans give the baby the look of the parent whose breeding code runs. The sweep saw exactly 200 of 400 babies for each parent because it alternates the first parent. In the game, the order the two animals tick in decides it, so the planner shows no odds for them.
 - Enderiophages, leafcutter ants, spectres, sunbirds, and tarantula hawks gave no baby, by AI or by the direct call. The mod's `getBreedOffspring` returns nothing for them.
 - Froststalkers refused the pork chop in the pen, so the sweep set them in love without a player. Family Tree records nothing for animals that breed with no player involved, and it recorded nothing here.
