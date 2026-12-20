@@ -19,11 +19,17 @@ public final class FramedTreeImage {
     private static final double SCALE_X = 0.4, SCALE_Y = 0.5;
     private static final int CARD_WIDTH = (int) (TreeLayout.NODE_WIDTH * SCALE_X);
     private static final int CARD_HEIGHT = (int) (TreeLayout.NODE_HEIGHT * SCALE_Y);
-    private static final int FRAME = 6, PADDING = 10, TITLE = 20, MARKER = 12, PORTRAIT = 28;
+    private static final int FRAME = 6, PADDING = 10, INSET = FRAME + PADDING, TITLE = 20, MARKER = 12, PORTRAIT = 28;
     private static final double MAX_ZOOM = 2;
     private static final Color BACKGROUND = new Color(0x101820), TITLE_COLOR = new Color(0xF3E9D8);
     private static final Color FRAME_DARK = new Color(0x4C3223), FRAME_LIGHT = new Color(0xBA8524);
     private static final Color LINE = new Color(0x758D96), GOLD = new Color(0xD8B671);
+    private static final Color CARD_ALIVE = new Color(0x284351), CARD_DECEASED = new Color(0x282828);
+    private static final Color BORDER_DECEASED = new Color(0x9F8F87);
+    private static final Color DETAIL_ALIVE = new Color(0xCBD6D9), DETAIL_DECEASED = new Color(0xD8B6AC);
+    private static final Color STAR = new Color(0xFFC94A);
+    private static final BasicStroke SOLID_STROKE = new BasicStroke(1);
+    private static final BasicStroke DASHED_STROKE = new BasicStroke(1, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10, new float[]{2, 2}, 0);
 
     /** The map colors of each tile, left to right and top row first. */
     public record Tiles(int columns, int rows, byte[][] tiles) {}
@@ -45,8 +51,11 @@ public final class FramedTreeImage {
 
     /** Columns and rows of maps the picture needs, which may be more than a wall of maps allows. */
     public static int[] size(TreeImageExporter.Picture picture) {
-        Bounds bounds = bounds(picture);
-        return new int[]{tiles(bounds.width() + 2 * (FRAME + PADDING)), tiles(bounds.height() + TITLE + 2 * (FRAME + PADDING))};
+        return size(bounds(picture));
+    }
+
+    private static int[] size(Bounds bounds) {
+        return new int[]{tiles(bounds.width() + 2 * INSET), tiles(bounds.height() + TITLE + 2 * INSET)};
     }
 
     public static boolean fits(TreeImageExporter.Picture picture) {
@@ -63,13 +72,13 @@ public final class FramedTreeImage {
 
     public static BufferedImage draw(TreeImageExporter.Picture picture) {
         Bounds bounds = bounds(picture);
-        int[] size = size(picture);
+        int[] size = size(bounds);
         if (!FrameGrid.valid(size[0], size[1])) throw new IllegalArgumentException("Tree is too large to frame");
         int width = size[0] * FrameGrid.TILE, height = size[1] * FrameGrid.TILE;
-        int roomWidth = width - 2 * (FRAME + PADDING), roomHeight = height - 2 * (FRAME + PADDING) - TITLE;
+        int roomWidth = width - 2 * INSET, roomHeight = height - 2 * INSET - TITLE;
         double zoom = Math.min(MAX_ZOOM, Math.min(roomWidth / (double) bounds.width(), roomHeight / (double) bounds.height()));
         Place place = new Place(bounds, zoom, (int) Math.round((width - bounds.width() * zoom) / 2),
-                FRAME + PADDING + TITLE + (int) Math.round((roomHeight - bounds.height() * zoom) / 2 + (bounds.markers() ? MARKER * zoom : 0)));
+                INSET + TITLE + (int) Math.round((roomHeight - bounds.height() * zoom) / 2 + (bounds.markers() ? MARKER * zoom : 0)));
         BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
         Graphics2D g = image.createGraphics();
         try {
@@ -79,8 +88,8 @@ public final class FramedTreeImage {
             drawFrame(g, width, height);
             g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
             g.setColor(TITLE_COLOR);
-            String title = fit(g, picture.title(), width - 2 * (FRAME + PADDING));
-            g.drawString(title, (width - g.getFontMetrics().stringWidth(title)) / 2, FRAME + PADDING + 11);
+            String title = fit(g, picture.title(), roomWidth);
+            g.drawString(title, (width - g.getFontMetrics().stringWidth(title)) / 2, INSET + 11);
             g.setColor(LINE);
             for (TreeImageExporter.Line line : picture.lines()) {
                 double[] points = line.points();
@@ -147,13 +156,13 @@ public final class FramedTreeImage {
         if (card.missingParent()) {
             int stub = x + width * 3 / 4;
             g.setColor(LINE);
-            g.setStroke(new BasicStroke(1, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10, new float[]{2, 2}, 0));
+            g.setStroke(DASHED_STROKE);
             g.drawLine(stub, y - zoomed(9, zoom), stub, y);
-            g.setStroke(new BasicStroke(1));
+            g.setStroke(SOLID_STROKE);
         }
-        g.setColor(new Color(card.deceased() ? 0x282828 : 0x284351));
+        g.setColor(card.deceased() ? CARD_DECEASED : CARD_ALIVE);
         g.fillRect(x, y, width, height);
-        g.setColor(card.deceased() ? new Color(0x9F8F87) : GOLD);
+        g.setColor(card.deceased() ? BORDER_DECEASED : GOLD);
         g.drawRect(x, y, width - 1, height - 1);
         boolean portrait = card.portrait() != null;
         if (portrait) {
@@ -167,7 +176,7 @@ public final class FramedTreeImage {
         g.setColor(TITLE_COLOR);
         centered(g, card.name(), x, width, y + zoomed(portrait ? 41 : 25, zoom));
         g.setFont(font(Font.PLAIN, 9, zoom));
-        g.setColor(new Color(card.deceased() ? 0xD8B6AC : 0xCBD6D9));
+        g.setColor(card.deceased() ? DETAIL_DECEASED : DETAIL_ALIVE);
         centered(g, card.deceased() ? card.status() : card.detail(), x, width, y + zoomed(portrait ? 51 : 39, zoom));
     }
 
@@ -191,7 +200,7 @@ public final class FramedTreeImage {
             xs[i] = (int) Math.round(centreX + Math.cos(angle) * radius);
             ys[i] = (int) Math.round(centreY + Math.sin(angle) * radius);
         }
-        g.setColor(new Color(0xFFC94A));
+        g.setColor(STAR);
         g.fillPolygon(xs, ys, 10);
     }
 

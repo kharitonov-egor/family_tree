@@ -20,6 +20,7 @@ import com.egakh.familytree.network.payloads.DiscoverPetsRequest;
 import com.egakh.familytree.network.payloads.WaypointResult;
 import com.egakh.familytree.network.payloads.RelativesResult;
 import com.egakh.familytree.network.payloads.BreedingRulesPayload;
+import com.egakh.familytree.network.payloads.FrameResult;
 import com.egakh.familytree.breeding.DataRules;
 import com.egakh.familytree.client.relatives.WorldRelatives;
 import com.egakh.familytree.client.integration.MapWaypoints;
@@ -96,7 +97,7 @@ public final class FamilyTreeClient {
         if (client.screen instanceof com.egakh.familytree.client.screen.ParentLinksScreen screen) screen.receive(packet);
     }
 
-    public static void receive(com.egakh.familytree.network.payloads.FrameResult packet) {
+    public static void receive(FrameResult packet) {
         Minecraft client = Minecraft.getInstance();
         if (client.screen instanceof FamilyTreeViewScreen tree) tree.receive(packet);
     }

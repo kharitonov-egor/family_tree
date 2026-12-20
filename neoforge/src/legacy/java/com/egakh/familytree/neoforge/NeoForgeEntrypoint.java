@@ -4,6 +4,7 @@ import com.egakh.familytree.FamilyTreeMod;
 import com.egakh.familytree.breeding.BreedingRuleLoader;
 import com.egakh.familytree.command.FamilyTreeCommand;
 import com.egakh.familytree.event.PetLifecycleListeners;
+import com.egakh.familytree.frame.FramedTrees;
 import com.egakh.familytree.interaction.LinkingTool;
 import com.egakh.familytree.network.FamilyTreePackets;
 import com.egakh.familytree.permissions.ServerPetAccess;
@@ -107,6 +108,6 @@ public final class NeoForgeEntrypoint {
                 FamilyTreePackets.appraise(packet, (ServerPlayer) context.player()));
         registrar.playToClient(FrameResult.TYPE, FrameResult.STREAM_CODEC, (packet, context) -> context.enqueueWork(() -> LegacyClientPackets.receive(packet)));
         registrar.playToServer(FrameTileRequest.TYPE, FrameTileRequest.STREAM_CODEC, (packet, context) ->
-                com.egakh.familytree.frame.FramedTrees.upload(packet, (ServerPlayer) context.player()));
+                FramedTrees.upload(packet, (ServerPlayer) context.player()));
     }
 }

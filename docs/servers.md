@@ -94,7 +94,7 @@ When a value can't be used, Family Tree uses the default, or the nearest allowed
 | `farmRecordLimit` | `5000` | 0 to 50000 | Unnamed animals other than pets the history keeps |
 | `autoPruneFarmRecords` | `false` | `true`, `false` | Back up, then delete the oldest deceased unnamed animals other than pets at the limit |
 | `framedTrees` | `true` | `true`, `false` | Whether players can make [framed family trees](#framed-family-trees). Default for `familytree.frame`. |
-| `framedTreeCost` | `true` | `true`, `false` | Whether a framed tree costs one empty map for each map of its picture. Creative players never pay. |
+| `framedTreeCost` | `true` | `true`, `false` | Whether a framed tree costs one empty map per tile in survival and adventure mode. Creative players never pay. |
 | `mapMarkers` | `false` | `true`, `false` | Whether BlueMap shows the pets of owners who ran `/familytree map on`. See [Web map markers](#web-map-markers). |
 | `mapMarkerSeconds` | `60` | 10 to 3600 | How often the web map markers move to the pets' latest positions |
 
@@ -141,9 +141,9 @@ The frames and maps are vanilla. Players without the mod see the tree, can hang 
 
 The player's client draws the picture, and the server can't check that it shows a family tree. That makes a framed tree as open as a sign or a banner, so the limits are yours:
 
-- `framedTrees=false` turns the button off, refuses uploads, and stops new trees from being hung. Trees already on a wall stay. Deny `familytree.frame` to single players or groups for the same effect.
+- `framedTrees=false` refuses uploads and stops new trees from being hung. Trees already on a wall stay. Deny `familytree.frame` to single players or groups for the same effect.
 - `frameCooldownMillis` spaces out a player's trees. A refused upload stores nothing.
-- `framedTreeCost` charges one empty map per map of the picture in survival and adventure mode.
+- `framedTreeCost` charges one empty map per tile on the wall in survival and adventure mode.
 - The server accepts only map colors the game has, at most 48 maps per tree, and one unfinished upload per player.
 
 Hanging a tree asks the same questions as placing an item frame on each block, so spawn protection and adventure mode stop it. A claim mod that only watches block and entity placement events doesn't see these frames. If your claims work that way, deny `familytree.frame` outside the groups you trust.

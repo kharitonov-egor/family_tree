@@ -5,6 +5,7 @@ import com.egakh.familytree.command.FamilyTreeCommand;
 import com.egakh.familytree.data.AnimalRecord;
 import com.egakh.familytree.data.FamilyTreeState;
 import com.egakh.familytree.event.PetLifecycleListeners;
+import com.egakh.familytree.frame.FramedTrees;
 import com.egakh.familytree.naming.PetRenaming;
 import com.egakh.familytree.network.payloads.*;
 import com.egakh.familytree.permissions.FamilyTreePermission;
@@ -257,7 +258,7 @@ public final class FamilyTreePackets {
     public static void disconnect(UUID player) {
         OPEN.remove(player); DISCOVERY.remove(player); LOCATE.remove(player); RENAME.remove(player); RELATIVES.remove(player);
         APPRAISAL.remove(player); MountAppraisals.forget(player);
-        com.egakh.familytree.frame.FramedTrees.disconnect(player);
+        FramedTrees.disconnect(player);
         ServerText.forget(player);
         BreedingRuleSync.forget(player);
     }
@@ -265,7 +266,7 @@ public final class FamilyTreePackets {
     public static void stop() {
         OPEN.clear(); DISCOVERY.clear(); LOCATE.clear(); RENAME.clear(); RELATIVES.clear(); SERVER_SCAN.clear();
         APPRAISAL.clear(); MountAppraisals.clear();
-        com.egakh.familytree.frame.FramedTrees.stop();
+        FramedTrees.stop();
         ServerText.clear();
         BreedingRuleSync.clear();
         com.egakh.familytree.breeding.BreedingRuleLoader.stop();

@@ -63,29 +63,29 @@ public final class FramedTreeItems {
     /** The carried item is named after the tree. Tiles stay unnamed, so a wall of them shows no name tags. */
     public static ItemStack stack(FrameData data, String language) {
         ItemStack stack = new ItemStack(Items.FILLED_MAP);
+        MutableComponent title = data.title().isEmpty() ? ServerText.tr(language, "familytree.frame.item.name")
+                : Component.literal(data.title());
         List<Component> lore = new ArrayList<>();
         if (data.kit()) {
             lore.add(line(ServerText.tr(language, "familytree.frame.item.size", data.columns(), data.rows())));
             lore.add(line(ServerText.tr(language, "familytree.frame.item.hint")));
         } else {
-            lore.add(line(Component.literal(data.title())));
+            lore.add(line(title.copy()));
             lore.add(line(ServerText.tr(language, "familytree.frame.item.part", data.index() + 1, data.maps().length)));
         }
-        Component name = data.title().isEmpty() ? ServerText.tr(language, "familytree.frame.item.name")
-                : Component.literal(data.title());
-        name = name.copy().withStyle(style -> style.withItalic(false).withColor(ChatFormatting.GOLD));
+        Component name = data.kit() ? title.copy().withStyle(style -> style.withItalic(false).withColor(ChatFormatting.GOLD)) : null;
         //? if >=1.21 {
         stack.set(DataComponents.MAP_ID, new MapId(data.map()));
         CompoundTag tag = new CompoundTag();
         tag.putString(DATA_KEY, data.encode());
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-        if (data.kit()) stack.set(DataComponents.CUSTOM_NAME, name);
+        if (name != null) stack.set(DataComponents.CUSTOM_NAME, name);
         stack.set(DataComponents.LORE, new ItemLore(lore));
         //?} else {
         /*CompoundTag tag = stack.getOrCreateTag();
         tag.putInt("map", data.map());
         tag.putString(DATA_KEY, data.encode());
-        if (data.kit()) stack.setHoverName(name);
+        if (name != null) stack.setHoverName(name);
         ListTag lines = new ListTag();
         for (Component text : lore) lines.add(StringTag.valueOf(Component.Serializer.toJson(text)));
         stack.getOrCreateTagElement("display").put("Lore", lines);

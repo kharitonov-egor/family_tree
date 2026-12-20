@@ -106,8 +106,7 @@ public final class FramedTrees {
         Direction right = face.getCounterClockWise();
         List<ItemFrame> frames = new ArrayList<>();
         for (int index = 0; index < data.maps().length; index++) {
-            BlockPos pos = clicked.relative(right, FrameGrid.right(data.columns(), index))
-                    .above(FrameGrid.up(data.columns(), data.rows(), index));
+            BlockPos pos = tilePos(clicked, right, data, index);
             ItemFrame frame = new ItemFrame(level, pos, face);
             if (!allowed.test(pos) || !frame.survives()) return List.of();
             frames.add(frame);
@@ -135,8 +134,7 @@ public final class FramedTrees {
                 .below(FrameGrid.up(data.columns(), data.rows(), data.index()));
         for (int index = 0; index < data.maps().length; index++) {
             if (index == data.index()) continue;
-            BlockPos pos = clicked.relative(right, FrameGrid.right(data.columns(), index))
-                    .above(FrameGrid.up(data.columns(), data.rows(), index));
+            BlockPos pos = tilePos(clicked, right, data, index);
             AABB block = new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1);
             for (ItemFrame other : level.getEntitiesOfClass(ItemFrame.class, block)) {
                 FrameData tile = other.getPos().equals(pos) && other.getDirection() == face ? tile(other) : null;
@@ -155,6 +153,11 @@ public final class FramedTrees {
     /** A right click turns the item in a frame, which would turn one tile of the picture. */
     public static boolean holdsTile(ItemFrame frame) {
         return tile(frame) != null;
+    }
+
+    private static BlockPos tilePos(BlockPos anchor, Direction right, FrameData data, int index) {
+        return anchor.relative(right, FrameGrid.right(data.columns(), index))
+                .above(FrameGrid.up(data.columns(), data.rows(), index));
     }
 
     private static FrameData tile(ItemFrame frame) {

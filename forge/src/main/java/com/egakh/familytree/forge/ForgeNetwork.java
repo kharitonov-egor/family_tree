@@ -1,5 +1,6 @@
 package com.egakh.familytree.forge;
 
+import com.egakh.familytree.frame.FramedTrees;
 import com.egakh.familytree.network.FamilyTreePackets;
 import com.egakh.familytree.network.backport.CustomPacketPayload;
 import com.egakh.familytree.network.backport.PayloadCodecs;
@@ -45,7 +46,7 @@ final class ForgeNetwork {
         serverbound(WaypointRequest.TYPE, WaypointRequest.STREAM_CODEC, FamilyTreePackets::waypoint);
         serverbound(RelativesRequest.TYPE, RelativesRequest.STREAM_CODEC, FamilyTreePackets::relatives);
         serverbound(AppraisalRequest.TYPE, AppraisalRequest.STREAM_CODEC, FamilyTreePackets::appraise);
-        serverbound(FrameTileRequest.TYPE, FrameTileRequest.STREAM_CODEC, com.egakh.familytree.frame.FramedTrees::upload);
+        serverbound(FrameTileRequest.TYPE, FrameTileRequest.STREAM_CODEC, FramedTrees::upload);
     }
 
     static boolean present(CustomPacketPayload.Type<?> type, Connection connection) {

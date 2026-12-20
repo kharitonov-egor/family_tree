@@ -188,11 +188,11 @@ Exports include pet names, generations, variants, horse stats, portraits, and li
 
 ## Hang a family tree on a wall
 
-Click **Frame** in a tree to get it as an item, a map that shows the whole picture. Use the item on a wall and the tree hangs there as a grid of maps in item frames, one block per map. A pet with its parents takes 2 by 2 blocks, three generations about 4 by 3. The item's tooltip gives the size, and the wall needs that much free space above and around the block you click, which holds the bottom row's middle map.
+Click **Frame** in a tree to turn it into a map item that shows the whole picture. Use the item on a wall and the tree hangs there as a grid of maps in item frames, one block per map. A pet with its parents takes 2 by 2 blocks, and three generations take about 4 by 3. The item's tooltip gives the size, and the wall needs that much free space above and around the block you click, which holds the bottom row's middle map.
 
-In survival a framed tree costs one empty map for each map of its picture. Punch any part to take the whole tree down as one item again. Everyone on the server sees it, with or without the mod, and it stays in the world like any other map.
+In survival, a framed tree costs one empty map per tile on the wall. Punch any part to take the whole tree down as one item again. Everyone on the server sees it, with or without the mod, and it stays in the world like any other map.
 
-The picture is the export's layout drawn for maps: a portrait, the name, and one line of detail on each card, without horse stats, player names, or coordinates. A framed tree holds at most 8 by 6 maps, so hide branches of a large family first. **Frame** needs Family Tree 1.6.0 on the server and shows only there. Servers that run the Paper or Spigot plugin can't make framed trees yet.
+The picture is the export's layout drawn for maps: a portrait, the name, and one line of detail on each card, without horse stats, player names, or coordinates. A framed tree can be at most 8 by 6 maps, so hide branches of a large family first. **Frame** needs Family Tree 1.6.0 or newer on the server and stays hidden otherwise. Servers that run the Paper or Spigot plugin can't make framed trees yet.
 
 ![A wolf family's tree hanging on a wall as twelve maps](docs/framed-family-tree.webp)
 

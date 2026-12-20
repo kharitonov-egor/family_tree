@@ -36,7 +36,7 @@ public record ServerSettings(ViewPolicy viewPolicy, int operatorLevel, OwnerActi
         public static final int MAX_SECONDS = 3_600;
     }
 
-    /** Family trees on maps for a wall. {@code cost} takes one empty map a tile from players in survival. */
+    /** Family trees on maps for a wall. {@code cost} takes one empty map per tile in survival and adventure mode. */
     public record FramedTrees(boolean enabled, boolean cost) {
         public static final FramedTrees DEFAULT = new FramedTrees(true, true);
     }
@@ -185,7 +185,7 @@ public record ServerSettings(ViewPolicy viewPolicy, int operatorLevel, OwnerActi
                     "Mount stats use their own cooldown of the same length."),
                     "0 to " + MAX_COOLDOWN, s -> Integer.toString(s.cooldowns.relatives())),
             new Setting(COOLDOWNS, "frameCooldownMillis", List.of(
-                    "Per player: making a framed family tree. Every one adds a map for each tile and one for the item."),
+                    "Per player: making a framed family tree. Each tree saves one map per tile plus one for the item."),
                     "0 to " + MAX_COOLDOWN, s -> Integer.toString(s.cooldowns.frame())),
             new Setting(STICK, "linkingStick", List.of(
                     "Whether a stick renamed to linkingStickName links parents and adds animals when players click them.",
@@ -262,7 +262,7 @@ public record ServerSettings(ViewPolicy viewPolicy, int operatorLevel, OwnerActi
                     "The Paper and Spigot plugin doesn't make framed trees yet."),
                     BOOLEAN, s -> Boolean.toString(s.framedTrees.enabled())),
             new Setting(FRAMES, "framedTreeCost", List.of(
-                    "Whether a framed tree takes one empty map for each of its maps from a player in survival.",
+                    "Whether a framed tree costs one empty map per tile in survival and adventure mode.",
                     "Creative players never pay."),
                     BOOLEAN, s -> Boolean.toString(s.framedTrees.cost())));
 
