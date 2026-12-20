@@ -6,6 +6,7 @@ import com.egakh.familytree.util.AnimalCategory;
 import com.egakh.familytree.util.DeathMessages;
 import com.egakh.familytree.util.PetNames;
 import com.egakh.familytree.util.VariantText;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
 
@@ -219,7 +220,7 @@ final class TreeCard {
             List<HorseStatsText.Segment> stats = HorseStatsText.card(record, lookup);
             if (!stats.isEmpty()) sources.add(new Source(Kind.STATS, null, List.copyOf(stats), false));
         }
-        Component variant = VariantText.label(record);
+        Component variant = VariantText.shownLabel(record);
         if (variant != null) sources.add(new Source(Kind.VARIANT, variant.getString(), List.of(), VariantText.rare(record)));
         String owner = ownerLine(record);
         if (!owner.isEmpty()) sources.add(Source.text(Kind.OWNER, owner));
@@ -232,8 +233,11 @@ final class TreeCard {
         return sources;
     }
 
+    /** Empty for the viewer's own animals, so the line only appears where it tells the player something. */
     static String ownerLine(AnimalRecord record) {
         if (record.ownerName() == null || record.ownerName().isBlank()) return "";
+        var player = Minecraft.getInstance() == null ? null : Minecraft.getInstance().player;
+        if (player != null && player.getUUID().equals(record.ownerId())) return "";
         boolean pet = PetFaceRenderer.category(record.speciesId()) == AnimalCategory.PETS;
         return Component.translatable(pet ? "familytree.owner.tamed_by" : "familytree.owner.owner",
                 PetNames.isolate(record.ownerName())).getString();

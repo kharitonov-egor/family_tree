@@ -1,5 +1,6 @@
 package com.egakh.familytree.client.screen;
 
+import com.egakh.familytree.client.keybind.FamilyTreeKeybinds;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -22,6 +23,8 @@ public abstract class FamilyTreeScreen extends Screen {
     protected boolean onKeyPress(int key) { return false; }
     /** Whether Shift was held for the click that {@link #onMouseClick} is handling. */
     protected boolean shiftClick;
+    /** Whether the key that {@link #onKeyPress} is handling is bound to opening Family Tree. */
+    protected boolean openTreeKey;
 
     // Minecraft 26.3 numbers mouse buttons from 1 as SDL does; older versions number them from 0.
     protected static boolean isLeftButton(int button) { return button == InputConstants.MOUSE_BUTTON_LEFT; }
@@ -100,6 +103,7 @@ public abstract class FamilyTreeScreen extends Screen {
         return onMouseDrag(event.x(), event.y(), event.button(), dx, dy) || super.mouseDragged(event, dx, dy);
     }
     @Override public boolean keyPressed(KeyEvent event) {
+        openTreeKey = FamilyTreeKeybinds.OPEN_TREE.matches(event);
         return onKeyPress(event.key()) || super.keyPressed(event);
     }
     //?} else {
@@ -123,6 +127,7 @@ public abstract class FamilyTreeScreen extends Screen {
         return onMouseDrag(x, y, button, dx, dy) || super.mouseDragged(x, y, button, dx, dy);
     }
     @Override public boolean keyPressed(int key, int scanCode, int modifiers) {
+        openTreeKey = FamilyTreeKeybinds.OPEN_TREE.matches(key, scanCode);
         return onKeyPress(key) || super.keyPressed(key, scanCode, modifiers);
     }
     *///?}

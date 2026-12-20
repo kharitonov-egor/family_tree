@@ -43,6 +43,7 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
     private Button filterAll;
     private Button filterAlive;
     private Button filterDeceased;
+    private Button statusButton;
     private Button discoverButton;
     private Button plannerButton;
     private boolean viewingAll = true;
@@ -76,7 +77,16 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
     private static final int GUIDE_TEXT = 0xFFFFD27A;
     private static final int PILL_EXAMPLE = 0xFFB07A1E;
     private static final int CARD_BG_EXAMPLE = 0x99302814;
+    private static final int SPECIES_LABEL = 0xFFAAB1BB;
+    private static final int NAV_DIVIDER = 0x40FFFFFF;
+    private static final int TAB_MARK = 0xFFFFD24A;
+    private static final int HINT_COLOR = 0xFF808080;
     private int listTop = 84;
+    private HeaderFlow.Slot speciesLabelSlot;
+    private HeaderFlow.Slot currentTabSlot;
+    private int navTop = -1;
+    private boolean titleCentered;
+    private boolean searchHadFocus;
     private int speciesOffset;
     private int discoveryTicks;
     private boolean loadingFailed;
@@ -153,7 +163,18 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
 
     Component scopeLabel() { return scopeLabel(viewingAll); }
 
-    boolean scopeAvailable() { return snapshot != null && snapshot.mayViewAll(); }
+    /**
+     * In singleplayer with nobody else's animals the toggle changes nothing, so it stays hidden. It stays while Mine is
+     * chosen, since a Mine snapshot never holds the other owners' animals that would bring it back.
+     */
+    boolean scopeAvailable() {
+        if (snapshot == null || !snapshot.mayViewAll()) return false;
+        if (!viewingAll || this.minecraft == null || this.minecraft.player == null) return true;
+        var server = this.minecraft.getSingleplayerServer();
+        if (server == null || server.isPublished()) return true;
+        UUID viewer = this.minecraft.player.getUUID();
+        return snapshot.records().stream().anyMatch(record -> record.ownerId() != null && !viewer.equals(record.ownerId()));
+    }
 
     Component sortLabel() { return sortLabel(sort); }
 
@@ -168,8 +189,11 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
                 && snapshot.records().stream().anyMatch(HorseStatsText::has);
     }
 
+    /** Newer games move keyboard focus to the first widget after rebuilding, so the search box takes it back after. */
     private void relayout() {
+        searchHadFocus = search != null && search.isFocused();
         rebuildWidgets();
+        if (searchHadFocus && search != null) setFocused(search);
     }
 
     @Override
@@ -184,12 +208,13 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
                 Component.translatable("familytree.screen.filter.alive"), Component.translatable("familytree.screen.filter.deceased")};
         boolean sortShown = sortAvailable();
         if (!sortShown) sort = 0;
-        boolean scopeShown = snapshot != null && snapshot.mayViewAll();
+        boolean scopeShown = scopeAvailable();
         Component settingsLabel = Component.translatable("familytree.screen.settings");
         Component helpLabel = Component.translatable("familytree.help.button");
         Component refreshLabel = Component.translatable("familytree.refresh");
-        Component feedbackLabel = Component.translatable("familytree.feedback.button");
         Component moreLabel = Component.translatable("familytree.screen.more");
+        Component speciesLabel = Component.translatable("familytree.screen.species_trees");
+        Component plannerLabel = Component.translatable("familytree.planner.title");
         List<Component> tabLabels = tabs.stream().<Component>map(tab -> Component.translatable(
                 "familytree.screen.category." + (tab == null ? "all" : tab.key()))).toList();
 
@@ -197,52 +222,57 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
         if (sortShown) for (int i = 0; i < SORTS.length; i++) sortWidth = Math.max(sortWidth, labelWidth(sortLabel(i), 60));
         int[] filterWidths = new int[filterLabels.length];
         for (int i = 0; i < filterLabels.length; i++) filterWidths[i] = labelWidth(filterLabels[i], 36);
+        int statusWidth = 0;
+        for (Filter option : Filter.values()) statusWidth = Math.max(statusWidth, labelWidth(statusLabel(option), 60));
         int[] tabWidths = tabLabels.stream().mapToInt(label -> labelWidth(label, 40)).toArray();
         int tabCycleWidth = tabLabels.stream().mapToInt(label -> labelWidth(cycleLabel(label), 40)).max().orElse(0);
         int[] speciesWidths = species.stream().mapToInt(entry -> labelWidth(entry.getValue(), 40)).toArray();
-        BrowserLayout.Plan plan = BrowserLayout.plan(new BrowserLayout.Widths(labelWidth(discoverLabel, 60), filterWidths,
-                sortWidth, scopeShown ? Math.max(labelWidth(scopeLabel(true), 60), labelWidth(scopeLabel(false), 60)) : 0,
-                labelWidth(settingsLabel, 40), labelWidth(helpLabel, 40), labelWidth(refreshLabel, 40),
-                labelWidth(feedbackLabel, 40), labelWidth(moreLabel, 40), tabWidths, tabCycleWidth, speciesWidths), this.width, this.height);
+        // Every tab's species size the header, so switching tabs never moves the buttons.
+        int[] layoutSpecies = collectSpecies(snapshot == null ? List.of() : snapshot.records()).values().stream()
+                .mapToInt(label -> labelWidth(label, 40)).toArray();
+        int plannerWidth = Math.min(this.width / 2, labelWidth(plannerLabel, 80));
+        BrowserLayout.Plan plan = BrowserLayout.plan(new BrowserLayout.Widths(this.font.width(this.title), plannerWidth,
+                labelWidth(discoverLabel, 60), filterWidths, statusWidth, sortWidth,
+                scopeShown ? Math.max(labelWidth(scopeLabel(true), 60), labelWidth(scopeLabel(false), 60)) : 0,
+                labelWidth(settingsLabel, 40), labelWidth(helpLabel, 40), labelWidth(refreshLabel, 40), labelWidth(moreLabel, 40),
+                tabWidths, tabCycleWidth, this.font.width(speciesLabel), layoutSpecies), this.width, this.height);
         listTop = plan.listTop();
+        titleCentered = !plan.titleSlots().isEmpty();
 
         HeaderFlow.Slot slot = plan.slot("search");
+        boolean searchFocused = searchHadFocus || (search != null && search.isFocused());
         String previousSearch = search == null ? "" : search.getValue();
         this.search = new EditBox(this.font, slot.x(), slot.y(), slot.width(), 18,
                 Component.translatable("familytree.screen.search"));
         this.search.setMaxLength(64);
         this.search.setValue(previousSearch);
         this.search.setResponder(s -> { scroll = 0; recompute(); });
-        this.search.setHint(Component.translatable("familytree.screen.search"));
         this.addRenderableWidget(this.search);
-        this.setInitialFocus(this.search);
+        if (searchFocused) this.setInitialFocus(this.search);
 
-        discoverButton = addAt(plan, "discover", discoverLabel, button -> {
-            button.active = false;
-            discoveryTicks = 200;
-            discoveryBaseline = new HashSet<>();
-            if (snapshot != null) for (AnimalRecord record : snapshot.records()) discoveryBaseline.add(record.id());
-            showStatus(Component.translatable("familytree.discover.searching"), STATUS_INFO);
-            FamilyTreeClient.discover(viewingAll);
-        });
-        discoverButton.active = discoveryTicks == 0 && ClientTransport.canSend(DiscoverPetsRequest.TYPE);
+        discoverButton = plan.slot("discover") == null ? null : addAt(plan, "discover", discoverLabel, button -> discover());
+        if (discoverButton != null) discoverButton.active = discoveryAvailable();
 
-        filterAll = addAt(plan, "filter0", filterLabels[0], b -> chooseFilter(Filter.ALL));
-        filterAlive = addAt(plan, "filter1", filterLabels[1], b -> chooseFilter(Filter.ALIVE));
-        filterDeceased = addAt(plan, "filter2", filterLabels[2], b -> chooseFilter(Filter.DECEASED));
-        if (sortShown && !plan.sortAndScopeInMore()) addAt(plan, "sort", sortLabel(sort), button -> {
+        filterAll = filterAlive = filterDeceased = statusButton = null;
+        if (plan.statusCycle()) {
+            statusButton = addAt(plan, "status", statusLabel(filter), b -> chooseFilter(Filter.values()[(filter.ordinal() + 1) % Filter.values().length]));
+        } else {
+            filterAll = addAt(plan, "filter0", filterLabels[0], b -> chooseFilter(Filter.ALL));
+            filterAlive = addAt(plan, "filter1", filterLabels[1], b -> chooseFilter(Filter.ALIVE));
+            filterDeceased = addAt(plan, "filter2", filterLabels[2], b -> chooseFilter(Filter.DECEASED));
+        }
+        if (sortShown && plan.slot("sort") != null) addAt(plan, "sort", sortLabel(sort), button -> {
             cycleSort();
             button.setMessage(sortLabel());
         });
-        if (scopeShown && !plan.sortAndScopeInMore()) addAt(plan, "scope", scopeLabel(viewingAll), b -> toggleScope());
-        if (plan.collapsed()) {
-            addAt(plan, "more", moreLabel, b -> minecraft.setScreen(new BrowserMoreScreen(this, plan.sortAndScopeInMore())));
-        } else {
+        if (scopeShown && plan.slot("scope") != null) addAt(plan, "scope", scopeLabel(viewingAll), b -> toggleScope());
+        if (plan.collapsed()) addAt(plan, "more", moreLabel, b -> minecraft.setScreen(new BrowserMoreScreen(this, plan.inMore())));
+        if (plan.slot("settings") != null) {
             addAt(plan, "settings", settingsLabel, b -> openSettings());
             addAt(plan, "help", helpLabel, b -> openHelp());
             addAt(plan, "refresh", refreshLabel, b -> refresh());
-            addAt(plan, "feedback", feedbackLabel, b -> openFeedback());
         }
+        currentTabSlot = null;
         if (plan.tabCycle()) {
             int current = Math.max(0, tabs.indexOf(category));
             AnimalCategory next = tabs.get((current + 1) % tabs.size());
@@ -251,18 +281,41 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
             for (int i = 0; i < tabs.size(); i++) {
                 AnimalCategory tab = tabs.get(i);
                 addAt(plan, "tab" + i, tabLabels.get(i), b -> chooseCategory(tab)).active = tab != category;
+                if (tab == category) currentTabSlot = plan.slot("tab" + i);
             }
         }
+        speciesLabelSlot = plan.slot("speciesLabel");
+        HeaderFlow.Slot firstTab = plan.slot(plan.tabCycle() ? "tabs" : "tab0");
+        navTop = firstTab != null ? firstTab.y() : speciesLabelSlot != null ? speciesLabelSlot.y() : -1;
         HeaderFlow.Slot strip = plan.slot("species");
         if (strip != null) addSpeciesStrip(strip, species, speciesWidths);
 
-        Component plannerLabel = Component.translatable("familytree.planner.title");
-        int plannerWidth = Math.min(this.width / 2, labelWidth(plannerLabel, 80));
         plannerButton = addRenderableWidget(Button.builder(plannerLabel, button -> {
             if (snapshot != null) minecraft.setScreen(new BreedingPlannerScreen(this, snapshot, null, null));
-        }).bounds(this.width - 16 - plannerWidth, 8, plannerWidth, 18).build());
+        }).bounds(this.width - 16 - plannerWidth, BrowserLayout.TITLE_Y, plannerWidth, 18).build());
         plannerButton.active = snapshot != null;
         recompute();
+    }
+
+    boolean discoveryAvailable() {
+        return discoveryTicks == 0 && ClientTransport.canSend(DiscoverPetsRequest.TYPE);
+    }
+
+    void discover() {
+        if (discoverButton != null) discoverButton.active = false;
+        discoveryTicks = 200;
+        discoveryBaseline = new HashSet<>();
+        if (snapshot != null) for (AnimalRecord record : snapshot.records()) discoveryBaseline.add(record.id());
+        showStatus(Component.translatable("familytree.discover.searching"), STATUS_INFO);
+        FamilyTreeClient.discover(viewingAll);
+    }
+
+    private static Component statusLabel(Filter option) {
+        return Component.translatable("familytree.screen.status_filter", Component.translatable(switch (option) {
+            case ALL -> "familytree.screen.filter.all";
+            case ALIVE -> "familytree.screen.filter.alive";
+            case DECEASED -> "familytree.screen.filter.deceased";
+        }));
     }
 
     /** On the smallest screens one button stands for the tabs and moves to the next tab on each press. */
@@ -302,8 +355,6 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
     private void openSettings() { minecraft.setScreen(new FamilyTreeSettingsScreen(this)); }
 
     private void openHelp() { minecraft.setScreen(new FamilyTreeHelpScreen(this)); }
-
-    private void openFeedback() { minecraft.setScreen(new FeedbackScreen(this)); }
 
     void refresh() {
         discoveryBaseline = null;
@@ -345,6 +396,7 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
             filterAlive.active = filter != Filter.ALIVE;
             filterDeceased.active = filter != Filter.DECEASED;
         }
+        if (statusButton != null) statusButton.setMessage(statusLabel(filter));
         Comparator<AnimalRecord> byName = Comparator.comparing(AnimalRecord::name, String.CASE_INSENSITIVE_ORDER);
         Stat stat = SORTS[sort];
         filtered.sort(stat == null ? byName : Comparator.comparing((AnimalRecord pet) -> stat.value(pet.horseStats()),
@@ -364,10 +416,21 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
                 && Onboarding.suggestAddParents(snapshot.records(), editable) && filtered.stream().anyMatch(editable);
         if (this.font == null) return;
         int width = this.width - 64;
-        if (filtered.isEmpty()) leadLines.addAll(wrap(Component.translatable(snapshot.records().isEmpty()
-                ? "familytree.screen.empty" : "familytree.screen.no_matches"), width));
+        if (filtered.isEmpty()) leadLines.addAll(wrap(snapshot.records().isEmpty()
+                ? Component.translatable("familytree.screen.empty") : noMatches(query), width));
         guideFrom = leadLines.size();
         if (guideShown) leadLines.addAll(wrap(Component.translatable("familytree.onboarding.parents"), width));
+    }
+
+    /** Names the filters actually in effect, so the advice fits the tab, the status filter, and the search. */
+    private Component noMatches(String query) {
+        String status = switch (filter) {
+            case ALL -> "";
+            case ALIVE -> ".alive";
+            case DECEASED -> ".deceased";
+        };
+        if (!query.isEmpty()) return Component.translatable("familytree.screen.no_matches.search" + status, search.getValue().trim());
+        return Component.translatable(filter == Filter.ALL ? "familytree.screen.no_matches.tab" : "familytree.screen.no_matches" + status);
     }
 
     private int leadHeight() {
@@ -375,7 +438,7 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
     }
 
     private static boolean matches(AnimalRecord r, String query) {
-        Component variant = VariantText.label(r);
+        Component variant = VariantText.shownLabel(r);
         String hay = (r.name() + " " + r.speciesId() + " " + speciesName(r.speciesId()).getString()
                 + (variant == null ? "" : " " + variant.getString())).toLowerCase(Locale.ROOT);
         return hay.contains(query);
@@ -410,8 +473,11 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float delta) {
+        searchHadFocus = search != null && search.isFocused();
         super.extractRenderState(gfx, mouseX, mouseY, delta);
         drawTitle(gfx);
+        drawNavigation(gfx);
+        drawSearchHint(gfx);
 
         int listBottom = this.height - 16;
         int listLeft = 16;
@@ -468,11 +534,42 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
     private void drawTitle(GuiGraphicsExtractor gfx) {
         int right = plannerButton == null ? this.width - 16 : plannerButton.getX() - 8;
         int titleWidth = this.font.width(this.title);
-        if ((this.width + titleWidth) / 2 <= right) {
+        if (titleCentered || (this.width + titleWidth) / 2 <= right) {
             gfx.centeredText(this.font, this.title, this.width / 2, 13, 0xFFFFFFFF);
         } else {
             gfx.text(this.font, trimToWidth(this.title.getString(), right - 16), 16, 13, 0xFFFFFFFF);
         }
+    }
+
+    /**
+     * A divider sets the tabs and species trees apart from the search and filter buttons, a mark under the chosen tab
+     * tells it from a disabled button, and a label says the species buttons open trees.
+     */
+    private void drawNavigation(GuiGraphicsExtractor gfx) {
+        if (navTop < 0) return;
+        gfx.fill(16, navTop - 3, this.width - 16, navTop - 2, NAV_DIVIDER);
+        if (currentTabSlot != null)
+            gfx.fill(currentTabSlot.x() + 2, currentTabSlot.y() + 19, currentTabSlot.x() + currentTabSlot.width() - 2,
+                    currentTabSlot.y() + 21, TAB_MARK);
+        if (speciesLabelSlot != null)
+            gfx.text(this.font, Component.translatable("familytree.screen.species_trees"), speciesLabelSlot.x(),
+                    speciesLabelSlot.y() + 5, SPECIES_LABEL);
+    }
+
+    /** The game's own hint hides once the box has focus and isn't trimmed to it; this one stays until the player types. */
+    private void drawSearchHint(GuiGraphicsExtractor gfx) {
+        if (search == null || !search.getValue().isEmpty()) return;
+        int cursor = search.isFocused() ? this.font.width("_") : 0;
+        String hint = trimToWidth(Component.translatable("familytree.screen.search").getString(), search.getWidth() - 8 - cursor);
+        gfx.text(this.font, hint, search.getX() + 4 + cursor, search.getY() + 5, HINT_COLOR);
+    }
+
+    /** The key that opens Family Tree closes it too, unless the player is typing a search. */
+    @Override
+    protected boolean onKeyPress(int key) {
+        if (!openTreeKey || (search != null && search.isFocused())) return false;
+        onClose();
+        return true;
     }
 
     private void drawStatus(GuiGraphicsExtractor gfx) {
@@ -659,8 +756,7 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
 
         gfx.text(this.font, Component.literal(trimToWidth(r.name(), Math.max(10, pillX - 8 - textLeft))),
                 textLeft, top + 9, deceased ? TEXT_PRIMARY_DIM : TEXT_PRIMARY);
-        gfx.text(this.font, Component.literal(trimToWidth(buildSubtitle(r), Math.max(10, subtitleRight - 8 - textLeft))),
-                textLeft, top + 22, TEXT_SECONDARY);
+        drawSubtitle(gfx, trimToWidth(buildSubtitle(r), Math.max(10, subtitleRight - 8 - textLeft)), textLeft, top + 22);
     }
 
     /** Marked Example in its pill, its colors, and its text, so nobody takes it for one of their own animals. */
@@ -726,9 +822,21 @@ public class FamilyTreeBrowserScreen extends FamilyTreeScreen {
         return trimmed.substring(0, 1).toUpperCase(Locale.ROOT);
     }
 
+    /** The rare marker in gold, as on tree cards, and the rest in the subtitle color. */
+    private void drawSubtitle(GuiGraphicsExtractor gfx, String text, int x, int y) {
+        int star = text.indexOf(VariantText.RARE_MARKER);
+        String before = star < 0 ? text : text.substring(0, star);
+        gfx.text(this.font, Component.literal(before), x, y, TEXT_SECONDARY);
+        if (star < 0) return;
+        x += this.font.width(before);
+        gfx.text(this.font, Component.literal(VariantText.RARE_MARKER), x, y, VariantText.RARE_COLOR);
+        gfx.text(this.font, Component.literal(text.substring(star + VariantText.RARE_MARKER.length())),
+                x + this.font.width(VariantText.RARE_MARKER), y, TEXT_SECONDARY);
+    }
+
     private String buildSubtitle(AnimalRecord r) {
         String subtitle = speciesName(r.speciesId()).getString();
-        Component variant = VariantText.label(r);
+        Component variant = VariantText.shownLabel(r);
         if (variant != null) subtitle += "  ·  " + variant.getString() + (VariantText.rare(r) ? " " + VariantText.RARE_MARKER : "");
         if (FamilyTreeClientSettings.showHorseStats() && HorseStatsText.has(r)) {
             for (HorseStatsText.Segment segment : HorseStatsText.card(r, id -> null)) subtitle += "  ·  " + segment.text();

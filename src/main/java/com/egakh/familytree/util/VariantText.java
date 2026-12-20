@@ -46,6 +46,26 @@ public final class VariantText {
         return pet == null ? null : label(pet.speciesId(), pet.variantId());
     }
 
+    /**
+     * The label screens show beside a portrait: {@link #label(AnimalRecord)}, plus a vanilla horse's coat, which a small
+     * portrait shows less clearly than a cat's or a wolf's. Text read without a portrait, such as {@code /familytree info},
+     * keeps using {@link #label(AnimalRecord)}.
+     */
+    public static MutableComponent shownLabel(AnimalRecord pet) {
+        MutableComponent label = label(pet);
+        if (label != null || pet == null || !VariantRules.HORSE.equals(pet.speciesId())) return label;
+        String coat = VariantRules.horseCoat(pet.variantId());
+        return coat == null ? null : horseCoat(coat);
+    }
+
+    /** The details panel's line for {@link #shownLabel(AnimalRecord)}: "Coat: Creamy" for a horse, otherwise {@link #line}. */
+    public static MutableComponent shownLine(AnimalRecord pet) {
+        MutableComponent line = line(pet);
+        if (line != null) return line;
+        MutableComponent coat = shownLabel(pet);
+        return coat == null ? null : Component.translatable("familytree.variant.coat_line", coat);
+    }
+
     /** A labeled line such as "Variant: Pink wool", or just "Variant 2" when the label already says Variant. */
     public static MutableComponent line(AnimalRecord pet) {
         MutableComponent label = label(pet);

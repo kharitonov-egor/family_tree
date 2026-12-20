@@ -63,8 +63,13 @@ public class FamilyTreeSettingsScreen extends FamilyTreeScreen {
             y += ROW;
         }
 
+        int half = (buttonWidth - 4) / 2;
         this.addRenderableWidget(Button.builder(Component.translatable("familytree.screen.back"), button -> onClose())
-                .bounds(left, y + 4, buttonWidth, 20)
+                .bounds(left, y + 4, half, 20)
+                .build());
+        this.addRenderableWidget(Button.builder(Component.translatable("familytree.feedback.button"),
+                        button -> this.minecraft.setScreen(new FeedbackScreen(this)))
+                .bounds(left + buttonWidth - half, y + 4, half, 20)
                 .build());
     }
 
