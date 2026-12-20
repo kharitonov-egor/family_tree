@@ -85,6 +85,52 @@ class TreeNavigationTest {
     }
 
     @Test
+    void fitNarrowsTheMarginBeforeGivingUpTheRoomItWasGiven() {
+        pet(null, null);
+        TreeLayout.Result tree = forest();
+        tree.minX = 0;
+        tree.maxX = 100;
+        tree.minY = 0;
+        tree.maxY = 400;
+        TreeViewport camera = new TreeViewport();
+
+        assertTrue(camera.fit(tree, tree.nodes.get(0), 0, 400, 0, 111), "Fit zoomed to " + camera.zoom);
+        assertEquals((111 - 2 * TreeViewport.MIN_PADDING) / 400.0, camera.zoom, 0.0001);
+    }
+
+    @Test
+    void aNarrowedMarginStillLeavesRoomForTheOlderGenerationsMarker() {
+        UUID line = pet(null, null);
+        for (int generation = 2; generation <= 25; generation++) line = pet(line, pet(null, null));
+        TreeLayout.Result tree = TreeLayout.layout(line, records, children);
+        int bottom = (int) Math.ceil(TreeViewport.MIN_FIT_ZOOM * (tree.maxY - tree.minY)) + TreeViewport.MARKER_ROOM
+                + TreeViewport.MIN_PADDING;
+        assertTrue(bottom / 12 > TreeViewport.MARKER_ROOM, "The usual margin must be wider than the marker for this case");
+        TreeViewport camera = new TreeViewport();
+
+        assertTrue(camera.fit(tree, null, 0, 2000, 0, bottom), "Fit zoomed to " + camera.zoom);
+        assertTrue(tree.minY * camera.zoom + camera.panY >= TreeViewport.MARKER_ROOM - 0.001,
+                "The top card sits " + (tree.minY * camera.zoom + camera.panY) + " pixels down");
+    }
+
+    @Test
+    void aNarrowedMarginStillLeavesRoomForTheYoungerGenerationsMarker() {
+        UUID founder = pet(null, null);
+        UUID line = founder;
+        for (int generation = 2; generation <= 25; generation++) line = pet(line, pet(null, null));
+        TreeLayout.Result tree = TreeLayout.layout(founder, records, children);
+        int bottom = (int) Math.ceil(TreeViewport.MIN_FIT_ZOOM * (tree.maxY - tree.minY)) + TreeViewport.MARKER_ROOM
+                + TreeViewport.MIN_PADDING;
+        TreeViewport camera = new TreeViewport();
+
+        assertTrue(camera.fit(tree, null, 0, 2000, 0, bottom), "Fit zoomed to " + camera.zoom);
+        double lowest = tree.nodes.stream().mapToDouble(node -> node.y).max().orElseThrow();
+        double cardBottom = lowest * camera.zoom + camera.panY + Math.ceil(tree.cardHeight * camera.zoom);
+        assertTrue(cardBottom + TreeViewport.MARKER_ROOM - 1 <= bottom + 0.001,
+                "The lowest card ends " + cardBottom + " pixels down in a canvas " + bottom + " tall");
+    }
+
+    @Test
     void aPageOfFortyUnrelatedPetsFitsAWindowAtTheReadableZoom() {
         for (int i = 0; i < 40; i++) pet(null, null);
         TreeViewport camera = new TreeViewport();
@@ -97,21 +143,90 @@ class TreeNavigationTest {
         pet(parent, null);
         TreeLayout.Result tree = TreeLayout.layout(parent, records, children);
         int[] tools = {52, 64, 76, 54, 64, 104, 72, 50, 70};
-        TreeToolbar.Layout bar = TreeToolbar.arrange(tools, 427, 240);
+        int[] ranks = {2, 3, 6, 7, 5, 10, 11, 8, 13};
+        boolean[] titleRow = new boolean[tools.length];
+        TreeToolbar.Layout bar = TreeToolbar.arrange(tools, ranks, titleRow, 58, 180, 427, 240);
         TreeViewport camera = new TreeViewport();
 
-        assertTrue(bar.side(), "854x480 at GUI scale 2 is too short for rows of buttons above the tree");
-        assertTrue(camera.fit(tree, null, 0, bar.canvasRight(), bar.canvasTop(), bar.canvasBottom()));
-        assertTrue(camera.zoom >= 0.55, "Fit zoomed to " + camera.zoom);
-        for (TreeToolbar.Slot slot : bar.slots()) {
-            assertTrue(slot.x() >= bar.canvasRight() && slot.x() + slot.width() <= 427 - TreeToolbar.MARGIN + 1);
-            assertTrue(slot.y() + TreeToolbar.ROW_HEIGHT <= bar.canvasBottom());
-        }
+        assertTrue(bar.compact(), "854x480 at GUI scale 2 is too short for rows of buttons above the tree");
+        assertTrue(camera.fit(tree, null, 0, 427, bar.canvasTop(), bar.canvasBottom()));
+        // Two footer lines keep the hint and the pan controls in view, which costs a little height here.
+        assertTrue(camera.zoom >= 0.5, "Fit zoomed to " + camera.zoom);
+        assertToolbarFits(bar, 180, 427);
 
-        TreeToolbar.Layout wide = TreeToolbar.arrange(tools, 800, 500);
-        assertFalse(wide.side());
+        TreeToolbar.Layout wide = TreeToolbar.arrange(tools, ranks, titleRow, 58, 180, 800, 500);
+        assertFalse(wide.compact());
         assertEquals(1, wide.slots().stream().map(TreeToolbar.Slot::y).distinct().count());
         assertTrue(wide.canvasTop() <= 60);
+    }
+
+    @Test
+    void shortWindowsKeepTheTitleRowAndADrawer() {
+        int[] tools = {82, 64, 52, 64, 76, 54, 64, 108, 46, 76, 54, 76, 140, 110};
+        int[] ranks = {4, 9, 2, 3, 6, 7, 5, 10, 11, 8, 13, 14, 0, 1};
+        boolean[] titleRow = {true, true, false, false, false, false, false, false, false, false, false, false, false, false};
+        for (int[] size : new int[][]{{400, 250}, {320, 240}, {480, 270}, {427, 240}}) {
+            int headerLeft = 76 + Math.max(60, size[0] / 4) + TreeToolbar.MARGIN;
+            TreeToolbar.Layout bar = TreeToolbar.arrange(tools, ranks, titleRow, 58, headerLeft, size[0], size[1]);
+            String label = size[0] + "x" + size[1];
+            assertTrue(bar.compact(), label);
+            assertEquals(TreeToolbar.TOP, bar.canvasTop(), label);
+            assertToolbarFits(bar, headerLeft, size[0]);
+            assertTrue(bar.titleRight(size[0]) >= headerLeft - TreeToolbar.MARGIN, label);
+            int worstKept = -1, bestDrawer = Integer.MAX_VALUE;
+            for (int i = 0; i < tools.length; i++) {
+                if (bar.slots().get(i).inDrawer()) bestDrawer = Math.min(bestDrawer, ranks[i]);
+                else worstKept = Math.max(worstKept, ranks[i]);
+            }
+            assertTrue(worstKept < bestDrawer, "The title row keeps the lowest ranks at " + label);
+        }
+
+        TreeToolbar.Layout wide = TreeToolbar.arrange(tools, ranks, titleRow, 58, 200, 800, 500);
+        assertFalse(wide.compact());
+        assertEquals(TreeToolbar.HEADER, wide.slots().get(0).y());
+        assertEquals(800 - TreeToolbar.MARGIN, wide.slots().get(1).x() + 64);
+        assertTrue(wide.titleRight(800) <= wide.slots().get(0).x() - TreeToolbar.MARGIN);
+    }
+
+    @Test
+    void aWidePageControlNarrowsTheDrawerInsteadOfRunningOffScreen() {
+        int[] tools = {82, 64, 52, 64, 76, 54, 64, 108, 46, 76, 54, 76, 159, 110};
+        int[] ranks = {4, 9, 2, 3, 6, 7, 5, 10, 11, 8, 13, 14, 0, 1};
+        boolean[] titleRow = {true, true, false, false, false, false, false, false, false, false, false, false, false, false};
+        TreeToolbar.Layout bar = TreeToolbar.arrange(tools, ranks, titleRow, 58, 300, 320, 240);
+        assertTrue(bar.compact());
+        assertToolbarFits(bar, 300, 320);
+    }
+
+    @Test
+    void toolsThatFitBesideTheTitleShareItsRow() {
+        int[] tools = {52, 64, 76, 54};
+        TreeToolbar.Layout bar = TreeToolbar.arrange(tools, new int[]{2, 3, 6, 7}, new boolean[4], 58, 176, 480, 270);
+        assertFalse(bar.compact());
+        assertEquals(TreeToolbar.TOP, bar.canvasTop());
+        for (TreeToolbar.Slot slot : bar.slots()) {
+            assertEquals(TreeToolbar.HEADER, slot.y());
+            assertTrue(slot.x() >= 176);
+        }
+        assertEquals(480 - TreeToolbar.MARGIN, bar.slots().get(3).x() + 54);
+    }
+
+    private static void assertToolbarFits(TreeToolbar.Layout bar, int headerLeft, int screenWidth) {
+        TreeToolbar.Slot more = bar.more();
+        assertTrue(more.x() + more.width() <= screenWidth - TreeToolbar.MARGIN);
+        for (TreeToolbar.Slot slot : bar.slots()) {
+            assertTrue(slot.x() >= TreeToolbar.MARGIN && slot.x() + slot.width() <= screenWidth - TreeToolbar.MARGIN, slot.toString());
+            if (slot.inDrawer()) {
+                assertTrue(bar.drawer().contains(slot.x(), slot.y()), slot.toString());
+                assertTrue(slot.y() + TreeToolbar.ROW_HEIGHT <= bar.drawer().bottom(), slot.toString());
+            } else {
+                assertEquals(TreeToolbar.HEADER, slot.y());
+                assertTrue(slot.x() >= headerLeft && slot.x() + slot.width() <= more.x(), slot + " overlaps the title or More");
+            }
+        }
+        assertTrue(bar.drawer().top() >= TreeToolbar.HEADER + TreeToolbar.ROW_HEIGHT);
+        assertTrue(bar.drawer().bottom() <= bar.canvasBottom(), "The drawer ends above the footer");
+        assertTrue(bar.drawer().left() >= 0);
     }
 
     @Test

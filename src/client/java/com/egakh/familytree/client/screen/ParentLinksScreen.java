@@ -14,6 +14,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 public final class ParentLinksScreen extends FamilyTreeScreen {
@@ -43,8 +44,15 @@ public final class ParentLinksScreen extends FamilyTreeScreen {
                 .bounds(x, 166, w, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("familytree.screen.back"), button -> onClose())
                 .bounds(x, height - 28, w, 20).build());
-        save.active = pending == null && a != null && b != null;
+        save.active = pending == null && a != null && b != null && changed();
         clear.active = pending == null && (child.parentA() != null || child.parentB() != null);
+    }
+
+    /** Confirm stays off until the chosen pair differs from the recorded one, in either order. */
+    private boolean changed() {
+        UUID oldA = child.parentA(), oldB = child.parentB();
+        boolean same = Objects.equals(a, oldA) && Objects.equals(b, oldB) || Objects.equals(a, oldB) && Objects.equals(b, oldA);
+        return !same;
     }
 
     private Component label(UUID id, int number) {

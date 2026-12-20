@@ -44,4 +44,13 @@ class PanelPlacementTest {
         assertEquals(112, panel.top());
         assertEquals(462, panel.bottom());
     }
+
+    @Test
+    void amongCornersClearOfTheSelectionTheOneCoveringFewestCardsWins() {
+        Box selected = new Box(300, 20, 500, 80);
+        Box bottomLeftCard = new Box(10, 400, 150, 460);
+        Box panel = PanelPlacement.place(CANVAS, 200, 60, 6, List.of(selected), List.of(bottomLeftCard));
+        assertEquals(0, panel.overlap(selected));
+        assertEquals(0, panel.overlap(bottomLeftCard));
+    }
 }

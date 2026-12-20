@@ -34,6 +34,15 @@ class VariantRulesTest {
         assertTrue(labeled("minecraft:axolotl", "lucy"));
     }
 
+    @Test void horseCoatIsTheFirstHalfOfAVanillaHorseVariant() {
+        assertEquals("creamy", horseCoat("creamy/white_dots"));
+        assertNull(horseCoat("creamy"));
+        assertNull(horseCoat("/white"));
+        assertNull(horseCoat("creamy/"));
+        assertNull(horseCoat("a/b/c"));
+        assertNull(horseCoat(null));
+    }
+
     @Test void onlyShortWholeNumbersCountAsNumberedVariants() {
         assertEquals(0, number("0"));
         assertEquals(20, number("20"));

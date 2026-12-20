@@ -59,17 +59,19 @@ Install Family Tree on the server for tracking and on your client for the screen
 
 Pets join on their own: tamed cats, wolves, parrots, horses, donkeys, mules, llamas, trader llamas, camels, skeleton horses, and zombie horses. On 1.21.11 and newer, tamed nautiluses and zombie nautiluses join too. Parrots have individual records but cannot breed in vanilla Minecraft. Other animals join when you breed, name, or add them, as described [below](#animals-you-breed-name-or-add). Portraits show each animal's in-game model, so they match coats, markings, and wool colors. Wolves in 1.20.1 have a single coat.
 
-Minecraft does not retain older parentage or birth dates. Newly discovered pets start with an unknown family and the discovery day as their recorded birth day. Select a pet and choose **Add parents** to record a family you remember. The picker searches names, species, and UUIDs. Confirm the two parents before saving. The linking stick and age commands also remain available. Horse and donkey parents can link to a mule.
+Minecraft does not retain older parentage or birth dates. Newly discovered pets start with an unknown family and the discovery day as their recorded birth day. Select a pet and choose **Add parents** to record a family you remember. A pet that already has a parent shows **Edit parents** instead, and **Confirm parents** waits until you pick a different pair. The picker searches names, species, and UUIDs. Confirm the two parents before saving. The linking stick and age commands also remain available. Horse and donkey parents can link to a mule.
 
-Until one of your animals has a recorded parent, the browser also lists an **Example family**: six made-up horses over three generations that exist only on your screen. Open it to see what a finished tree looks like. Nothing in it can be renamed, located, edited, or exported, and it disappears once your own history has a parent in it. **Show example family** in Settings hides it sooner.
+Until one of your animals has a recorded parent, the browser also lists an **Example family**: six made-up horses over three generations that exist only on your screen. Open it to see what a finished tree looks like. Its tree shows only the buttons that move around it, since nothing in it can be renamed, located, edited, or exported, and it disappears once your own history has a parent in it. **Show example family** in Settings hides it sooner.
 
 ## Browse and find
 
 Search by pet name or species, filter living or deceased pets, and follow generations through a tree you can pan and zoom. Select a pet to center it, rename it in the tree, or locate it. Custom tree names leave name tags in the world unchanged.
 
+The search box starts empty and unfocused, so pressing the open key (H by default) again closes the browser. Click the box to type. When a search or filter hides every animal, the list says so and names the search text. On a narrow window or a large GUI scale, the All, Alive, and Deceased buttons become one **Status** button that cycles through them, and the buttons that no longer fit move into **More...**. Rows and tree cards name a horse's coat. The owner line appears only on another player's animals, and **Showing: All** only where another player's animals can show up: on a server, in a world opened to LAN, or when the history holds another owner's animals.
+
 **Locate pet** reports coordinates, dimension, and distance in chat. If the pet is unloaded, it reports the last recorded location and day. It does not load chunks or teleport pets.
 
-Death records retain the pet's name, family, death day, and cause when known. Settings let you show or hide generation, age, birth day, and horse stats. Hide a branch to focus on one part of a large family, then use **Show all** to restore it.
+Death records retain the pet's name, family, death day, and cause when known. Settings let you show or hide generation, age, birth day, and horse stats. Hide a branch to focus on one part of a large family, then use **Show all** to restore it. In a short window, such as the default GUI scale on a 1080p screen, the title row keeps the tools that fit and **More...** opens the rest. Double-clicking another pet in a tree opens that pet's tree, and **Back** returns.
 
 Ages and birth days count world days. A world day is 24,000 ticks, or 20 minutes of the world running. Sleeping and `/time` move the sun without aging animals, so an age can trail the day count Minecraft shows. Family Tree keeps this clock because it never runs backward: `/time set` can't make an animal younger or put its birth in the future.
 
@@ -225,7 +227,7 @@ Tooltips show only what the player could open in Family Tree's own screens: pets
 
 ## Send feedback
 
-**Send feedback** in the browser and on the Getting started screen opens a form for a message to the developer, with an optional contact field if you'd like a reply. The form lists everything that will be sent: your message, the contact if you give one, the Family Tree, Minecraft, and loader versions, and the game language. Nothing is sent until you press **Send**, and Family Tree never sends anything on its own or in the background. The feedback server uses your IP address only to limit spam and leaves it out of the email. [The endpoint's source](tools/feedback-endpoint/) is in this repository.
+**Send feedback** on the Getting started and Settings screens opens a form for a message to the developer, with an optional contact field if you'd like a reply. The form lists everything that will be sent: your message, the contact if you give one, the Family Tree, Minecraft, and loader versions, and the game language. Nothing is sent until you press **Send**, and Family Tree never sends anything on its own or in the background. The feedback server uses your IP address only to limit spam and leaves it out of the email. [The endpoint's source](tools/feedback-endpoint/) is in this repository.
 
 ## Existing families and server permissions
 

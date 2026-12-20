@@ -30,7 +30,7 @@ Only the owner or an operator may locate, rename, link, or change a pet's age. P
 
 After each click with the linking stick, chat names the animal to click next: the second parent, then the baby. The stick uses `/familytree confirmlink` and `/familytree cancellink` through clickable chat buttons. Pending selections expire after two minutes. Clicking an animal other than a pet that isn't in the history adds it for you, unless the server doesn't record its species.
 
-Select a pet in the tree and use Add parents for a picker with a confirmation step. Pairing allows horse and donkey parents for a mule. Prune first says how many records it would remove; run the same command again with `confirm` at the end, such as `/familytree prune farm confirm`, to remove them. It then writes a JSON backup named by date and time in the world's `familytree-backups/` folder and cancels if the backup fails. Children of a removed animal keep its ID as a parent, and their trees mark the missing parent.
+Select a pet in the tree and use Add parents, or Edit parents when it has a parent, for a picker with a confirmation step. Pairing allows horse and donkey parents for a mule. Prune first says how many records it would remove; run the same command again with `confirm` at the end, such as `/familytree prune farm confirm`, to remove them. It then writes a JSON backup named by date and time in the world's `familytree-backups/` folder and cancels if the backup fails. Children of a removed animal keep its ID as a parent, and their trees mark the missing parent.
 
 ## Chest menu
 

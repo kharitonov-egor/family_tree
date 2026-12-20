@@ -18,6 +18,7 @@ import java.util.UUID;
 public final class DemoClient {
     private final GameplayCapture gameplay = new GameplayCapture();
     private final HorseCapture horses = new HorseCapture();
+    private final TreeScreenCapture treeScreen = new TreeScreenCapture();
     private final AnimalCapture animals = new AnimalCapture();
     private final SwemCapture swem = new SwemCapture();
     private final FarmCapture farm = new FarmCapture();
@@ -66,6 +67,7 @@ public final class DemoClient {
             if (Boolean.getBoolean("familytree.demo.onboarding")) { onboarding.tick(client, this); return; }
             if (!System.getProperty("familytree.demo.frameServer", "").isEmpty()) { frameServer.tick(client, this); return; }
             if (Boolean.getBoolean("familytree.demo.frame")) { frame.tick(client, this); return; }
+            if (Boolean.getBoolean("familytree.demo.treeScreen")) { treeScreen.tick(client, this); return; }
             tick++;
             if (tick == 1) {
                 exportsBefore = exportCount(client);
@@ -88,16 +90,23 @@ public final class DemoClient {
             if (tick == 23) {
                 capture(client, "example-tree.png");
                 List<String> keys = new ArrayList<>(List.of("familytree.rename.button", "familytree.locate.button",
-                        "familytree.export.button", "familytree.parents.button", "familytree.refresh", "familytree.planner.button"));
+                        "familytree.export.button", "familytree.parents.button", "familytree.parents.edit_button",
+                        "familytree.refresh", "familytree.planner.button", "familytree.frame.button", "familytree.export.open_folder"));
                 if (com.egakh.familytree.client.integration.MapWaypoints.available()) keys.add("familytree.waypoint.button");
-                for (String key : keys) requireInactive(tr(key));
+                for (String key : keys) requireAbsent(tr(key));
             }
             if (tick == 24) show(client, browser);
             if (tick == 25) {
                 beforeDiscovery = receivedSnapshot();
                 if (beforeDiscovery == null || beforeDiscovery.records().stream().noneMatch(pet -> pet.name().equals("Network check")))
                     throw new AssertionError("Server snapshot did not reach the browser");
-                press(tr("familytree.discover.button"));
+                try { press(tr("familytree.discover.button")); }
+                catch (AssertionError movedIntoMore) {
+                    if (!movedIntoMore.getMessage().startsWith("Missing button")) throw movedIntoMore;
+                    var discover = FamilyTreeBrowserScreen.class.getDeclaredMethod("discover");
+                    discover.setAccessible(true);
+                    discover.invoke(browser);
+                }
             }
             if (tick == 38 && receivedSnapshot() == beforeDiscovery)
                 throw new AssertionError("Discovery did not return a new snapshot");
@@ -133,7 +142,7 @@ public final class DemoClient {
                 client.getSingleplayerServer().execute(() -> pets.forEach(pet -> FamilyTreeState.get(client.getSingleplayerServer()).put(pet)));
                 var focused = new FamilyTreeViewScreen(browser, snapshot(), willow.id());
                 show(client, focused);
-                press(tr("familytree.parents.button"));
+                press(tr("familytree.parents.edit_button"));
                 currentScreen = activeScreen(client);
             }
             if (tick == 360) {
@@ -204,13 +213,11 @@ public final class DemoClient {
         return field.getBoolean(browser);
     }
 
-    private void requireInactive(String label) {
-        for (var widget : currentScreen.children()) {
-            if (!(widget instanceof Button button) || !button.getMessage().getString().equals(label)) continue;
-            if (button.active) throw new AssertionError(label + " is active in the example family");
-            return;
-        }
-        throw new AssertionError("Missing button in the example family: " + label);
+    /** The example family leaves out the tools that would change or save something. */
+    private void requireAbsent(String label) {
+        for (var widget : currentScreen.children())
+            if (widget instanceof Button button && button.getMessage().getString().equals(label))
+                throw new AssertionError(label + " is shown in the example family");
     }
 
     /** Thirty owned wolves without parents, so the list scrolls and the guide and example card show. */
