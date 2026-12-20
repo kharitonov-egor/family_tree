@@ -40,13 +40,13 @@ public final class EntityVariants {
 
     public static String read(Entity entity) {
         String variant = readKnown(entity);
-        return variant != null || !modded(entity) ? variant : ModdedVariants.read(entity);
+        return variant != null || !reflected(entity) ? variant : ModdedVariants.read(entity);
     }
 
     /** Returns false when the variant is unknown on this version. */
     public static boolean apply(Entity entity, String variant, HolderLookup.Provider access) {
         if (variant == null) return false;
-        return applyKnown(entity, variant, access) || modded(entity) && ModdedVariants.apply(entity, variant, access);
+        return applyKnown(entity, variant, access) || reflected(entity) && ModdedVariants.apply(entity, variant, access);
     }
 
     static boolean registered(Identifier registry, Identifier id, HolderLookup.Provider access) {
@@ -61,8 +61,13 @@ public final class EntityVariants {
         return access.lookupOrThrow(registryKey).get(ResourceKey.create(registryKey, id)).isPresent();
     }
 
-    private static boolean modded(Entity entity) {
-        return !"minecraft".equals(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getNamespace());
+    /**
+     * A horse that {@link ModdedTraits} reads keeps its coat in saved data, and none there means it has none.
+     * A getter found by reflection on such a horse would name something else.
+     */
+    private static boolean reflected(Entity entity) {
+        Identifier type = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
+        return !"minecraft".equals(type.getNamespace()) && !ModdedTraits.reads(type.toString());
     }
 
     private static String readKnown(Entity entity) {
@@ -79,7 +84,8 @@ public final class EntityVariants {
         if (entity instanceof MushroomCow mooshroom) return format(mooshroom.getVariant());
         if (entity instanceof VariantHolder<?> holder) return format(holder.getVariant());
         *///?}
-        return null;
+        ModdedTraits.Traits traits = ModdedTraits.read(entity);
+        return traits == null ? null : traits.variant();
     }
 
     private static boolean applyKnown(Entity entity, String variant, HolderLookup.Provider access) {
@@ -118,7 +124,7 @@ public final class EntityVariants {
             return parsed != null;
         }
         *///?}
-        return false;
+        return ModdedTraits.apply(entity, variant);
     }
 
     static String format(Object value) {

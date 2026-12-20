@@ -14,7 +14,7 @@ import java.util.UUID;
 public final class RecordNbt {
     static final Set<String> KNOWN = Set.of("id", "species", "name", "name_auto", "parent_a", "parent_b",
             "birth_world_day", "birth_epoch", "deceased", "death_world_day", "death_epoch", "owner", "owner_name",
-            "variant_id", "last_seen", "death_cause", "tree_name", "horse_stats", "variant_origin");
+            "variant_id", "last_seen", "death_cause", "tree_name", "horse_stats", "variant_origin", "parents_cleared");
 
     private RecordNbt() {}
 
@@ -36,6 +36,7 @@ public final class RecordNbt {
         record.setTreeName(string(c, "tree_name", false));
         record.setHorseStats(horseStats(c.get("horse_stats")));
         record.setVariantOrigin(string(c, "variant_origin", false));
+        record.setParentsCleared(bool(c, "parents_cleared"));
         return record;
     }
 
@@ -85,6 +86,7 @@ public final class RecordNbt {
             c.put("horse_stats", tag);
         }
         if (record.variantOrigin() != null) c.put("variant_origin", record.variantOrigin());
+        if (record.parentsCleared()) c.put("parents_cleared", (byte) 1);
         return c;
     }
 

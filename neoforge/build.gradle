@@ -31,8 +31,10 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(javaVersion)
 java.withSourcesJar()
 
 neoForge {
-    // A mod under test can need a newer NeoForge than the release declares. Demo runs take -PdemoNeoForge.
-    version = project.hasProperty('demo') && project.hasProperty('demoNeoForge') ? project.property('demoNeoForge') : neoVersions[mcVersion]
+    // A mod under test can need a newer NeoForge than the release declares. -PneoForgeVersion changes it for any run,
+    // and -PdemoNeoForge only for a demo run.
+    def demoNeoForge = project.hasProperty('demo') ? project.findProperty('demoNeoForge') : null
+    version = project.findProperty('neoForgeVersion') ?: demoNeoForge ?: neoVersions[mcVersion]
     runs {
         client { client() }
         server { server(); programArgument '--nogui' }
@@ -149,6 +151,7 @@ if (project.hasProperty('demo')) {
                 systemProperty 'familytree.demo.planner', project.hasProperty('planner').toString()
                 systemProperty 'familytree.demo.rules', project.hasProperty('rules').toString()
                 systemProperty 'familytree.demo.animals', project.hasProperty('animals').toString()
+                systemProperty 'familytree.demo.swem', project.hasProperty('swem').toString()
                 systemProperty 'familytree.demo.farm', project.hasProperty('farm').toString()
                 systemProperty 'familytree.demo.media', project.hasProperty('media').toString()
                 systemProperty 'familytree.demo.relatives', project.hasProperty('relatives').toString()

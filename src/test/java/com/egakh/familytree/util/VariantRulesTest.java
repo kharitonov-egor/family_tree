@@ -79,6 +79,8 @@ class VariantRulesTest {
         assertEquals(UNKNOWN, VariantRules.Outcome.parse(null));
         assertTrue(changesAfterBirth(SHEEP));
         assertTrue(changesAfterBirth("minecraft:mooshroom"));
+        assertTrue(changesAfterBirth("swem:swem_horse"), "A SWEM foal trades its foal coat for an adult one");
+        assertTrue(changesAfterBirth("swem:horse"));
         assertFalse(changesAfterBirth("minecraft:axolotl"));
         assertFalse(changesAfterBirth(PANDA));
     }

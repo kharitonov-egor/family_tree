@@ -70,7 +70,7 @@ public final class SmokeChecks {
             Files.writeString(Path.of("smoke-result.txt"), "PASS: old history=" + oldCount
                     + "; automatic discovery; breeding mixin; owner inheritance; permissions; rename; death record"
                     + "; horse discovery, breeding, and owner inheritance; horse stats at birth and unload; llama strength"
-                    + "; unclaimed camel and skeleton horse ignored; " + animals + loaderChecks.apply(server) + "\n");
+                    + "; unclaimed camel and skeleton horse ignored; a horse tamed without tameWithName; " + animals + loaderChecks.apply(server) + "\n");
         } catch (Throwable failure) {
             failure.printStackTrace();
             try { Files.writeString(Path.of("smoke-result.txt"), "FAIL: " + failure); } catch (Exception ignored) {}
@@ -121,6 +121,19 @@ public final class SmokeChecks {
         world.addFreshEntity(trapHorse);
         require(!state.contains(camel.getUUID()), "A camel without a rider was recorded");
         require(!state.contains(trapHorse.getUUID()), "An unclaimed skeleton horse was recorded");
+
+        Animal tamedLater = create(world, "HORSE"), notAdded = create(world, "HORSE");
+        own(tamedLater, owner);
+        own(notAdded, owner);
+        tamedLater.setPos(20, 64, 2);
+        world.addFreshEntity(tamedLater);
+        require(!state.contains(tamedLater.getUUID()), "An owned horse that isn't tamed was recorded");
+        setTamed(tamedLater);
+        AnimalRecord tamedRecord = state.get(tamedLater.getUUID());
+        require(tamedRecord != null && owner.equals(tamedRecord.ownerId()),
+                "A horse tamed without tameWithName was not recorded in the same tick");
+        setTamed(notAdded);
+        require(!state.contains(notAdded.getUUID()), "A tamed horse that had not joined the world was recorded");
     }
 
     /** Animals other than pets: entry rules, ownership, variants, settings, the farm limit, and opt-in cleanup. */
@@ -322,8 +335,15 @@ public final class SmokeChecks {
 
     // Reflection keeps this development-only runner usable across the supported game APIs.
     private static void tame(Animal horse, UUID owner) throws Exception {
+        setTamed(horse);
+        if (owner != null) own(horse, owner);
+    }
+
+    private static void setTamed(Animal horse) throws Exception {
         horse.getClass().getMethod("setTamed", boolean.class).invoke(horse, true);
-        if (owner == null) return;
+    }
+
+    private static void own(Animal horse, UUID owner) throws Exception {
         try {
             horse.getClass().getMethod("setOwnerUUID", UUID.class).invoke(horse, owner);
         } catch (NoSuchMethodException newerVersion) {
