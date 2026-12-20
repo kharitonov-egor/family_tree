@@ -12,7 +12,7 @@ public final class AppraisalLine {
         Text line = Text.empty();
         boolean first = true;
         for (MountAppraisal.Row row : appraisal.rows()) {
-            if (!first) line.append(Text.literal(" · ").color(Text.Color.DARK_GRAY));
+            if (!first) line.append(Text.literal(" · ").color(Text.Color.GRAY));
             first = false;
             line.append(Messages.tr(language, "familytree.appraisal." + row.stat().name().toLowerCase(Locale.ROOT), row.shownValue()));
             String marker = MountAppraisal.marker(row.trend());
@@ -20,10 +20,10 @@ public final class AppraisalLine {
             Integer percent = row.percentOfRange();
             if (percent != null)
                 line.append(Text.literal(" ").append(Messages.tr(language, "familytree.appraisal.range", String.valueOf(percent)))
-                        .color(Text.Color.GRAY));
+                        .rgb(MountAppraisal.rangeColor(percent)));
         }
         if (appraisal.fixedStats())
-            line.append(Text.literal(" ").append(Messages.tr(language, "familytree.appraisal.fixed")).color(Text.Color.GRAY));
+            line.append(Text.literal(" ").append(Messages.tr(language, "familytree.appraisal.fixed")).rgb(MountAppraisal.NOTE_COLOR));
         return line;
     }
 }

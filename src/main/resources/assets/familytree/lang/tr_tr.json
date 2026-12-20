@@ -377,7 +377,7 @@
   "familytree.menu.click_to_change": "Değiştirmek için tıklayın",
   "familytree.menu.filter": "Göster: %s",
   "familytree.menu.species": "Tür: %s",
-  "familytree.menu.count": "Evcil hayvan: %s",
+  "familytree.menu.count": "Hayvan: %s",
   "familytree.menu.search.title": "Ara",
   "familytree.menu.search.current": "Arama: %s",
   "familytree.menu.search.hint": "Ad veya tür yazmak için tıklayın",

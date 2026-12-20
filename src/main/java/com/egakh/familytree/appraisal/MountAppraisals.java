@@ -28,17 +28,24 @@ import java.util.UUID;
 /**
  * Answers the client mod's appraisal requests, and shows players without the mod the same line in their action bar.
  * A looked-at mount's line stays while the player keeps looking. A ridden mount's line appears once the dismount hint
- * has faded and stays for a few seconds.
+ * has faded and stays for a few seconds. After the chest menu's Show relatives nearby the line waits until the chat list
+ * fades, since both sit at the bottom of the screen.
  */
 public final class MountAppraisals {
     public static final double REQUEST_RANGE = 16.0;
     public static final int INTERVAL = 10;
     public static final int RIDE_DELAY = 40;
     public static final int RIDE_SHOWN = 100;
+    /** How long Minecraft shows a chat line before it fades. */
+    public static final int CHAT_SHOWN = 200;
+    /** How long Minecraft shows an action bar line, fading included. */
+    public static final int ACTION_BAR_SHOWN = 60;
 
     private record Ride(UUID mount, long since) {}
 
     private static final Map<UUID, Ride> RIDES = new HashMap<>();
+    private static final Map<UUID, Long> QUIET_UNTIL = new HashMap<>();
+    private static final Map<UUID, Long> LAST_SHOWN = new HashMap<>();
     private static AppraisalOptOuts optOuts;
 
     private MountAppraisals() {}
@@ -106,9 +113,12 @@ public final class MountAppraisals {
                 continue;
             }
             Entity target = target(player, now);
-            if (target == null) continue;
+            if (target == null || quiet(player.getUUID(), now)) continue;
             MountAppraisal appraisal = appraisal(answer(player, new UUID(0, 0), target));
-            if (appraisal != null) actionBar(player, AppraisalText.line(appraisal));
+            if (appraisal != null) {
+                actionBar(player, AppraisalText.line(appraisal));
+                LAST_SHOWN.put(player.getUUID(), now);
+            }
         }
     }
 
@@ -124,6 +134,25 @@ public final class MountAppraisals {
         return looked;
     }
 
+    private static boolean quiet(UUID player, long now) {
+        Long until = QUIET_UNTIL.get(player);
+        if (until == null) return false;
+        if (now < until) return true;
+        QUIET_UNTIL.remove(player);
+        return false;
+    }
+
+    /**
+     * Holds the line back while chat shows a list the line would cover, and clears a line still on screen. The action
+     * bar may show another mod's text instead, so it is cleared only right after this class sent a line.
+     */
+    public static void holdForChat(ServerPlayer player) {
+        long now = player.level().getServer().getTickCount();
+        QUIET_UNTIL.put(player.getUUID(), now + CHAT_SHOWN);
+        Long shown = LAST_SHOWN.remove(player.getUUID());
+        if (shown != null && now - shown < ACTION_BAR_SHOWN) actionBar(player, Component.empty());
+    }
+
     public static boolean showRide(long ridingFor) {
         return ridingFor >= RIDE_DELAY && ridingFor < RIDE_DELAY + RIDE_SHOWN;
     }
@@ -134,10 +163,14 @@ public final class MountAppraisals {
 
     public static void forget(UUID player) {
         RIDES.remove(player);
+        QUIET_UNTIL.remove(player);
+        LAST_SHOWN.remove(player);
     }
 
     public static void clear() {
         RIDES.clear();
+        QUIET_UNTIL.clear();
+        LAST_SHOWN.clear();
         optOuts = null;
     }
 }

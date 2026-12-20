@@ -377,7 +377,7 @@
   "familytree.menu.click_to_change": "Нажмите, чтобы изменить",
   "familytree.menu.filter": "Показать: %s",
   "familytree.menu.species": "Вид: %s",
-  "familytree.menu.count": "Питомцев: %s",
+  "familytree.menu.count": "Животных: %s",
   "familytree.menu.search.title": "Поиск",
   "familytree.menu.search.current": "Поиск: %s",
   "familytree.menu.search.hint": "Нажмите, чтобы ввести имя или вид",

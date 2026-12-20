@@ -534,7 +534,7 @@ Summon owned, named wolves from the server console with the player's offline UUI
 - a family, moving to a parent and back,
 - Locate, Rename, Add parents with its confirmation, and the book,
 - a pet owned by someone else, which must show no Locate, Rename, or Add parents,
-- **Show relatives nearby** on a family page, which must list the loaded relatives in chat and put a column of colored dust over the pet and each relative,
+- **Show relatives nearby** on a family page, which must list the loaded relatives in chat and put a column of colored dust over the pet and each relative. Look at a horse first: its stats must leave the action bar and stay away until the chat list fades,
 - shift-click, number keys, double-click, dragging, middle-click, `Q`, `F` over an icon, and closing with an item picked up from the inventory. Compare `data get entity <player> Inventory` before and after, and check the offhand slot in the hotbar.
 
 Join the same server with a modded client as well. `/familytree` must print the command list, and **H** must open the screens.

@@ -11,22 +11,29 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
-/** The planner's text for players without the client mod. Topics share a page when they fit. */
+/** The planner's text for players without the client mod. Pages fill to their last line. */
 final class PlanBook {
     private static final int TITLE_LENGTH = 32;
 
     private PlanBook() {}
 
-    /** A plan line with the muted explanations that follow it, kept together on one page. */
-    record Paragraph(MutableComponent text, int lines) {}
+    /** One plan line as the book shows it. Muted explanations follow their line without a blank line between. */
+    record Line(Component text, int lines) {}
 
     static ItemStack build(String language, BreedingPlan plan) {
         List<Component> pages = new ArrayList<>();
-        for (List<Paragraph> page : MenuText.bookPages(paragraphs(language, plan), Paragraph::lines)) {
+        for (List<List<Line>> page : MenuText.bookPages(paragraphs(language, plan), Line::lines)) {
             MutableComponent text = Component.empty();
-            for (Paragraph paragraph : page) {
-                if (!text.getSiblings().isEmpty()) text.append("\n\n");
-                text.append(paragraph.text());
+            boolean firstParagraph = true;
+            for (List<Line> paragraph : page) {
+                if (!firstParagraph) text.append("\n\n");
+                firstParagraph = false;
+                boolean firstLine = true;
+                for (Line line : paragraph) {
+                    if (!firstLine) text.append("\n");
+                    firstLine = false;
+                    text.append(line.text());
+                }
             }
             pages.add(text);
         }
@@ -34,27 +41,27 @@ final class PlanBook {
         return MenuItems.writtenBook(title, "Family Tree", pages);
     }
 
-    static List<List<Paragraph>> paragraphs(String language, BreedingPlan plan) {
-        List<List<Paragraph>> sections = new ArrayList<>();
+    /** Each paragraph is a plan line and the muted explanations after it. */
+    static List<List<Line>> paragraphs(String language, BreedingPlan plan) {
+        List<List<Line>> paragraphs = new ArrayList<>();
         for (List<PlanText.Line> section : PlanText.sections(plan)) {
-            List<Paragraph> paragraphs = new ArrayList<>();
-            MutableComponent text = null;
-            int lines = 0;
+            List<Line> paragraph = null;
             for (PlanText.Line line : section) {
                 Component shown = line.muted() ? line.text().copy().withStyle(ChatFormatting.DARK_GRAY) : line.text();
-                int height = MenuText.bookLines(ServerText.plain(language, shown), false);
-                if (text != null && line.muted()) {
-                    text.append("\n").append(ServerText.localize(language, shown));
-                    lines += height;
+                if (paragraph == null || !line.muted()) {
+                    paragraph = new ArrayList<>();
+                    paragraphs.add(paragraph);
+                }
+                String plain = ServerText.plain(language, shown);
+                int height = MenuText.bookLines(plain, false);
+                if (height <= MenuText.BOOK_LINES) {
+                    paragraph.add(new Line(ServerText.localize(language, shown), height));
                     continue;
                 }
-                if (text != null) paragraphs.add(new Paragraph(text, lines));
-                text = Component.empty().append(ServerText.localize(language, shown));
-                lines = height;
+                for (String piece : MenuText.pageSized(plain)) paragraph.add(new Line(Component.literal(piece)
+                        .withStyle(line.muted() ? ChatFormatting.DARK_GRAY : ChatFormatting.BLACK), MenuText.bookLines(piece, false)));
             }
-            if (text != null) paragraphs.add(new Paragraph(text, lines));
-            sections.add(paragraphs);
         }
-        return sections;
+        return paragraphs;
     }
 }

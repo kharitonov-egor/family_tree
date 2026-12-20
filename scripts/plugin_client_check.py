@@ -30,6 +30,8 @@ GUI_SCALE = 2
 WIDTH, HEIGHT = 1280, 720
 TESTER = str(uuid.UUID(bytes=hashlib.md5(b'OfflinePlayer:Tester').digest(), version=3))
 MOUNT = 30.5, 2.5
+# The browser's first page has no Previous arrow, so this bottom-row slot shows the pane an empty button slot shows.
+BROWSER_PANE = 45
 
 
 def version_tuple(minecraft):
@@ -237,13 +239,13 @@ class Session:
             self.shot(shot)
         self.click(*self.anvil(2))
 
-    def same_slot(self, shot, reference, slot):
-        """Compares two slots of a chest screenshot. An empty button slot shows the same pane as the reference."""
+    def same_slot(self, shot, reference, slot, reference_shot=None):
+        """Compares two slots of chest screenshots, by default of one. An empty button slot shows the same pane as the reference."""
         crops = []
-        for index, target in enumerate((reference, slot)):
+        for index, (source, target) in enumerate(((reference_shot or shot, reference), (shot, slot))):
             x, y = self.point(*self.chest(target))
             crop = self.shots / f'{shot}-slot{index}.png'
-            subprocess.run(['convert', str(self.shots / f'{shot}.png'), '-crop', f'28x28+{x - 14}+{y - 14}', '+repage', str(crop)])
+            subprocess.run(['convert', str(self.shots / f'{source}.png'), '-crop', f'28x28+{x - 14}+{y - 14}', '+repage', str(crop)])
             crops.append(str(crop))
         result = subprocess.run(['compare', '-metric', 'AE', *crops, 'null:'], capture_output=True, text=True)
         for crop in crops:
@@ -421,8 +423,8 @@ def main():
         s.slot(0)
         s.move(20, 20)
         s.shot('menu-family')
-        s.check("the owner's family view has Locate, Rename, and Add parents",
-                not any(s.same_slot('menu-family', 45, slot) for slot in (47, 48, 50)))
+        s.check("the owner's family view has Locate, Rename, Add parents, and Show relatives in the bottom row",
+                not any(s.same_slot('menu-family', BROWSER_PANE, slot, 'menu-browser') for slot in (45, 47, 48, 50)))
         s.chat_offset = len(s.client_log.read_text(errors='replace'))
         s.slot(48)
         s.enter_text('Woolly Prime', 'menu-rename')
@@ -494,7 +496,7 @@ def main():
         s.move(20, 20)
         s.shot('nonowner-family')
         s.check("a non-owner's family view has no Locate, Rename, or Add parents",
-                all(s.same_slot('nonowner-family', 45, slot) for slot in (47, 48, 50)))
+                all(s.same_slot('nonowner-family', BROWSER_PANE, slot, 'nonowner-browser') for slot in (47, 48, 50)))
         s.key('Escape')
         s.chat(f'/familytree locate {name}')
         s.chat(f'/familytree pair Fluffy Puff "{name}"')

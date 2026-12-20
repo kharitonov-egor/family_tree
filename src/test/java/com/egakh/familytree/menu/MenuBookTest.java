@@ -75,11 +75,78 @@ class MenuBookTest {
     }
 
     @Test
-    void sectionsShareAPageWhenTheyFit() {
-        List<List<Integer>> sections = List.of(List.of(2, 1, 3), List.of(6), List.of(2));
-        assertEquals(List.of(List.of(2, 1, 3), List.of(6, 2)), MenuText.bookPages(sections, Integer::intValue));
-        List<List<Integer>> long_ = List.of(List.of(1), List.of(5, 5, 5, 5));
-        assertEquals(List.of(List.of(1, 5, 5), List.of(5, 5)), MenuText.bookPages(long_, Integer::intValue));
+    void pagesFillToTheirLastLine() {
+        List<List<Integer>> paragraphs = List.of(List.of(2), List.of(1), List.of(4), List.of(2, 4), List.of(3, 1));
+        assertEquals(List.of(List.of(List.of(2), List.of(1), List.of(4), List.of(2)), List.of(List.of(4), List.of(3, 1))),
+                MenuText.bookPages(paragraphs, Integer::intValue));
+        assertEquals(List.of(List.of(List.of(7), List.of(6))), MenuText.bookPages(List.of(List.of(7), List.of(6)), Integer::intValue));
+    }
+
+    @Test
+    void textTallerThanAPageSplitsAtSpaces() {
+        String odds = String.join(", ", java.util.Collections.nCopies(60, "Worried brown 2%"));
+        List<String> pieces = MenuText.pageSized(odds);
+        assertTrue(pieces.size() >= 2, pieces.size() + " pieces");
+        for (String piece : pieces) assertTrue(MenuText.bookLines(piece, false) <= MenuText.BOOK_LINES, piece);
+        assertEquals(odds.replace(" ", ""), String.join("", pieces).replace(" ", ""));
+        assertEquals(List.of("Foal: Wolf"), MenuText.pageSized("Foal: Wolf"));
+        for (String piece : MenuText.pageSized("x".repeat(400))) assertTrue(MenuText.bookLines(piece, false) <= MenuText.BOOK_LINES);
+    }
+
+    @Test
+    void pandaGeneOddsNeverOverflowAPage() {
+        AnimalRecord a = new AnimalRecord(new UUID(0, 301), "minecraft:panda", "Bao", false, null, null, 1, 2, false, null, null,
+                new UUID(9, 1), "Alex", "lazy/worried", null, null);
+        AnimalRecord b = new AnimalRecord(new UUID(0, 302), "minecraft:panda", "Mei", false, null, null, 1, 2, false, null, null,
+                new UUID(9, 1), "Alex", "playful/aggressive", null, null);
+        BreedingPlan plan = new BreedingPlan(a, b, new Kinship(Map.of(a.id(), a, b.id(), b)), BreedingRules.server());
+        for (String language : List.of("en_us", "de_de", "ru_ru", "ja_jp")) {
+            List<List<List<PlanBook.Line>>> pages = MenuText.bookPages(PlanBook.paragraphs(language, plan), PlanBook.Line::lines);
+            for (int i = 0; i < pages.size(); i++)
+                assertTrue(used(pages.get(i)) <= MenuText.BOOK_LINES, language + " page " + (i + 1) + " has " + used(pages.get(i)) + " lines");
+        }
+    }
+
+    @Test
+    void aMulePlanLeavesNoHalfEmptyPage() {
+        AnimalRecord ember = new AnimalRecord(new UUID(0, 201), "minecraft:horse", "Ember", false, null, null, 1, 2, false, null, null,
+                new UUID(9, 1), "Alex", null, null, null);
+        AnimalRecord bramble = new AnimalRecord(new UUID(0, 202), "minecraft:donkey", "Bramble", false, null, null, 1, 2, false, null, null,
+                new UUID(9, 1), "Alex", null, null, null);
+        BreedingPlan plan = new BreedingPlan(ember, bramble, new Kinship(Map.of(ember.id(), ember, bramble.id(), bramble)), BreedingRules.server());
+        for (String language : List.of("en_us", "de_de", "ru_ru", "ja_jp")) {
+            List<List<List<PlanBook.Line>>> pages = MenuText.bookPages(PlanBook.paragraphs(language, plan), PlanBook.Line::lines);
+            for (int i = 0; i < pages.size(); i++) {
+                int used = used(pages.get(i));
+                assertTrue(used <= MenuText.BOOK_LINES, language + " page " + (i + 1) + " has " + used + " lines");
+                if (i + 1 < pages.size()) {
+                    List<List<PlanBook.Line>> next = pages.get(i + 1);
+                    assertTrue(used + 1 + next.get(0).get(0).lines() > MenuText.BOOK_LINES,
+                            language + " page " + (i + 1) + " ends after " + used + " lines");
+                }
+            }
+        }
+    }
+
+    private static int used(List<List<PlanBook.Line>> page) {
+        int used = -1;
+        for (List<PlanBook.Line> paragraph : page) {
+            used++;
+            for (PlanBook.Line line : paragraph) used += line.lines();
+        }
+        return used;
+    }
+
+    @Test
+    void onlyThePetsNameIsBoldOnTheFirstPage() {
+        AnimalRecord ember = new AnimalRecord(new UUID(0, 201), "minecraft:horse", "Ember", false, null, null, 1, 2, false, null, null,
+                new UUID(9, 1), "Alex", null, null, null);
+        Component page = FamilyBook.overview(ember, 5);
+        assertFalse(page.getStyle().isBold());
+        List<Component> siblings = page.getSiblings();
+        assertEquals("Ember", siblings.get(0).getString());
+        assertTrue(siblings.get(0).getStyle().isBold());
+        for (Component line : siblings.subList(1, siblings.size())) assertFalse(line.getStyle().isBold(), line.getString());
     }
 
     private static AnimalRecord wolf(long id, String name, String coat) {
@@ -92,15 +159,15 @@ class MenuBookTest {
         AnimalRecord pepper = wolf(1, "Pepper", "minecraft:pale"), ziggy = wolf(2, "Ziggy", "minecraft:woods");
         BreedingPlan plan = new BreedingPlan(pepper, ziggy, new Kinship(Map.of(pepper.id(), pepper, ziggy.id(), ziggy)), BreedingRules.server());
         for (String language : List.of("en_us", "de_de", "ja_jp")) {
-            List<List<PlanBook.Paragraph>> pages = MenuText.bookPages(PlanBook.paragraphs(language, plan), PlanBook.Paragraph::lines);
+            List<List<List<PlanBook.Line>>> pages = MenuText.bookPages(PlanBook.paragraphs(language, plan), PlanBook.Line::lines);
             assertTrue(pages.size() <= 2, language + ": " + pages.size() + " pages");
         }
         String text = String.join("\n", PlanBook.paragraphs("en_us", plan).stream().flatMap(List::stream)
-                .map(paragraph -> ServerText.plain("en_us", paragraph.text())).toList());
+                .map(line -> ServerText.plain("en_us", line.text())).toList());
         assertTrue(text.contains("Variant: Pale 50%, Woods 50%"), text);
         assertFalse(text.contains("either parent"), text);
         String german = String.join("\n", PlanBook.paragraphs("de_de", plan).stream().flatMap(List::stream)
-                .map(paragraph -> ServerText.plain("de_de", paragraph.text())).toList());
+                .map(line -> ServerText.plain("de_de", line.text())).toList());
         assertTrue(german.contains("Blass") && german.contains("Wald"), german);
     }
 

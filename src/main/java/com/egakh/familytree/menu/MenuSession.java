@@ -1,5 +1,6 @@
 package com.egakh.familytree.menu;
 
+import com.egakh.familytree.appraisal.MountAppraisals;
 import com.egakh.familytree.breeding.BreedingPair;
 import com.egakh.familytree.breeding.BreedingPlan;
 import com.egakh.familytree.breeding.BreedingRules;
@@ -50,9 +51,14 @@ final class MenuSession {
     private static final int PAGE_SIZE = 45;
     private static final int CHILD_START = 27;
     private static final int CHILD_SLOTS = 18;
+    /** With more than one page of children, the last two child slots hold the page arrows. */
+    private static final int PAGED_CHILD_SLOTS = 16;
+    private static final int CHILD_PREVIOUS = 43, CHILD_NEXT = 44;
     private static final int PREVIOUS = 45, LEFT = 46, LEFT_INNER = 47, LEFT_CENTER = 48, INFO = 49,
             RIGHT_CENTER = 50, RIGHT_INNER = 51, CLOSE = 52, NEXT = 53;
-    private static final int FOCUS = 22, PARENT_A = 10, PARENT_B = 16, CONFIRM = 38, CANCEL = 42, PLAN = 24, RELATIVES = 20;
+    private static final int FOCUS = 22, PARENT_A = 10, PARENT_B = 16, CONFIRM = 38, CANCEL = 42;
+    /** A family page's own actions sit at the ends of the bottom row, apart from the tree. */
+    private static final int RELATIVES = 45, PLAN = 53;
     private static final int[][] GRANDPARENTS = {{0, 2}, {6, 8}};
     private static final int TOOLTIP_COLUMNS = 40;
     private static final int MAX_QUERY = 64;
@@ -310,7 +316,8 @@ final class MenuSession {
         List<UUID> kids = index.children(petId).stream().filter(id -> view(id) != null).toList();
         int hidden = index.hiddenChildren(petId);
         int childSlots = kids.size() + (hidden > 0 ? 1 : 0);
-        int pages = Math.max(1, (childSlots + CHILD_SLOTS - 1) / CHILD_SLOTS);
+        int perPage = childSlots > CHILD_SLOTS ? PAGED_CHILD_SLOTS : CHILD_SLOTS;
+        int pages = Math.max(1, (childSlots + perPage - 1) / perPage);
         childPage = Math.max(0, Math.min(childPage, pages - 1));
         int shownPage = childPage;
         boolean manage = manageable(pet);
@@ -329,16 +336,16 @@ final class MenuSession {
                             "familytree.menu.role.grandparent", "familytree.menu.grandparent_unknown", false);
                 }
             }
-            for (int i = 0; i < CHILD_SLOTS && shownPage * CHILD_SLOTS + i < kids.size(); i++) {
-                AnimalRecord child = view(kids.get(shownPage * CHILD_SLOTS + i));
+            for (int i = 0; i < perPage && shownPage * perPage + i < kids.size(); i++) {
+                AnimalRecord child = view(kids.get(shownPage * perPage + i));
                 if (child != null) putRelative(menu, CHILD_START + i, child, petId, "familytree.menu.role.child", null, false);
             }
-            int afterChildren = kids.size() - shownPage * CHILD_SLOTS;
-            if (hidden > 0 && afterChildren < CHILD_SLOTS) menu.put(CHILD_START + afterChildren,
+            int afterChildren = kids.size() - shownPage * perPage;
+            if (hidden > 0 && afterChildren < perPage) menu.put(CHILD_START + afterChildren,
                     icon(Items.GRAY_DYE, text("familytree.menu.children.hidden", hidden), List.of(), false), null);
-            if (shownPage > 0) menu.put(PREVIOUS, button(Items.ARROW, text("familytree.menu.children.previous"),
+            if (shownPage > 0) menu.put(CHILD_PREVIOUS, button(Items.ARROW, text("familytree.menu.children.previous"),
                     pageLine(shownPage, pages)), () -> { childPage--; showFamily(petId); });
-            if (shownPage < pages - 1) menu.put(NEXT, button(Items.ARROW, text("familytree.menu.children.next"),
+            if (shownPage < pages - 1) menu.put(CHILD_NEXT, button(Items.ARROW, text("familytree.menu.children.next"),
                     pageLine(shownPage + 2, pages)), () -> { childPage++; showFamily(petId); });
             menu.put(LEFT, button(Items.ARROW, text("familytree.screen.back"), List.of()), this::back);
             if (manage && mayLocate) menu.put(LEFT_INNER, button(Items.RECOVERY_COMPASS, text("familytree.locate.button"),
@@ -414,6 +421,7 @@ final class MenuSession {
             return;
         }
         player.closeContainer();
+        MountAppraisals.holdForChat(player);
         ServerText.send(player, NearbyRelatives.summary(result));
         RelativeMarkers.mark(player, petId, 0xFFFFFF);
         for (RelativesResult.Relative relative : result.relatives()) {

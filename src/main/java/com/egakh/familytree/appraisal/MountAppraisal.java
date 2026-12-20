@@ -21,6 +21,10 @@ public record MountAppraisal(String species, List<Row> rows) {
     public static final int TRAILS_COLOR = 0xFFE86B6B;
     public static final String BEATS_MARKER = "▲";
     public static final String TRAILS_MARKER = "▼";
+    /** Light enough to read over sunlit grass and pale coats, where Minecraft's gray fades into the ground. */
+    public static final int NOTE_COLOR = 0xFFD8D8D8;
+    public static final int TOP_RANGE_COLOR = 0xFFFFC94A;
+    public static final int TOP_RANGE = 80;
     public static final int MIN_STRENGTH = 1;
     public static final int MAX_STRENGTH = 5;
 
@@ -88,5 +92,9 @@ public record MountAppraisal(String species, List<Row> rows) {
 
     public static int markerColor(Trend trend) {
         return trend == Trend.BEATS_BOTH ? BEATS_COLOR : TRAILS_COLOR;
+    }
+
+    public static int rangeColor(int percent) {
+        return percent >= TOP_RANGE ? TOP_RANGE_COLOR : NOTE_COLOR;
     }
 }

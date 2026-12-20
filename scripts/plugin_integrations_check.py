@@ -52,9 +52,9 @@ OPERATOR_NODES = [
     ('settings', '/familytree settings', 'Family Tree settings from'),
 ]
 REFUSALS = {'others.view': ["No record for 'Rover'"], 'others.manage': ["Only a pet's owner or a server operator"]}
-# A family page's buttons, each with a slot of its row that stays empty. Only the bottom row fills empty slots with panes.
-BUTTONS = {'Locate': (47, 45), 'Rename': (48, 45), 'Show relatives': (20, 19)}
-CLOSE, PANES = (52, 45), (53, 45)
+# A family page's buttons in the bottom row, where an empty slot shows the same pane as the browser's first page at BROWSER_PANE.
+BUTTONS = {'Locate': 47, 'Rename': 48, 'Show relatives': 45}
+BACK, CLOSE = 46, 52
 
 
 class Integrations(pcc.Session):
@@ -214,15 +214,18 @@ class Integrations(pcc.Session):
         return any(text in reply for text in texts)
 
     def family_page(self, shot):
-        """The buttons of BUTTONS that the first pet's family page shows. Two panes and Close prove the page is open."""
+        """The buttons of BUTTONS that the first pet's family page shows. Back where the browser has its filter, and the same Close, prove the page is open."""
+        browser = f'{shot}-browser'
         self.chat('/familytree')
+        self.move(20, 20)
+        self.shot(browser)
         self.slot(0)
         self.move(20, 20)
         self.shot(shot)
         self.key('Escape')
-        if not self.same_slot(shot, PANES[1], PANES[0]) or self.same_slot(shot, CLOSE[1], CLOSE[0]):
+        if self.same_slot(shot, BACK, BACK, browser) or not self.same_slot(shot, CLOSE, CLOSE, browser):
             return 'no family page'
-        return [name for name, (slot, empty) in BUTTONS.items() if not self.same_slot(shot, empty, slot)]
+        return [name for name, slot in BUTTONS.items() if not self.same_slot(shot, pcc.BROWSER_PANE, slot, browser)]
 
     def action_bar(self, shot):
         """Counts bright pixels where the action bar draws its text. Grass alone has none."""

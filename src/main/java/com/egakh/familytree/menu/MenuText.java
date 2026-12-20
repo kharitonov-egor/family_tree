@@ -78,34 +78,61 @@ public final class MenuText {
     }
 
     /**
-     * Puts paragraphs on book pages, a blank line apart. A section moves to a new page when the rest of the current
-     * page can't hold it, and splits between paragraphs only when it is longer than a page.
+     * Puts paragraphs on book pages, a blank line apart. A paragraph is a list of lines kept in order. A page ends only
+     * when its next line doesn't fit, so a paragraph that the rest of a page can't hold continues on the next page.
+     * Returns each page's paragraphs, or the part of a paragraph that page holds.
      */
-    public static <T> List<List<T>> bookPages(List<List<T>> sections, ToIntFunction<T> lines) {
-        List<List<T>> pages = new ArrayList<>();
-        List<T> page = new ArrayList<>();
+    public static <T> List<List<List<T>>> bookPages(List<List<T>> paragraphs, ToIntFunction<T> lines) {
+        List<List<List<T>>> pages = new ArrayList<>();
+        List<List<T>> page = new ArrayList<>();
         int used = 0;
-        for (List<T> section : sections) {
-            int needed = -1;
-            for (T paragraph : section) needed += 1 + lines.applyAsInt(paragraph);
-            if (!page.isEmpty() && needed <= BOOK_LINES && used + 1 + needed > BOOK_LINES) {
-                pages.add(page);
-                page = new ArrayList<>();
-                used = 0;
-            }
-            for (T paragraph : section) {
-                int height = lines.applyAsInt(paragraph);
-                if (!page.isEmpty() && used + 1 + height > BOOK_LINES) {
+        for (List<T> paragraph : paragraphs) {
+            List<T> part = null;
+            for (T line : paragraph) {
+                int height = lines.applyAsInt(line);
+                int gap = part != null || page.isEmpty() ? 0 : 1;
+                if (!page.isEmpty() && used + gap + height > BOOK_LINES) {
                     pages.add(page);
                     page = new ArrayList<>();
                     used = 0;
+                    part = null;
+                    gap = 0;
                 }
-                used += page.isEmpty() ? height : 1 + height;
-                page.add(paragraph);
+                if (part == null) {
+                    part = new ArrayList<>();
+                    page.add(part);
+                }
+                part.add(line);
+                used += gap + height;
             }
         }
         if (!page.isEmpty()) pages.add(page);
         return pages;
+    }
+
+    /**
+     * Cuts text that is taller than a book page into pieces that each fit one, breaking at the last space that fits,
+     * or inside a word wider than the page. Text that fits comes back whole.
+     */
+    public static List<String> pageSized(String text) {
+        List<String> pieces = new ArrayList<>();
+        String rest = text;
+        while (bookLines(rest, false) > BOOK_LINES) {
+            int[] points = rest.codePoints().toArray();
+            int fit = 1;
+            while (fit < points.length && bookLines(new String(points, 0, fit + 1), false) <= BOOK_LINES) fit++;
+            int cut = fit;
+            for (int i = fit; i > 0; i--) {
+                if (points[i] == ' ') {
+                    cut = i;
+                    break;
+                }
+            }
+            pieces.add(new String(points, 0, cut).strip());
+            rest = new String(points, cut, points.length - cut).strip();
+        }
+        if (!rest.isEmpty() || pieces.isEmpty()) pieces.add(rest);
+        return pieces;
     }
 
     /** Breaks text into tooltip lines. Wide CJK characters count as two columns. */
