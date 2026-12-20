@@ -279,6 +279,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
      * example family is read-only, so it shows only the tools that move around the tree.
      */
     private void addTools() {
+        if (portraitCapture != null) portraitCapture.relayout();
         boolean maps = !example && MapWaypoints.available();
         boolean frames = !example && ClientTransport.canSend(FrameTileRequest.TYPE);
         boolean paged = forestPages.size() > 1;
@@ -757,6 +758,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
             next.accept(portraits);
         });
         showDrawer(false);
+        setFocused(null);
         updateControls();
     }
 
@@ -859,7 +861,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         gfx.fill(0, 0, this.width, this.height, 0xCC0F1115);
         refreshFooterFloor();
         Component zoomLabel = zoomLabel();
-        int hintWidth = footerWidth(zoomLabel);
+        int hintWidth = footerWidth();
         gfx.enableScissor(0, canvasTop, canvasRight(), canvasFloor());
         Marker hovered = null;
         TreeLayout.Node hoveredCard = hoveredNode(mouseX, mouseY);
@@ -940,7 +942,8 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
             String label = pageLabelWithin(page, pageSlot.width() - 44);
             gfx.centeredText(this.font, label, pageSlot.x() + pageSlot.width() / 2, pageSlot.y() + 5, 0xFFE0E6EE);
         }
-        renderWidgets(gfx, mouseX, mouseY, delta);
+        boolean capturing = portraitCapture != null;
+        renderWidgets(gfx, capturing ? -1 : mouseX, capturing ? -1 : mouseY, delta);
         //? if <1.21.6 {
         /*if (drawer) gfx.pose().popPose();
         *///?}
@@ -1012,12 +1015,14 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         return Component.translatable("familytree.screen.tree.zoom", Math.round(viewport.zoom * 100));
     }
 
-    private int footerWidth(Component zoomLabel) {
-        return Math.max(1, this.width - 24 - this.font.width(zoomLabel));
+    /** Sized for the widest zoom label, so zooming never rewraps the footer and moves the edge Fit just used. */
+    private int footerWidth() {
+        int widest = this.font.width(Component.translatable("familytree.screen.tree.zoom", 888));
+        return Math.max(1, this.width - 24 - widest);
     }
 
     private void refreshFooterFloor() {
-        footerFloor = footerTop(footerLines(status.getString().isEmpty() ? selectionHint() : status, footerWidth(zoomLabel()))) - 4;
+        footerFloor = footerTop(footerLines(status.getString().isEmpty() ? selectionHint() : status, footerWidth())) - 4;
     }
 
     private int footerTop(List<String> footer) {

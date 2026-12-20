@@ -179,7 +179,14 @@ public final class PortraitCapture {
         framesDrawn = 0;
     }
 
-    /** A resize moves the screen's own buttons, which could land on slots laid out for the old size. */
+    /**
+     * A resize moves the screen's own buttons, which could land on slots laid out for the old size, and it can clear
+     * the framebuffer before the next draw, so the screen calls this whenever it lays itself out again.
+     */
+    public void relayout() {
+        if (!reading) requeueBatch();
+    }
+
     private void requeueBatch() {
         for (int i = batch.size() - 1; i >= 0; i--) pending.add(0, batch.get(i).record());
         batch = List.of();
