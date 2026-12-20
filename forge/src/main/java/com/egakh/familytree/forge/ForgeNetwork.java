@@ -36,6 +36,7 @@ final class ForgeNetwork {
         channel(RelativesResult.TYPE, RelativesResult.STREAM_CODEC);
         channel(AppraisalResult.TYPE, AppraisalResult.STREAM_CODEC);
         channel(BreedingRulesPayload.TYPE, BreedingRulesPayload.STREAM_CODEC);
+        channel(FrameResult.TYPE, FrameResult.STREAM_CODEC);
         serverbound(LinkParentsRequest.TYPE, LinkParentsRequest.STREAM_CODEC, FamilyTreePackets::link);
         serverbound(OpenFamilyTreeRequest.TYPE, OpenFamilyTreeRequest.STREAM_CODEC, FamilyTreePackets::open);
         serverbound(DiscoverPetsRequest.TYPE, DiscoverPetsRequest.STREAM_CODEC, FamilyTreePackets::discover);
@@ -44,6 +45,7 @@ final class ForgeNetwork {
         serverbound(WaypointRequest.TYPE, WaypointRequest.STREAM_CODEC, FamilyTreePackets::waypoint);
         serverbound(RelativesRequest.TYPE, RelativesRequest.STREAM_CODEC, FamilyTreePackets::relatives);
         serverbound(AppraisalRequest.TYPE, AppraisalRequest.STREAM_CODEC, FamilyTreePackets::appraise);
+        serverbound(FrameTileRequest.TYPE, FrameTileRequest.STREAM_CODEC, com.egakh.familytree.frame.FramedTrees::upload);
     }
 
     static boolean present(CustomPacketPayload.Type<?> type, Connection connection) {

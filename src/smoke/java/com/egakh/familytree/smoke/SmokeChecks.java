@@ -65,7 +65,7 @@ public final class SmokeChecks {
             require(baby.deceased() && baby.deathCause() != null, "Death history missing");
             require(state.all().size() >= oldCount + 3, "Old history disappeared");
             horseChecks(world, state);
-            String animals = animalChecks(server, world, state);
+            String animals = animalChecks(server, world, state) + "; " + frameChecks(world);
             Files.writeString(Path.of("smoke-result.txt"), "PASS: old history=" + oldCount
                     + "; automatic discovery; breeding mixin; owner inheritance; permissions; rename; death record"
                     + "; horse discovery, breeding, and owner inheritance; horse stats at birth and unload; llama strength"
@@ -225,6 +225,86 @@ public final class SmokeChecks {
             else Files.writeString(config, original);
             FamilyTreeServerSettings.load();
         }
+    }
+
+    /**
+     * Makes a framed tree from drawn tiles, hangs it on a wall, and takes it down. The map numbers go into a file,
+     * so the next run on the same world checks that the maps survived the restart.
+     */
+    private static String frameChecks(ServerLevel world) throws Exception {
+        Path saved = Path.of("frame-smoke.txt");
+        String restart = "no earlier run to compare";
+        if (Files.exists(saved)) {
+            for (String entry : Files.readString(saved).trim().split(",")) {
+                String[] mapAndColor = entry.split("=");
+                require(framedColor(world, Integer.parseInt(mapAndColor[0])) == Integer.parseInt(mapAndColor[1]),
+                        "Map " + mapAndColor[0] + " changed after a restart");
+            }
+            restart = "maps kept after a restart";
+        }
+        int columns = 3, rows = 2;
+        byte[][] tiles = new byte[columns * rows][com.egakh.familytree.frame.FrameGrid.TILE_BYTES];
+        for (int index = 0; index < tiles.length; index++) java.util.Arrays.fill(tiles[index], (byte) (8 + 4 * index));
+        net.minecraft.world.item.ItemStack kit = com.egakh.familytree.frame.FramedTreeItems.create(world,
+                new com.egakh.familytree.frame.FrameUploads.Picture(columns, rows, "Smoke family", tiles), "en_us");
+        com.egakh.familytree.frame.FrameData data = com.egakh.familytree.frame.FramedTreeItems.read(kit);
+        require(data != null && data.kit() && data.maps().length == 6 && data.title().equals("Smoke family"), "The framed tree item lost its data");
+        StringBuilder numbers = new StringBuilder();
+        for (int index = 0; index < 6; index++) {
+            require(framedColor(world, data.maps()[index]) == 8 + 4 * index, "Tile " + index + " has the wrong colors");
+            numbers.append(index == 0 ? "" : ",").append(data.maps()[index]).append('=').append(8 + 4 * index);
+        }
+        framedColor(world, data.preview());
+        net.minecraft.core.Direction face = net.minecraft.core.Direction.SOUTH;
+        for (int x = 5; x <= 9; x++) {
+            for (int y = 79; y <= 82; y++) {
+                world.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y, 10), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+                world.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y, 11), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+            }
+        }
+        net.minecraft.core.BlockPos clicked = new net.minecraft.core.BlockPos(7, 80, 11);
+        net.minecraft.world.phys.AABB wall = new net.minecraft.world.phys.AABB(4, 78, 10, 11, 84, 13);
+        require(com.egakh.familytree.frame.FramedTrees.hang(world, clicked.above(3), face, data, "en_us", pos -> true).isEmpty()
+                && world.getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class, wall).isEmpty(),
+                "A framed tree hung past the top of its wall");
+        require(com.egakh.familytree.frame.FramedTrees.hang(world, clicked, face, data, "en_us", pos -> pos.getX() != 8).isEmpty(),
+                "A framed tree hung where a block is protected");
+        List<net.minecraft.world.entity.decoration.ItemFrame> frames = com.egakh.familytree.frame.FramedTrees.hang(world, clicked, face, data, "en_us", pos -> true);
+        require(frames.size() == 6 && world.getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class, wall).size() == 6,
+                "The framed tree did not hang six frames");
+        for (int index = 0; index < 6; index++) {
+            net.minecraft.world.entity.decoration.ItemFrame frame = frames.get(index);
+            com.egakh.familytree.frame.FrameData tile = com.egakh.familytree.frame.FramedTreeItems.read(frame.getItem());
+            require(tile != null && tile.index() == index && tile.map() == data.maps()[index], "Frame " + index + " holds the wrong map");
+            require(frame.getPos().getX() == 6 + index % 3 && frame.getPos().getY() == 81 - index / 3,
+                    "Frame " + index + " hangs at " + frame.getPos() + ", so the picture is out of order for a viewer");
+            require(com.egakh.familytree.frame.FramedTrees.holdsTile(frame), "A tile's frame can be turned");
+        }
+        require(com.egakh.familytree.frame.FramedTrees.takeDown(frames.get(4), null), "Taking down a tile was left to Minecraft");
+        require(world.getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class, wall).stream().allMatch(Entity::isRemoved)
+                && frames.stream().allMatch(Entity::isRemoved), "Taking one tile down left other frames on the wall");
+        require(com.egakh.familytree.frame.FramedTrees.takeDown(frames.get(2), null), "A removed tile was left to Minecraft");
+        List<net.minecraft.world.entity.item.ItemEntity> drops = world.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, wall);
+        require(drops.size() == 1, "Taking the tree down dropped " + drops.size() + " items instead of one");
+        com.egakh.familytree.frame.FrameData dropped = com.egakh.familytree.frame.FramedTreeItems.read(drops.get(0).getItem());
+        require(dropped != null && dropped.kit() && dropped.samePicture(data) && dropped.map() == data.preview(), "The dropped item is not the whole tree");
+        drops.get(0).discard();
+        Files.writeString(saved, numbers.toString());
+        return "framed tree maps, hanging, and taking down; " + restart;
+    }
+
+    /** The first byte of a stored map, after checking that it is locked and one color throughout. */
+    private static int framedColor(ServerLevel world, int map) throws Exception {
+        Object data = null;
+        for (var method : ServerLevel.class.getMethods()) {
+            if (!method.getName().equals("getMapData") || method.getParameterCount() != 1) continue;
+            Class<?> key = method.getParameterTypes()[0];
+            data = method.invoke(world, key == String.class ? "map_" + map : key.getConstructor(int.class).newInstance(map));
+        }
+        require(data instanceof net.minecraft.world.level.saveddata.maps.MapItemSavedData, "Map " + map + " is missing");
+        var stored = (net.minecraft.world.level.saveddata.maps.MapItemSavedData) data;
+        require(stored.locked, "Map " + map + " is not locked, so the world could redraw it");
+        return stored.colors[0];
     }
 
     private static boolean exists(String className) {

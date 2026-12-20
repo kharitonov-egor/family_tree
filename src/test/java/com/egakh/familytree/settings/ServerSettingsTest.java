@@ -160,7 +160,7 @@ class ServerSettingsTest {
         assertEquals(3, settings.operatorLevel());
         assertEquals(new ServerSettings.OwnerActions(false, true, true, false), settings.ownerActions());
         assertEquals(25, settings.listLimit());
-        assertEquals(new ServerSettings.Cooldowns(0, 2_000, 10_000, 250, 1_000, 200), settings.cooldowns());
+        assertEquals(new ServerSettings.Cooldowns(0, 2_000, 10_000, 250, 1_000, 200, 5_000), settings.cooldowns());
         assertFalse(settings.linkingStick());
         assertEquals("Pedigree Wand", settings.linkingStickName());
         assertEquals(30, settings.linkingSelectionSeconds());
@@ -168,6 +168,15 @@ class ServerSettingsTest {
         assertFalse(settings.farmLimitMessage());
         assertFalse(settings.locateTeleportLink());
         assertFalse(settings.discoverPetsOnLoad());
+    }
+
+    @Test void framedTreeSettingsReadTheirValues() throws IOException {
+        assertEquals(new ServerSettings.FramedTrees(true, true), ServerSettings.DEFAULT.framedTrees());
+        assertEquals(5_000, ServerSettings.DEFAULT.cooldowns().frame());
+        ServerSettings.Parsed parsed = ServerSettings.parse(load("framedTrees=false\nframedTreeCost=false\nframeCooldownMillis=30000\n"));
+        assertEquals(List.of(), parsed.problems());
+        assertEquals(new ServerSettings.FramedTrees(false, false), parsed.settings().framedTrees());
+        assertEquals(30_000, parsed.settings().cooldowns().frame());
     }
 
     @Test void valuesWithSpecialCharactersSurviveTheRewrite() throws IOException {

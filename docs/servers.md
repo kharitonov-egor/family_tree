@@ -30,6 +30,7 @@ Family Tree checks these nodes through fabric-permissions-api on Fabric and thro
 | `familytree.appraise` | everyone, or nobody with `mountAppraisal=false` | A mount's stats in the action bar when the player looks at or rides it, the client mod's request for them, and `/familytree appraise`. Without it nothing shows and nothing is sent. |
 | `familytree.breed` | everyone | `/familytree breed` and **Plan breeding** in the chest menu. The breeding planner screen works from the client's own family list, so it needs no node. |
 | `familytree.map` | everyone, or operators with `ownersCanLocate=false` | `/familytree map on`, which puts the player's pets on the web map. It also needs `familytree.locate`. `/familytree map off` needs no node. |
+| `familytree.frame` | everyone, or nobody with `framedTrees=false` | The client mod's **Frame** button, which turns a tree into maps, and hanging a framed tree on a wall. Taking one down needs no node. See [Framed family trees](#framed-family-trees). |
 | `familytree.others.view` | set by `viewPolicy`: operators, everyone, or nobody | Browsing every player's pets |
 | `familytree.others.manage` | operators | Locating, renaming, and editing other players' pets. Each action also needs its own node. |
 | `familytree.prune` | operators | `/familytree prune deceased`, `farm`, and `species` |
@@ -76,6 +77,7 @@ When a value can't be used, Family Tree uses the default, or the nearest allowed
 | `locateCooldownMillis` | `250` | 0 to 60000 | Per player: `/familytree locate`, **Locate pet**, and waypoints |
 | `editCooldownMillis` | `250` | 0 to 60000 | Per player: renames, parent and age edits by command or screen, confirming the linking stick, `/familytree map on`, and `/familytree appraise on` and `off` |
 | `relativesCooldownMillis` | `200` | 0 to 60000 | Per player: the relatives key and **Show relatives nearby**. The client mod's mount stat requests have their own cooldown of the same length. |
+| `frameCooldownMillis` | `5000` | 0 to 60000 | Per player: time between two framed trees |
 | `linkingStick` | `true` | `true`, `false` | `false` turns the linking stick off |
 | `linkingStickName` | `familytree` | 1 to 50 characters | The anvil name that makes a stick the linking stick, ignoring case |
 | `linkingSelectionSeconds` | `120` | 10 to 3600 | How long the linking stick keeps a selection |
@@ -91,6 +93,8 @@ When a value can't be used, Family Tree uses the default, or the nearest allowed
 | `ignoredSpecies` | empty | species ids | Species to never record, including new pets |
 | `farmRecordLimit` | `5000` | 0 to 50000 | Unnamed animals other than pets the history keeps |
 | `autoPruneFarmRecords` | `false` | `true`, `false` | Back up, then delete the oldest deceased unnamed animals other than pets at the limit |
+| `framedTrees` | `true` | `true`, `false` | Whether players can make [framed family trees](#framed-family-trees). Default for `familytree.frame`. |
+| `framedTreeCost` | `true` | `true`, `false` | Whether a framed tree costs one empty map for each map of its picture. Creative players never pay. |
 | `mapMarkers` | `false` | `true`, `false` | Whether BlueMap shows the pets of owners who ran `/familytree map on`. See [Web map markers](#web-map-markers). |
 | `mapMarkerSeconds` | `60` | 10 to 3600 | How often the web map markers move to the pets' latest positions |
 
@@ -128,6 +132,23 @@ Every player sees a mount's stats in the action bar by default. `mountAppraisal=
 Players can also hide the line for themselves. The client mod has a setting for it. Players without the mod run `/familytree appraise off`, and `/familytree appraise on` brings the line back. `/familytree appraise` says which one applies. The command needs the `familytree.appraise` node, so it can't turn the line on where the server turned it off. A change waits for the player's `editCooldownMillis`, which limits how often the file below gets written. The 1.4.0 client mod has no such setting and gets its line from the server, so its players use the command too.
 
 Family Tree keeps the list of players who turned the line off at `familytree-appraisal-off.txt` in the world folder, one UUID per line, outside `familytree.dat`. There is no file until somebody turns it off. Deleting a line and restarting shows that player the stats again. The file moves with the world between the mod and the plugin.
+
+## Framed family trees
+
+A player with the client mod clicks **Frame** in a tree and gets one item, a map that shows the whole picture. Using it on a wall hangs the tree as a grid of item frames with one map each, up to 8 wide and 6 tall. Punching any of them takes the whole tree down as the same item.
+
+The frames and maps are vanilla. Players without the mod see the tree, can hang one they were given, and can take it down. Nothing about it goes into `familytree.dat`. The world saves each map as `data/map_<number>.dat`, like a map a player locked on a cartography table, plus one more for the picture on the item. A 4 by 3 tree uses 13 map numbers. Maps stay in the world after the tree is gone, as vanilla maps do.
+
+The player's client draws the picture, and the server can't check that it shows a family tree. That makes a framed tree as open as a sign or a banner, so the limits are yours:
+
+- `framedTrees=false` turns the button off, refuses uploads, and stops new trees from being hung. Trees already on a wall stay. Deny `familytree.frame` to single players or groups for the same effect.
+- `frameCooldownMillis` spaces out a player's trees. A refused upload stores nothing.
+- `framedTreeCost` charges one empty map per map of the picture in survival and adventure mode.
+- The server accepts only map colors the game has, at most 48 maps per tree, and one unfinished upload per player.
+
+Hanging a tree asks the same questions as placing an item frame on each block, so spawn protection and adventure mode stop it. A claim mod that only watches block and entity placement events doesn't see these frames. If your claims work that way, deny `familytree.frame` outside the groups you trust.
+
+A framed tree item copies like any map, with one empty map on a crafting table or a cartography table. On a server without Family Tree, or with the plugin, the maps and frames still show. There a punch drops one map and leaves the rest, and those maps hang the whole tree again once the mod is back.
 
 ## Web map markers
 

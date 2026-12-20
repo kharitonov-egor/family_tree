@@ -49,6 +49,9 @@ permissions:
   familytree.map:
     description: Show your pets on the server's web map with /familytree map on. Everyone by default, operators with ownersCanLocate false.
     default: false
+  familytree.frame:
+    description: Make a framed family tree with the client mod's Frame button, on a server that runs the mod. The plugin doesn't make framed trees yet. Everyone by default, nobody with framedTrees false.
+    default: false
   familytree.others.view:
     description: Browse every player's pets. Set by viewPolicy, operators by default.
     default: false

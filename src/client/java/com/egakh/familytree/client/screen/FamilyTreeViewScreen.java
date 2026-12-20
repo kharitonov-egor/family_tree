@@ -6,7 +6,13 @@ import com.egakh.familytree.network.payloads.RenamePetRequest;
 import com.egakh.familytree.network.payloads.LocatePetRequest;
 import com.egakh.familytree.network.payloads.WaypointRequest;
 import com.egakh.familytree.client.integration.MapWaypoints;
+import com.egakh.familytree.client.export.FramedTreeImage;
 import com.egakh.familytree.client.export.TreeImageExporter;
+import com.egakh.familytree.frame.FrameGrid;
+import com.egakh.familytree.frame.FrameUploads;
+import com.egakh.familytree.network.payloads.FrameResult;
+import com.egakh.familytree.network.payloads.FrameTileRequest;
+import com.egakh.familytree.permissions.FamilyTreePermission;
 import com.egakh.familytree.client.export.PetPortraits;
 import com.egakh.familytree.client.export.PortraitCapture;
 import com.egakh.familytree.permissions.PetAccess;
@@ -92,11 +98,15 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
     private Button locateButton;
     private Button waypointButton;
     private Button exportButton;
+    private Button frameButton;
+    private UUID frameRequest;
+    private int frameTicks, frameColumns, frameRows;
     private Button parentsButton, folderButton, refreshButton;
     private java.nio.file.Path exportedFile;
     private Component status = Component.empty();
     private boolean exporting;
     private PortraitCapture portraitCapture;
+    private static final int FRAME_REPLY_TICKS = 200;
     private boolean dragging = false;
     private double lastMouseX;
     private double lastMouseY;
@@ -270,6 +280,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
     /** Lays the tool buttons out to fit the window: rows above the tree, or a column beside it in a short window. */
     private void addTools() {
         boolean maps = MapWaypoints.available();
+        boolean frames = ClientTransport.canSend(FrameTileRequest.TYPE);
         boolean paged = forestPages.size() > 1;
         int pageText = 0;
         for (int i = 0; paged && i < forestPages.size(); i++) pageText = Math.max(pageText, this.font.width(pageLabel(i)));
@@ -278,6 +289,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
                 toolWidth("familytree.screen.tree.collapse", "familytree.screen.tree.expand"),
                 toolWidth("familytree.screen.tree.expand_all"), toolWidth("familytree.locate.button"),
                 maps ? toolWidth("familytree.waypoint.button") : -1, toolWidth("familytree.export.button"),
+                frames ? toolWidth("familytree.frame.button") : -1,
                 toolWidth("familytree.parents.button"), toolWidth("familytree.refresh"),
                 toolWidth("familytree.export.open_folder"),
                 paged ? 48 + pageText + 8 : -1,
@@ -311,6 +323,11 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         }
         exportButton = tool(slots.next(), "familytree.export.button", button -> exportTree());
         exportButton.active = !exporting;
+        frameButton = null;
+        if (frames) {
+            frameButton = tool(slots.next(), "familytree.frame.button", button -> frameTree());
+            frameButton.setTooltip(Tooltip.create(Component.translatable("familytree.frame.tooltip")));
+        }
         parentsButton = tool(slots.next(), "familytree.parents.button", button -> {
             AnimalRecord selected = records.get(selectedId);
             if (!example && selected != null) minecraft.setScreen(new ParentLinksScreen(this, snapshot, selected));
@@ -584,6 +601,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         if (waypointButton != null) waypointButton.active = centerButton.active && canManage
                 && (ClientTransport.canSend(WaypointRequest.TYPE) || selected.lastSeen() != null);
         exportButton.active = live && !exporting;
+        if (frameButton != null) frameButton.active = live && !exporting;
         refreshButton.active = live;
         if (previousPage != null) previousPage.active = page > 0;
         if (nextPage != null) nextPage.active = page < forestPages.size() - 1;
@@ -603,17 +621,41 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
     }
 
     private void exportTree() {
-        if (example || exporting || this.minecraft == null || tree == null) return;
-        // Exported cards keep their fixed size, whatever height the screen gives its cards.
+        TreeLayout.Result shown = exportLayout();
+        if (shown == null) return;
+        status = Component.translatable("familytree.export.saving");
+        withPortraits(shown, portraits -> writeExport(shown, portraits));
+    }
+
+    /** Draws the tree for a wall of maps and sends it to the server, which answers with the item that hangs it. */
+    private void frameTree() {
+        TreeLayout.Result shown = exportLayout();
+        if (shown == null) return;
+        int[] size = FramedTreeImage.size(picture(shown, Map.of()));
+        if (!FrameGrid.valid(size[0], size[1])) {
+            status = Component.translatable("familytree.frame.too_large", size[0], size[1], FrameGrid.MAX_COLUMNS, FrameGrid.MAX_ROWS);
+            return;
+        }
+        status = Component.translatable("familytree.frame.preparing");
+        withPortraits(shown, portraits -> sendFrame(picture(shown, portraits)));
+    }
+
+    /** The shown tree with cards at their fixed export size, or null with the reason in the status line. */
+    private TreeLayout.Result exportLayout() {
+        if (example || exporting || this.minecraft == null || tree == null) return null;
         TreeLayout.Result shown = tree.cardHeight == TreeLayout.NODE_HEIGHT ? tree : layoutShown(layoutAll(TreeLayout.NODE_HEIGHT));
         try {
             TreeImageExporter.requireExportable(shown);
         } catch (IllegalArgumentException tooLarge) {
             status = singlePetTree() ? Component.translatable("familytree.export.too_large")
                     : Component.translatable("familytree.export.family_too_large", shown.nodes.size());
-            return;
+            return null;
         }
-        // Cats, wolves, and horses keep their texture portraits. Every other species uses its in-game model.
+        return shown;
+    }
+
+    /** Cats, wolves, and horses keep their texture portraits. Every other species uses its in-game model. */
+    private void withPortraits(TreeLayout.Result shown, java.util.function.Consumer<Map<String, java.awt.image.BufferedImage>> next) {
         Map<String, java.awt.image.BufferedImage> portraits = new HashMap<>();
         List<AnimalRecord> models = new ArrayList<>();
         for (TreeLayout.Node node : shown.nodes) {
@@ -625,25 +667,21 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         }
         exporting = true;
         exportButton.active = false;
-        status = Component.translatable("familytree.export.saving");
+        if (frameButton != null) frameButton.active = false;
         if (models.isEmpty()) {
-            writeExport(shown, portraits);
+            next.accept(portraits);
             return;
         }
         portraitCapture = new PortraitCapture(models, captured -> {
             portraitCapture = null;
             portraits.putAll(captured);
-            writeExport(shown, portraits);
+            next.accept(portraits);
         });
     }
 
-    private void writeExport(TreeLayout.Result shown, Map<String, java.awt.image.BufferedImage> portraits) {
-        var client = this.minecraft;
-        if (client == null) return;
-        AnimalRecord focus = records.get(focusId);
-        String fileSubject = focus == null ? currentTitle(false).getString() : focus.name();
+    private TreeImageExporter.Picture picture(TreeLayout.Result shown, Map<String, java.awt.image.BufferedImage> portraits) {
         boolean gaps = shown.nodes.stream().anyMatch(node -> MissingParents.hasMissingParent(node.record, records::get));
-        TreeImageExporter.Picture picture = TreeImageExporter.prepare(shown, currentTitle(false).getString(),
+        return TreeImageExporter.prepare(shown, currentTitle(false).getString(),
                 (gaps ? Component.translatable("familytree.export.parent_missing").getString() + "\n" : "")
                         + "Family Tree | modrinth.com/mod/familytree",
                 pet -> exportDetail(pet),
@@ -658,6 +696,14 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
                         Component.translatable("familytree.export.hearts").getString(),
                         Component.translatable("familytree.export.legend.rare").getString()),
                 pet -> MissingParents.hasMissingParent(pet, records::get));
+    }
+
+    private void writeExport(TreeLayout.Result shown, Map<String, java.awt.image.BufferedImage> portraits) {
+        var client = this.minecraft;
+        if (client == null) return;
+        AnimalRecord focus = records.get(focusId);
+        String fileSubject = focus == null ? currentTitle(false).getString() : focus.name();
+        TreeImageExporter.Picture picture = picture(shown, portraits);
         CompletableFuture.supplyAsync(() -> {
             try {
                 return TreeImageExporter.save(picture, client.gameDirectory.toPath().resolve("screenshots/familytree"), fileSubject);
@@ -667,6 +713,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         }).whenComplete((path, failure) -> client.execute(() -> {
             exporting = false;
             exportButton.active = true;
+            if (frameButton != null) frameButton.active = true;
             if (failure == null) {
                 exportedFile = path;
                 folderButton.active = true;
@@ -674,6 +721,45 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
             } else status = Component.translatable("familytree.export.failed");
             if (failure != null) com.egakh.familytree.FamilyTreeMod.LOGGER.warn("Could not export family tree", failure);
         }));
+    }
+
+    private void sendFrame(TreeImageExporter.Picture picture) {
+        var client = this.minecraft;
+        if (client == null) return;
+        String title = picture.title().length() <= FrameUploads.MAX_TITLE ? picture.title()
+                : picture.title().substring(0, picture.title().offsetByCodePoints(FrameUploads.MAX_TITLE, -1));
+        CompletableFuture.supplyAsync(() -> FramedTreeImage.tiles(picture)).whenComplete((framed, failure) -> client.execute(() -> {
+            if (failure != null || !ClientTransport.canSend(FrameTileRequest.TYPE)) {
+                if (failure != null) com.egakh.familytree.FamilyTreeMod.LOGGER.warn("Could not draw the framed tree", failure);
+                frameFinished(Component.translatable("familytree.frame.failed"));
+                return;
+            }
+            frameRequest = UUID.randomUUID();
+            frameTicks = 0;
+            frameColumns = framed.columns();
+            frameRows = framed.rows();
+            for (int index = 0; index < framed.tiles().length; index++)
+                ClientTransport.send(new FrameTileRequest(frameRequest, framed.columns(), framed.rows(), index, title, framed.tiles()[index]));
+            status = Component.translatable("familytree.frame.sending");
+        }));
+    }
+
+    public void receive(FrameResult result) {
+        if (!result.requestId().equals(frameRequest)) return;
+        frameFinished(switch (result.statusValue()) {
+            case FRAMED -> Component.translatable("familytree.frame.done", frameColumns, frameRows);
+            case NOT_ALLOWED -> Component.translatable("familytree.permission.denied", FamilyTreePermission.FRAME.node());
+            case NEED_MAPS -> Component.translatable("familytree.frame.need_maps", result.maps());
+            case BUSY -> Component.translatable("familytree.frame.busy");
+            case INVALID -> Component.translatable("familytree.frame.failed");
+        });
+    }
+
+    private void frameFinished(Component message) {
+        frameRequest = null;
+        exporting = false;
+        status = message;
+        if (centerButton != null) updateControls();
     }
 
     private String exportDetail(AnimalRecord pet) {
@@ -686,6 +772,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
     public void tick() {
         super.tick();
         if (portraitCapture != null && this.minecraft != null) portraitCapture.tick(this.minecraft, canvasRight());
+        if (frameRequest != null && ++frameTicks > FRAME_REPLY_TICKS) frameFinished(Component.translatable("familytree.frame.failed"));
     }
 
     @Override

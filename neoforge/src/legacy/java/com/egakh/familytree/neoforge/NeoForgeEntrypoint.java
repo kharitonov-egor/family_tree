@@ -105,5 +105,8 @@ public final class NeoForgeEntrypoint {
         registrar.playToClient(AppraisalResult.TYPE, AppraisalResult.STREAM_CODEC, (packet, context) -> context.enqueueWork(() -> LegacyClientPackets.receive(packet)));
         registrar.playToServer(AppraisalRequest.TYPE, AppraisalRequest.STREAM_CODEC, (packet, context) ->
                 FamilyTreePackets.appraise(packet, (ServerPlayer) context.player()));
+        registrar.playToClient(FrameResult.TYPE, FrameResult.STREAM_CODEC, (packet, context) -> context.enqueueWork(() -> LegacyClientPackets.receive(packet)));
+        registrar.playToServer(FrameTileRequest.TYPE, FrameTileRequest.STREAM_CODEC, (packet, context) ->
+                com.egakh.familytree.frame.FramedTrees.upload(packet, (ServerPlayer) context.player()));
     }
 }

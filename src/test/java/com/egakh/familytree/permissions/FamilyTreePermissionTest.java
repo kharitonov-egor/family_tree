@@ -23,7 +23,7 @@ class FamilyTreePermissionTest {
 
     /** Without a permission mod, players get exactly what Family Tree 1.3.0 gave them by op level. */
     @Test void defaultsMatchTheOperatorLevelsOf130() {
-        Set<FamilyTreePermission> everyone = EnumSet.of(USE, MENU, SCAN, LOCATE, RENAME, PARENTS, AGE, LINKING_STICK, BREED, RELATIVES, APPRAISE, MAP);
+        Set<FamilyTreePermission> everyone = EnumSet.of(USE, MENU, SCAN, LOCATE, RENAME, PARENTS, AGE, LINKING_STICK, BREED, RELATIVES, APPRAISE, MAP, FRAME);
         for (FamilyTreePermission permission : values()) {
             assertTrue(permission.fallback(ServerSettings.DEFAULT, true), permission + " must allow operators");
             assertEquals(everyone.contains(permission), permission.fallback(ServerSettings.DEFAULT, false), permission.node());
@@ -33,6 +33,11 @@ class FamilyTreePermissionTest {
     @Test void mountAppraisalSetsTheDefaultForAppraising() throws IOException {
         assertFalse(APPRAISE.fallback(settings("mountAppraisal=false"), true), "The setting turns it off for operators too");
         assertTrue(APPRAISE.fallback(settings("mountAppraisal=true"), false));
+    }
+
+    @Test void framedTreesSetsTheDefaultForFraming() throws IOException {
+        assertFalse(FRAME.fallback(settings("framedTrees=false"), true), "The setting turns it off for operators too");
+        assertTrue(FRAME.fallback(settings("framedTrees=true\nframedTreeCost=false"), false));
     }
 
     @Test void viewPolicySetsTheDefaultForViewingOthersPets() throws IOException {

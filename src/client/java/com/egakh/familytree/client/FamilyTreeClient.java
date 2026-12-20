@@ -96,6 +96,11 @@ public final class FamilyTreeClient {
         if (client.screen instanceof com.egakh.familytree.client.screen.ParentLinksScreen screen) screen.receive(packet);
     }
 
+    public static void receive(com.egakh.familytree.network.payloads.FrameResult packet) {
+        Minecraft client = Minecraft.getInstance();
+        if (client.screen instanceof FamilyTreeViewScreen tree) tree.receive(packet);
+    }
+
     public static void receive(RenamePetResult packet) {
         Minecraft client = Minecraft.getInstance();
         if (packet.status() == PetRenaming.Result.SUCCESS.ordinal()) {

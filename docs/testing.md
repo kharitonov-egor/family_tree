@@ -33,7 +33,7 @@ spawn-protection=0
 ./gradlew -p forge runSmoke -Psmoke -Pminecraft=1.20.1
 ```
 
-The runner adds tame wolves, invokes Minecraft's breeding method, and checks entity-load discovery, the breeding mixin, inherited ownership, edit permissions, renaming, and death records. It then adds owned horses and a llama, breeds a foal, and checks the recorded stats at discovery, birth, and unload. A camel and an ownerless skeleton horse must stay unrecorded. Then it checks animals other than pets: a wild cow and a cow bred without a player stay out, a player's sheep breeding records the lamb and both parents for the breeder with mixed wool colors, a recorded family keeps growing without a player, an added axolotl keeps its color, and every vanilla variant reads and applies on the running Minecraft version. It rewrites `config/familytree-server.properties` to check a disabled category, the farm limit, and opt-in cleanup with its backup, then restores the file. On NeoForge it last runs `/familytree list` for one player who may use Family Tree and one denied `familytree.use`, and fails if the second gets the list. It writes `smoke-result.txt` and stops the server. The death check calls the shared handler, so it does not prove every loader death event. The separate gameplay run checks a real Fabric death event.
+The runner adds tame wolves, invokes Minecraft's breeding method, and checks entity-load discovery, the breeding mixin, inherited ownership, edit permissions, renaming, and death records. It then adds owned horses and a llama, breeds a foal, and checks the recorded stats at discovery, birth, and unload. A camel and an ownerless skeleton horse must stay unrecorded. Then it checks animals other than pets: a wild cow and a cow bred without a player stay out, a player's sheep breeding records the lamb and both parents for the breeder with mixed wool colors, a recorded family keeps growing without a player, an added axolotl keeps its color, and every vanilla variant reads and applies on the running Minecraft version. It rewrites `config/familytree-server.properties` to check a disabled category, the farm limit, and opt-in cleanup with its backup, then restores the file. It makes a framed tree of six maps, checks that a wall too small or a protected block hangs none of it, hangs it, and takes it down as one item. It writes the map numbers to `frame-smoke.txt`, and a second run on the same world checks that those maps kept their colors and stayed locked through the restart. On NeoForge it last runs `/familytree list` for one player who may use Family Tree and one denied `familytree.use`, and fails if the second gets the list. It writes `smoke-result.txt` and stops the server. The death check calls the shared handler, so it does not prove every loader death event. The separate gameplay run checks a real Fabric death event.
 
 For an upgrade test, copy a previous release's Family Tree data into a disposable world for the same Minecraft version and preserve its save path. To create horse history with an older release, run its jar on a Fabric dedicated server, `forceload` a few chunks, and summon owned horses, for example `summon minecraft:horse 0 -60 0 {Tame:1b,Owner:[I;1,2,3,4],InLove:600}` twice. AI breeding records a foal. Swap in the new jar, let the chunks load, and check `/familytree info` for the retained parents and filled-in stats. Use `-PsmokeHistory=<expected-count>` to require retained records before creating new pets. Every 1.20.1 and 1.21.x target uses `smoke/data/familytree.dat`; 26.x worlds use `smoke/dimensions/minecraft/overworld/data/familytree/familytree.dat`.
 
@@ -185,6 +185,32 @@ The horse runner above covers the client mod in singleplayer. A real client and 
 - Join the 26.3 server with a 1.4.0 client: it never asks for appraisals, and the server sends it the action bar line because the client doesn't listen on the appraisal channel.
 
 For 26.4, run `./gradlew :26.4:runDemo -Pdemo -Phorses`, then repeat the list above with a 26.4 server and clients. 26.4 changed nothing the appraisal uses: `AbstractHorse` attributes, `ClientboundSetActionBarTextPacket`, and the overlay call that `WorldRelatives` already adapts for 26.2 and newer.
+
+## Framed family tree
+
+```sh
+./gradlew :26.4:runDemo -Pdemo -Pframe
+./gradlew :1.21.1:runDemo -Pdemo -Pframe
+./gradlew :1.20.1:runDemo -Pdemo -Pframe
+./gradlew -p neoforge runDemo -Pdemo -Pframe -Pminecraft=1.21.1
+./gradlew -p neoforge runDemo -Pdemo -Pframe -Pminecraft=26.4
+./gradlew -p forge runDemo -Pdemo -Pframe -Pminecraft=1.20.1
+```
+
+The runner puts the player in survival mode with 16 empty maps in front of a plank wall and stages a wolf family of three generations. It presses **Frame**, waits for the server's item, and checks the status line and that the tree's maps were paid for. The client then sends its own item use on the wall. The runner checks that every map hangs on the wall and the item is gone, that a right click doesn't turn a map, and that a punch takes the whole tree down as one item, which it hangs again. Screenshots `frame-01` to `frame-07` and a `frame-seq-*` sequence go into the test directory.
+
+Run the same command again without deleting the world. The runner finds the tree on the wall, captures `frame-08-after-restart.png`, and checks that every frame still holds a locked map with a picture.
+
+The runner calls the client's item use directly and never sends mouse events. `scripts/framed_tree_check.py` covers real clicks, other clients, and the previous release on a dedicated Fabric server:
+
+```sh
+./gradlew :26.4:build
+Xvfb :77 -screen 0 1600x1000x24 &
+python scripts/framed_tree_check.py --minecraft 26.4 --loader 0.20.1 --display :77 \
+  --fabric-api <fabric-api jar for 26.4> --previous-jar <familytree-1.5.0+26.4.jar>
+```
+
+It needs `portablemc`, `xdotool`, and ImageMagick's `import`. The development client frames three wolves and hangs the tree on the server (`-PframeServer=frame`). A vanilla client then joins, and the script screenshots what it sees, punches the tree with a real left click, picks the item up, and hangs it with a real right click. A Fabric client with the release from `--previous-jar` joins next and must stay connected and open its browser. Last, the server restarts with only that release and the development client must show no **Frame** button (`-PframeServer=outdated`). Screenshots land in `build/framed-tree-check-<minecraft>/shots`.
 
 ## Relatives in the world
 
