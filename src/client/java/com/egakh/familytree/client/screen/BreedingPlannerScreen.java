@@ -206,7 +206,8 @@ public final class BreedingPlannerScreen extends FamilyTreeScreen {
         List<MutableComponent> entries = PlanText.entries(species, group);
         if (entries.isEmpty()) return;
         List<MutableComponent> pieces = new ArrayList<>();
-        pieces.add(Component.translatable("familytree.plan.variant", PlanText.title(group.kind()), ""));
+        boolean titled = PlanText.showsTitle(group);
+        if (titled) pieces.add(Component.translatable("familytree.plan.variant", PlanText.title(group.kind()), ""));
         for (int i = 0; i < entries.size(); i++) {
             MutableComponent piece = entries.get(i).copy();
             if (i < entries.size() - 1) piece.append(",");
@@ -215,7 +216,7 @@ public final class BreedingPlannerScreen extends FamilyTreeScreen {
         int[] widths = new int[pieces.size()], gaps = new int[pieces.size()];
         for (int i = 0; i < pieces.size(); i++) {
             widths[i] = font.width(pieces.get(i));
-            gaps[i] = i <= 1 ? 0 : font.width(" ");
+            gaps[i] = i == 0 || titled && i == 1 ? 0 : font.width(" ");
         }
         int maxWidth = Math.max(40, contentWidth());
         List<Integer> starts = EntryWrap.lineStarts(widths, gaps, maxWidth);

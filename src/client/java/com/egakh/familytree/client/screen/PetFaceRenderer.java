@@ -1,5 +1,6 @@
 package com.egakh.familytree.client.screen;
 
+import com.egakh.familytree.FamilyTreeMod;
 import com.egakh.familytree.data.AnimalRecord;
 import com.egakh.familytree.util.AnimalCategory;
 import com.egakh.familytree.util.EntityVariants;
@@ -75,14 +76,15 @@ public final class PetFaceRenderer {
 
     public static void drawFace(GuiGraphicsExtractor gfx, Font font, AnimalRecord record, int x, int y, int size) {
         LivingEntity entity = entityFor(record);
-        if (entity != null) {
-            renderEntity(gfx, entity, x, y, size);
-        } else {
-            drawInitial(gfx, font, record, x, y, size);
-        }
+        if (entity == null || !renderEntity(gfx, entity, x, y, size)) drawInitial(gfx, font, record, x, y, size);
     }
 
-    private static void renderEntity(GuiGraphicsExtractor gfx, LivingEntity entity, int x, int y, int size) {
+    /**
+     * Returns false when the model fails to draw, as with a numbered look that a mod's renderer has no texture for.
+     * The animal then shows its initial from now on. From 1.21.6 the game draws portraits after the screen, so only
+     * a failure while reading the model's state is caught there.
+     */
+    private static boolean renderEntity(GuiGraphicsExtractor gfx, LivingEntity entity, int x, int y, int size) {
         int x1 = x + size;
         int y1 = y + size;
         float centerX = x + size / 2f;
@@ -91,6 +93,9 @@ public final class PetFaceRenderer {
         int scale = wholeBody
                 ? Math.max(8, Math.round(size * BODY_FILL / Math.max(entity.getBbHeight(), entity.getBbWidth())))
                 : Math.max(16, Math.round(size * SCALE_FACTOR));
+        //? if <1.21.6 {
+        /*var pose = gfx.pose().last();
+        *///?}
         gfx.enableScissor(x, y, x1, y1);
         try {
             // Looking toward the left edge turns the head into a three-quarter view.
@@ -105,6 +110,16 @@ public final class PetFaceRenderer {
             int feetY = Math.round(centerY + scale * (entity.getBbHeight() / 2f + 0.0625f));
             InventoryScreen.renderEntityInInventoryFollowsMouse(gfx, Math.round(centerX), feetY, scale, centerX - lookX, 0, entity);
             *///?}
+            return true;
+        } catch (RuntimeException failure) {
+            //? if <1.21.6 {
+            /*// The game leaves its transforms pushed and entity shadows off when a model throws halfway.
+            while (gfx.pose().last() != pose) gfx.pose().popPose();
+            Minecraft.getInstance().getEntityRenderDispatcher().setRenderShadow(true);
+            *///?}
+            CACHE.replaceAll((key, cached) -> cached == entity ? null : cached);
+            FamilyTreeMod.LOGGER.warn("Family Tree can't draw {} and shows its initial instead", entity.getType(), failure);
+            return false;
         } finally {
             gfx.disableScissor();
         }

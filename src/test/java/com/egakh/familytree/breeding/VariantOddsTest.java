@@ -240,6 +240,31 @@ class VariantOddsTest {
     }
 
     @Test
+    void animalsFromTestedModsTakeOneParentsVariant() {
+        assertOdds(Map.of("naturalist:tiger", 0.5, "naturalist:white_tiger", 0.5),
+                odds(VariantOdds.forPair("naturalist:tiger", "naturalist:tiger", "naturalist:tiger", "naturalist:white_tiger"), 0));
+        assertOdds(Map.of("0", 0.5, "1", 0.5),
+                odds(VariantOdds.forPair("crittersandcompanions:ferret", "crittersandcompanions:ferret", "0", "1"), 0));
+        assertOdds(Map.of("3", 1.0),
+                odds(VariantOdds.forPair("crittersandcompanions:snail", "crittersandcompanions:snail", "3", "3"), 0));
+        assertOdds(Map.of("buttercup", 0.5, "sunflower", 0.5),
+                odds(VariantOdds.forPair("friendsandfoes:moobloom", "friendsandfoes:moobloom", "buttercup", "sunflower"), 0));
+        Result tigers = VariantOdds.forPair("naturalist:tiger", "naturalist:tiger", "naturalist:tiger", "naturalist:tiger");
+        assertTrue(tigers.groups().isEmpty(), "Two animals with the species' own look have nothing to predict");
+        assertEquals(Note.NONE, tigers.note());
+        assertEquals(Note.NONE, VariantOdds.forPair("naturalist:rat", "naturalist:rat", null, null).note());
+        assertEquals(Note.MODDED, VariantOdds.forPair("naturalist:bird", "naturalist:bird", "naturalist:blue_jay", "naturalist:blue_jay").note(),
+                "Naturalist's birds never breed");
+        assertEquals(Note.UNKNOWN_PARENT,
+                VariantOdds.forPair("naturalist:tiger", "naturalist:tiger", "naturalist:white_tiger", null).note());
+        assertEquals(Note.MODDED, VariantOdds.forPair("alexsmobs:toucan", "alexsmobs:toucan", "0", "1").note(),
+                "A toucan chick copies whichever parent's breeding goal fires first");
+        assertOdds(Map.of("0", 1 / 3.0, "1", 1 / 3.0, "2", 1 / 3.0),
+                odds(VariantOdds.forPair("alexsmobs:mantis_shrimp", "alexsmobs:mantis_shrimp", "3", null), 0));
+        assertOdds(Map.of("0", 1.0), odds(VariantOdds.forPair("alexsmobs:seal", "alexsmobs:seal", "1", "1"), 0));
+    }
+
+    @Test
     void coinFlipSpeciesAndNotes() {
         assertOdds(Map.of("red", 0.5, "snow", 0.5), odds(VariantOdds.forPair("minecraft:fox", "minecraft:fox", "red", "snow"), 0));
         assertOdds(Map.of("gray", 0.5, "creamy", 0.5), odds(VariantOdds.forPair("minecraft:llama", "minecraft:trader_llama", "gray", "creamy"), 0));
@@ -248,7 +273,7 @@ class VariantOddsTest {
         assertEquals(Note.NONE, VariantOdds.forPair("minecraft:pig", "minecraft:pig", null, null).note());
         assertEquals(Note.UNKNOWN_PARENT, VariantOdds.forPair("minecraft:axolotl", "minecraft:axolotl", "lucy", null).note());
         assertEquals(Note.FROG_BIOME, VariantOdds.forPair("minecraft:frog", "minecraft:frog", "minecraft:warm", "minecraft:cold").note());
-        assertEquals(Note.MODDED, VariantOdds.forPair("naturalist:deer", "naturalist:deer", "a", "b").note());
+        assertEquals(Note.MODDED, VariantOdds.forPair("examplemod:deer", "examplemod:deer", "a", "b").note());
         assertOdds(Map.of("minecraft:tabby", 0.5, "minecraft:black", 0.5),
                 odds(VariantOdds.forPair("minecraft:cat", "minecraft:cat", "minecraft:tabby", "minecraft:black"), 0));
         assertOdds(Map.of("minecraft:pale", 0.5, "minecraft:woods", 0.5),

@@ -325,10 +325,9 @@ public final class FamilyTreeCommand {
         for (AnimalRecord r : state.all()) if (ServerPetAccess.canView(source, r)) visible.put(r.id(), r);
         int generation = Genealogy.generationOf(match.id(), visible);
         ServerText.success(source, () -> Component.translatable("familytree.command.info.generation", generation), false);
-        Component variant = VariantText.label(match);
+        Component variant = VariantText.infoLine(match);
         if (variant != null) {
-            ServerText.success(source, () -> Component.translatable(VariantText.rare(match)
-                    ? "familytree.command.info.variant_rare" : "familytree.command.info.variant", variant), false);
+            ServerText.success(source, () -> variant, false);
             Component parents = VariantText.parents(match, visible::get), note = VariantText.note(match, visible::get);
             if (parents != null) ServerText.success(source, () -> Component.literal("  ").append(parents), false);
             if (note != null) ServerText.success(source, () -> Component.literal("  ").append(note), false);

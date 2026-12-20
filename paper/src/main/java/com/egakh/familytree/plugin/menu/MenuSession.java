@@ -712,11 +712,10 @@ final class MenuSession {
         long end = pet.deceased() && pet.deathWorldDay() != null ? pet.deathWorldDay() : WorldClock.currentWorldDay();
         long age = Math.max(0, end - pet.birthWorldDay());
         lore.add(text(pet.deceased() ? "familytree.menu.pet.lifespan" : "familytree.menu.pet.age", pet.birthWorldDay(), age));
-        Text variant = GameText.variant(language, pet);
-        if (variant != null) {
-            Text line = text("familytree.variant.line", variant);
-            if (GameText.rare(pet)) line.append(Text.literal(" " + GameText.RARE_MARKER).color(Text.Color.GOLD));
-            lore.add(line);
+        Text variantLine = GameText.variantLine(language, pet);
+        if (variantLine != null) {
+            if (GameText.rare(pet)) variantLine.append(Text.literal(" " + GameText.RARE_MARKER).color(Text.Color.GOLD));
+            lore.add(variantLine);
         }
         if (pet.ownerName() != null && !pet.ownerName().isBlank()) lore.add(text(
                 AnimalCategory.of(pet.speciesId()) == AnimalCategory.PETS ? "familytree.owner.tamed_by" : "familytree.owner.owner",

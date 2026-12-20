@@ -63,6 +63,24 @@ class PlanLinesTest {
         assertEquals("100%", PlanLines.percent(1));
     }
 
+    @Test void numberedVariantsSkipTheRepeatedVariantPrefix() {
+        AnimalRecord first = new AnimalRecord(new UUID(0, 21), "crittersandcompanions:ferret", "Boba", false,
+                null, null, 1, 2, false, null, null, null, null, "0", null, null);
+        AnimalRecord second = new AnimalRecord(new UUID(0, 22), "crittersandcompanions:ferret", "Brie", false,
+                null, null, 1, 2, false, null, null, null, null, "1", null, null);
+        AnimalRecord tiger = new AnimalRecord(new UUID(0, 23), "naturalist:tiger", "Snow", false,
+                null, null, 1, 2, false, null, null, null, null, "naturalist:white_tiger", null, null);
+        assertEquals("Variant 1", GameText.variantLine("en_us", first).plain(VanillaLang::english));
+        assertEquals("  Variant 1", GameText.variantInfoLine("en_us", first).plain(VanillaLang::english));
+        assertEquals("Variant: White tiger", GameText.variantLine("en_us", tiger).plain(VanillaLang::english));
+        assertEquals("  variant: White tiger", GameText.variantInfoLine("en_us", tiger).plain(VanillaLang::english));
+        List<String> plain = PlanLines.chat("en_us", new BreedingPlan(first, second,
+                new Kinship(Map.of(first.id(), first, second.id(), second)), BreedingRules.server()))
+                .stream().map(line -> line.plain(VanillaLang::english)).toList();
+        assertTrue(plain.contains("Variant 1 50%, Variant 2 50%"), plain.toString());
+        assertTrue(plain.stream().noneMatch(line -> line.contains("Variant: Variant")), plain.toString());
+    }
+
     @Test void woolFromARuleThatMinecraftDoesntNameIsHumanized(@TempDir Path server) throws Exception {
         Path lang = Files.createDirectories(server.resolve("assets/minecraft/lang"));
         Files.writeString(lang.resolve("en_us.json"), "{\"color.minecraft.pink\": \"Pink\"}");

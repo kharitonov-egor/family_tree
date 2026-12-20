@@ -19,6 +19,7 @@ import net.minecraft.world.entity.animal.Animal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
 
@@ -187,6 +188,27 @@ public final class SmokeChecks {
             require(!state.contains(turtle.getUUID()) && !state.contains(turtleMate.getUUID()),
                     "Turtles bred without a player were recorded");
 
+            // Stand-ins for a mod's animals: one whose species has no offspring, and one that lays an egg from its own goal.
+            Animal doe = place(world, "GOAT", 12), buck = place(world, "GOAT", 13);
+            fedBy(doe, breeder);
+            doe.setInLove(null);
+            buck.setInLove(null);
+            tickUntilBred(new BreedGoal(doe, 1.0) {
+                @Override
+                protected void breed() {}
+            }, buck);
+            require(!state.contains(doe.getUUID()) && !state.contains(buck.getUUID()),
+                    "A pair that bred neither a baby nor an egg was recorded");
+            tickUntilBred(new BreedGoal(doe, 1.0) {
+                @Override
+                protected void breed() {
+                    animal.resetLove();
+                    partner.resetLove();
+                }
+            }, buck);
+            require(state.contains(buck.getUUID()) && breeder.equals(state.get(doe.getUUID()).ownerId()),
+                    "An egg laid from a mod's breed goal did not record the parents");
+
             StringBuilder variants = new StringBuilder();
             String[][] checks = {{"AXOLOTL", "blue"}, {"PANDA", "brown/brown"}, {"RABBIT", "salt"}, {"FOX", "snow"},
                     {"MOOSHROOM", "brown"}, {"FROG", "minecraft:cold"}, {"PARROT", "gray"}, {"SHEEP", "pink"},
@@ -231,7 +253,7 @@ public final class SmokeChecks {
             require(state.contains(lamb.getUUID()) && state.contains(ewe.getUUID()), "Cleanup removed living animals");
             require(pets == state.all().stream().filter(record -> record.speciesId().equals("minecraft:wolf")).count(),
                     "Cleanup removed pets");
-            return "farm animals: wild ignored, player breeding, lineage without a player, added axolotl, fox kit from its own breed goal, turtle breed goal, variants ("
+            return "farm animals: wild ignored, player breeding, lineage without a player, added axolotl, fox kit from its own breed goal, turtle breed goal, egg from a stand-in mod breed goal, variants ("
                     + variants + "), disabled category, farm limit, cleanup with backup";
         } finally {
             if (original == null) Files.deleteIfExists(config);
@@ -263,19 +285,39 @@ public final class SmokeChecks {
         return animal;
     }
 
-    /** Runs the animal's own breeding goal with {@code mate}, as its AI does once both are in love. */
+    /** Ticks the animal's own breeding goal with {@code mate} until it breeds, as its AI does once both are in love. */
     private static void runBreedGoal(Animal animal, Animal mate) throws Exception {
         var selectorField = net.minecraft.world.entity.Mob.class.getDeclaredField("goalSelector");
         selectorField.setAccessible(true);
         var selector = (net.minecraft.world.entity.ai.goal.GoalSelector) selectorField.get(animal);
-        BreedGoal goal = selector.getAvailableGoals().stream().map(wrapped -> wrapped.getGoal())
-                .filter(BreedGoal.class::isInstance).map(BreedGoal.class::cast).findFirst().orElseThrow();
+        tickUntilBred(selector.getAvailableGoals().stream().map(wrapped -> wrapped.getGoal())
+                .filter(BreedGoal.class::isInstance).map(BreedGoal.class::cast).findFirst().orElseThrow(), mate);
+    }
+
+    /** Stops at the tick that calls {@code breed()}, where the running goal ends too. */
+    private static void tickUntilBred(BreedGoal goal, Animal mate) throws Exception {
         var partner = BreedGoal.class.getDeclaredField("partner");
         partner.setAccessible(true);
         partner.set(goal, mate);
-        var breed = BreedGoal.class.getDeclaredMethod("breed");
-        breed.setAccessible(true);
-        breed.invoke(goal);
+        var loveTime = BreedGoal.class.getDeclaredField("loveTime");
+        loveTime.setAccessible(true);
+        loveTime.setInt(goal, 0);
+        var delay = net.minecraft.world.entity.ai.goal.Goal.class.getDeclaredMethod("adjustedTickDelay", int.class);
+        delay.setAccessible(true);
+        int breedsAt = (int) delay.invoke(goal, 60);
+        do goal.tick();
+        while (loveTime.getInt(goal) < breedsAt);
+    }
+
+    /** Records a feeding by a player who has since logged off, because the smoke server has no players. */
+    private static void fedBy(Animal animal, UUID player) throws Exception {
+        var feeders = PetLifecycleListeners.class.getDeclaredField("FEEDERS");
+        feeders.setAccessible(true);
+        var feeder = Class.forName(PetLifecycleListeners.class.getName() + "$Feeder").getDeclaredConstructor(UUID.class, String.class);
+        feeder.setAccessible(true);
+        @SuppressWarnings("unchecked")
+        Map<Animal, Object> fed = (Map<Animal, Object>) feeders.get(null);
+        fed.put(animal, feeder.newInstance(player, "Breeder"));
     }
 
     private static Animal child(Animal parent, Animal mate, ServerLevel world) {

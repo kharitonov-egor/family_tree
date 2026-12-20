@@ -32,12 +32,33 @@ public final class VariantText {
                     Component.translatableWithFallback("color.minecraft." + variant, VariantRules.humanize(variant)));
         if (VariantRules.PANDA.equals(species)) return panda(variant);
         String key = VariantRules.labelKey(species, variant);
-        return key == null ? Component.literal(VariantRules.humanize(variant))
-                : Component.translatableWithFallback(key, VariantRules.humanize(variant));
+        return key == null ? named(variant) : Component.translatableWithFallback(key, VariantRules.humanize(variant));
+    }
+
+    /** A variant without a translation: "Variant 3" for the mods that number theirs from 0, otherwise its ID in words. */
+    public static MutableComponent named(String variant) {
+        Integer number = VariantRules.number(variant);
+        return number == null ? Component.literal(VariantRules.humanize(variant))
+                : Component.translatable("familytree.variant.numbered", number + 1);
     }
 
     public static MutableComponent label(AnimalRecord pet) {
         return pet == null ? null : label(pet.speciesId(), pet.variantId());
+    }
+
+    /** A labeled line such as "Variant: Pink wool", or just "Variant 2" when the label already says Variant. */
+    public static MutableComponent line(AnimalRecord pet) {
+        MutableComponent label = label(pet);
+        if (label == null) return null;
+        return VariantRules.number(pet.variantId()) != null ? label : Component.translatable("familytree.variant.line", label);
+    }
+
+    /** The indented line for {@code /familytree info}, skipping "variant:" when the label already says Variant. */
+    public static MutableComponent infoLine(AnimalRecord pet) {
+        MutableComponent label = label(pet);
+        if (label == null) return null;
+        if (!rare(pet) && VariantRules.number(pet.variantId()) != null) return Component.literal("  ").append(label);
+        return Component.translatable(rare(pet) ? "familytree.command.info.variant_rare" : "familytree.command.info.variant", label);
     }
 
     public static MutableComponent horseCoat(String coat) {

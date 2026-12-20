@@ -91,8 +91,14 @@ public final class PlanLines {
             list.append(tr(language, group.biome() ? "familytree.planner.variant.biome_share" : "familytree.planner.variant.other_share",
                     percent(group.unpredictable())));
         }
+        if (!showsTitle(group)) return list;
         return tr(language, "familytree.plan.variant",
                 tr(language, "familytree.planner.variant." + group.kind().name().toLowerCase(Locale.ROOT)), list);
+    }
+
+    private static boolean showsTitle(VariantOdds.Group group) {
+        return group.kind() != VariantOdds.Kind.VARIANT || group.chances().isEmpty()
+                || group.chances().stream().anyMatch(chance -> VariantRules.number(chance.variant()) == null);
     }
 
     private static Text chance(String language, String species, VariantOdds.Kind kind, VariantOdds.Chance chance) {
@@ -111,7 +117,7 @@ public final class PlanLines {
         };
         if (label != null) return label;
         String coat = VariantRules.coatKey(species, variant);
-        return coat == null ? Text.literal(VariantRules.humanize(variant)) : ownOrHumanized(language, coat, variant);
+        return coat == null ? GameText.named(language, variant) : ownOrHumanized(language, coat, variant);
     }
 
     private static Text ownOrHumanized(String language, String key, String variant) {

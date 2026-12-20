@@ -84,7 +84,13 @@ public final class PlanText {
             if (!list.getSiblings().isEmpty()) list.append(", ");
             list.append(entry);
         }
-        return Component.translatable("familytree.plan.variant", title(group.kind()), list);
+        return showsTitle(group) ? Component.translatable("familytree.plan.variant", title(group.kind()), list) : list;
+    }
+
+    /** Skips the "Variant:" prefix when every listed outcome is already a numbered label such as "Variant 1". */
+    public static boolean showsTitle(VariantOdds.Group group) {
+        return group.kind() != VariantOdds.Kind.VARIANT || group.chances().isEmpty()
+                || group.chances().stream().anyMatch(chance -> VariantRules.number(chance.variant()) == null);
     }
 
     /** Each outcome with its chance, then the share the biome, or whatever a breeding rule leaves open, decides. */
@@ -118,8 +124,7 @@ public final class PlanText {
         };
         if (label != null) return label;
         String coat = VariantRules.coatKey(species, variant);
-        return coat == null ? Component.literal(VariantRules.humanize(variant))
-                : Component.translatableWithFallback(coat, VariantRules.humanize(variant));
+        return coat == null ? VariantText.named(variant) : Component.translatableWithFallback(coat, VariantRules.humanize(variant));
     }
 
     public static Component title(VariantOdds.Kind kind) {

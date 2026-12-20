@@ -36,12 +36,11 @@ public final class PetTooltip {
         lines.add(parents(insight).withStyle(ChatFormatting.GRAY));
         if (FamilyTreeClientSettings.showGeneration() && insight.generation() > 0)
             lines.add(Component.translatable("familytree.tooltip.generation", insight.generation()).withStyle(ChatFormatting.GRAY));
-        MutableComponent variant = VariantText.label(pet);
-        if (variant != null) {
-            MutableComponent line = Component.translatable("familytree.variant.line", variant);
+        MutableComponent variantLine = VariantText.line(pet);
+        if (variantLine != null) {
             if (VariantText.rare(pet))
-                line.append(Component.literal(" " + VariantText.RARE_MARKER).withStyle(style -> style.withColor(VariantText.RARE_COLOR & 0xFFFFFF)));
-            lines.add(line);
+                variantLine.append(Component.literal(" " + VariantText.RARE_MARKER).withStyle(style -> style.withColor(VariantText.RARE_COLOR & 0xFFFFFF)));
+            lines.add(variantLine);
             Component note = VariantText.note(pet, insight::parent);
             if (note != null) lines.add(note.copy().withStyle(ChatFormatting.GRAY));
         }

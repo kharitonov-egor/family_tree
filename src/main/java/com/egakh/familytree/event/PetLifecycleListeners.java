@@ -52,6 +52,10 @@ public final class PetLifecycleListeners {
 
     private static final Map<Animal, Feeder> FEEDERS = Collections.synchronizedMap(new WeakHashMap<>());
 
+    private record Breeding(Animal parent, Animal mate) {}
+
+    private static final ThreadLocal<Breeding> BREEDING = new ThreadLocal<>();
+
     public static void onFedForLove(Animal animal, Player player) {
         if (player instanceof ServerPlayer fed) FEEDERS.put(animal, new Feeder(fed.getUUID(), fed.getName().getString()));
     }
@@ -77,7 +81,27 @@ public final class PetLifecycleListeners {
         if (state.contains(entity.getUUID())) stampLastSeen(world, state, entity);
     }
 
+    /** A breeding goal is about to breed this pair. {@link #breedingEnds} records the parents if no baby follows. */
+    public static void breedingStarts(Animal parent, Animal mate) {
+        if (mate == null) BREEDING.remove();
+        else BREEDING.set(new Breeding(parent, mate));
+    }
+
+    public static void breedingEnds() {
+        Breeding ended = BREEDING.get();
+        BREEDING.remove();
+        if (ended == null || !(ended.parent().level() instanceof ServerLevel world)) return;
+        // A species without offspring leaves the pair as it was, and the goal breeds them again until their love runs out.
+        if (canStillBreed(ended.parent()) && canStillBreed(ended.mate())) return;
+        onBredWithoutBaby(world, ended.parent(), ended.mate());
+    }
+
+    private static boolean canStillBreed(Animal animal) {
+        return animal.isInLove() && animal.getAge() == 0;
+    }
+
     public static void onBred(ServerLevel world, Animal parentA, Animal parentB, Animal child) {
+        BREEDING.remove();
         Feeder feederA = feeder(parentA), feederB = feeder(parentB);
         Feeder breeder = feederA != null ? feederA : feederB;
         if (!PetFilter.isTameableSpecies(child)) {
@@ -87,6 +111,8 @@ public final class PetLifecycleListeners {
 
         FamilyTreeState state = FamilyTreeState.get(world);
         if (!PetFilter.records(child, AnimalCategory.PETS)) return;
+        // Wild pets from other mods that breed without a player stay out, like every other wild animal.
+        if (breeder == null && !tracked(state, parentA) && !tracked(state, parentB) && !PetFilter.isTrackable(child)) return;
 
         rememberParent(world, state, parentA, feederA != null ? feederA : breeder);
         rememberParent(world, state, parentB, feederB != null ? feederB : breeder);
@@ -167,8 +193,13 @@ public final class PetLifecycleListeners {
         return outcome == VariantRules.Outcome.UNKNOWN ? null : outcome.key();
     }
 
+    /**
+     * Minecraft's own pets breed only once tamed. Pets from mods such as Naturalist's tigers breed wild, so the player
+     * who fed a wild parent gets its record, the way a player who breeds camels does.
+     */
     private static void rememberParent(ServerLevel world, FamilyTreeState state, Animal parent, Feeder feeder) {
-        if (feeder != null && PetFilter.isUnclaimedMount(parent)) claim(world, state, parent, feeder.id(), feeder.name());
+        if (feeder != null && (PetFilter.isUnclaimedMount(parent) || !tracked(state, parent)))
+            claim(world, state, parent, feeder.id(), feeder.name());
         else ensureRecord(world, state, parent);
     }
 
@@ -213,13 +244,23 @@ public final class PetLifecycleListeners {
         stampLastSeen(world, state, child);
     }
 
-    /** Frogs, sniffers, and turtles lay spawn or an egg instead of a baby, so a player's breeding records only the parents. */
+    /**
+     * Frogs, sniffers, turtles, and egg layers from other mods lay spawn or an egg instead of a baby, so a player's
+     * breeding records only the parents.
+     */
     public static void onBredWithoutBaby(ServerLevel world, Animal parentA, Animal parentB) {
+        BREEDING.remove();
         Feeder feederA = feeder(parentA), feederB = feeder(parentB);
         Feeder breeder = feederA != null ? feederA : feederB;
-        if (breeder == null || PetFilter.isTameableSpecies(parentA) || !PetFilter.recordsNewAnimal(parentA)) return;
+        if (breeder == null) return;
         FamilyTreeState state = FamilyTreeState.get(world);
         if (state.readOnly()) return;
+        if (PetFilter.isTameableSpecies(parentA)) {
+            rememberParent(world, state, parentA, feederA != null ? feederA : breeder);
+            rememberParent(world, state, parentB, feederB != null ? feederB : breeder);
+            return;
+        }
+        if (!PetFilter.recordsNewAnimal(parentA)) return;
         int needed = (state.contains(parentA.getUUID()) ? 0 : 1) + (state.contains(parentB.getUUID()) ? 0 : 1);
         if (needed > 0 && !roomForFarmRecords(world, state, needed)) {
             noticeFarmLimit(world, state, breeder.id(), "familytree.farm.limit_parents");
@@ -377,6 +418,10 @@ public final class PetLifecycleListeners {
     private static boolean tracked(FamilyTreeState state, Entity entity, ModdedTraits.Traits traits) {
         return PetFilter.isTrackable(entity) || entity instanceof Animal
                 && (state.contains(entity.getUUID()) || bornToRecorded(state, entity, traits));
+    }
+
+    private static boolean tracked(FamilyTreeState state, Entity entity) {
+        return tracked(state, entity, ModdedTraits.read(entity));
     }
 
     /**
