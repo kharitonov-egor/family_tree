@@ -83,7 +83,7 @@ Hold the grave accent key (`` ` ``, left of 1) and look at an animal Family Tree
 
 ## Mount stats at a glance
 
-Look at a horse, donkey, mule, llama, or camel within 8 blocks, or ride one, and its stats appear in the action bar: speed in blocks per second, jump height in blocks, health in hearts, and a llama's chest slots. Green ▲ marks a stat higher than both recorded parents and red ▼ one lower than both. The percentage places each stat between the lowest and highest its species can have, so 100% is the best a bred mount can get. Camels have fixed stats and say so. A ridden mount's line waits for Minecraft's dismount hint to fade, then stays for five seconds.
+Look at a horse, donkey, mule, llama, or camel within 8 blocks, or ride one, and its stats appear in the action bar: speed in blocks per second, jump height in blocks, health in hearts, and a llama's chest slots. Green ▲ marks a stat higher than both recorded parents and red ▼ one lower than both. The percentage places each stat between the lowest and highest its species can have, so 100% is the best a bred mount can get. It turns gold from 80%. Camels have fixed stats and say so. A ridden mount's line waits for Minecraft's dismount hint to fade, then stays for five seconds.
 
 Only you see it. The server sends the numbers and applies the same `viewPolicy` as the screens, so another player's horse you can't open shows nothing, and a parent you can't see counts as unknown. Nothing in the line names a place. With Jade or WTHIT installed, their tooltip already shows a looked-at animal's Family Tree stats, so the action bar line appears only while riding. Settings can turn it off, and servers can turn it off with `mountAppraisal=false` or the `familytree.appraise` node.
 
@@ -106,7 +106,7 @@ Click a pet to see its parents, grandparents, and children, then click any relat
 
 The menus follow the same permissions and cooldowns as the screens. They never show coordinates, and another player's pets are view-only. Every click is refused before Minecraft moves an item, so players cannot take, move, or copy anything through them, including with shift-click, number keys, dragging, or the offhand key.
 
-A pet's family page also has **Plan breeding**, which lists possible mates and opens the baby's odds as a book, and **Show relatives nearby**, which lists the pet's loaded relatives in chat and marks them with colored dust that only that player sees.
+A pet's family page also has **Show relatives nearby** at the left end of the bottom row, which lists the pet's loaded relatives in chat and marks them with colored dust that only that player sees, and **Plan breeding** at the right end, which lists possible mates and opens the baby's odds as a book. Mount stats stay out of the action bar while chat shows that list.
 
 Players who have the client mod keep the full screens, and `/familytree menu` opens the chest menu for them too.
 

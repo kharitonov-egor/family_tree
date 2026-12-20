@@ -58,8 +58,8 @@ final class FamilyBook {
         return pages;
     }
 
-    private static Component overview(AnimalRecord pet, long currentDay) {
-        MutableComponent page = Component.literal(MenuText.trim(pet.name(), NAME_LENGTH)).withStyle(ChatFormatting.BOLD);
+    static Component overview(AnimalRecord pet, long currentDay) {
+        MutableComponent page = heading(Component.literal(MenuText.trim(pet.name(), NAME_LENGTH)));
         page.append(line(MenuItems.speciesName(pet.speciesId())));
         page.append(line(Component.translatable(pet.deceased() ? "familytree.screen.status.deceased" : "familytree.screen.status.alive")
                 .withStyle(pet.deceased() ? ChatFormatting.DARK_RED : ChatFormatting.DARK_GREEN)));

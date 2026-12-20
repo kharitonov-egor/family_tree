@@ -15,7 +15,7 @@ public final class AppraisalText {
         MutableComponent line = Component.empty();
         boolean first = true;
         for (MountAppraisal.Row row : appraisal.rows()) {
-            if (!first) line.append(Component.literal(" · ").withStyle(ChatFormatting.DARK_GRAY));
+            if (!first) line.append(Component.literal(" · ").withStyle(ChatFormatting.GRAY));
             first = false;
             line.append(Component.translatable("familytree.appraisal." + key(row.stat()), row.shownValue()));
             String marker = MountAppraisal.marker(row.trend());
@@ -24,13 +24,15 @@ public final class AppraisalText {
                 line.append(Component.literal(" " + marker).withStyle(style -> style.withColor(color)));
             }
             Integer percent = row.percentOfRange();
-            if (percent != null)
+            if (percent != null) {
+                int color = MountAppraisal.rangeColor(percent) & 0xFFFFFF;
                 line.append(Component.literal(" ").append(Component.translatable("familytree.appraisal.range", String.valueOf(percent)))
-                        .withStyle(ChatFormatting.GRAY));
+                        .withStyle(style -> style.withColor(color)));
+            }
         }
         if (appraisal.fixedStats())
             line.append(Component.literal(" ").append(Component.translatable("familytree.appraisal.fixed"))
-                    .withStyle(ChatFormatting.GRAY));
+                    .withStyle(style -> style.withColor(MountAppraisal.NOTE_COLOR & 0xFFFFFF)));
         return line;
     }
 

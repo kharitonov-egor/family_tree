@@ -38,6 +38,15 @@ class AppraisalLineTest {
         assertFalse(line.plain(key -> key).contains(MountAppraisal.BEATS_MARKER));
     }
 
+    @Test void percentilesMatchTheModsColors() {
+        Text best = AppraisalLine.line("en_us", MountAppraisal.of("minecraft:horse", new HorseStats(0.3375, 1.0, 30.0, null), null, null));
+        assertTrue(parts(best, new ArrayList<>()).stream().anyMatch(part -> Integer.valueOf(MountAppraisal.TOP_RANGE_COLOR & 0xFFFFFF).equals(part.rgb())));
+        Text middling = AppraisalLine.line("en_us", MountAppraisal.of("minecraft:horse", new HorseStats(0.2, 0.6, 22.0, null), null, null));
+        List<Text> parts = parts(middling, new ArrayList<>());
+        assertTrue(parts.stream().anyMatch(part -> Integer.valueOf(MountAppraisal.NOTE_COLOR & 0xFFFFFF).equals(part.rgb())));
+        assertFalse(parts.stream().anyMatch(part -> Integer.valueOf(MountAppraisal.TOP_RANGE_COLOR & 0xFFFFFF).equals(part.rgb())));
+    }
+
     @Test void camelsSayTheirStatsAreFixed() {
         Text line = AppraisalLine.line("en_us", MountAppraisal.of("minecraft:camel", new HorseStats(0.09, 0.42, 32.0, null), null, null));
         String plain = line.plain(key -> key);

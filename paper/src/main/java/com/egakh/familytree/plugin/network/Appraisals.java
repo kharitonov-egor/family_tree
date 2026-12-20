@@ -9,6 +9,7 @@ import com.egakh.familytree.plugin.FamilyTreePlugin;
 import com.egakh.familytree.plugin.network.Payloads.AppraisalResult;
 import com.egakh.familytree.plugin.storage.FamilyTreeStore;
 import com.egakh.familytree.plugin.text.AppraisalLine;
+import com.egakh.familytree.plugin.text.Text;
 import com.egakh.familytree.plugin.track.Entities;
 import org.bukkit.Bukkit;
 import org.bukkit.FluidCollisionMode;
@@ -28,7 +29,8 @@ import java.util.logging.Level;
 /**
  * The mod's {@code MountAppraisals}: answers the client mod's appraisal channel, and every half second shows players
  * without the mod the looked-at or ridden mount's stats in the action bar. A ridden mount's line appears once the
- * dismount hint has faded and stays for five seconds.
+ * dismount hint has faded and stays for five seconds. After the chest menu's Show relatives nearby the line waits until
+ * the chat list fades.
  */
 public final class Appraisals {
     public static final double REQUEST_RANGE = 16.0;
@@ -36,12 +38,14 @@ public final class Appraisals {
     public static final int INTERVAL = 10;
     public static final int RIDE_DELAY = 40;
     public static final int RIDE_SHOWN = 100;
+    public static final int CHAT_SHOWN = 200;
 
     private record Ride(UUID mount, long since) {}
 
     private final FamilyTreePlugin plugin;
     private final AppraisalOptOuts optOuts;
     private final Map<UUID, Ride> rides = new HashMap<>();
+    private final Map<UUID, Long> quietUntil = new HashMap<>();
     private long ticks;
 
     public Appraisals(FamilyTreePlugin plugin, Path levelRoot) {
@@ -105,10 +109,24 @@ public final class Appraisals {
                 continue;
             }
             Entity target = target(player);
-            if (target == null) continue;
+            if (target == null || quiet(player.getUniqueId())) continue;
             MountAppraisal appraisal = appraisal(answer(player, new UUID(0, 0), target));
             if (appraisal != null) plugin.chat().renderer().actionBar(player, AppraisalLine.line(plugin.chat().language(player), appraisal));
         }
+    }
+
+    private boolean quiet(UUID player) {
+        Long until = quietUntil.get(player);
+        if (until == null) return false;
+        if (ticks < until) return true;
+        quietUntil.remove(player);
+        return false;
+    }
+
+    /** Clears the line and holds it back while chat shows a list the line would cover. */
+    public void holdForChat(Player player) {
+        quietUntil.put(player.getUniqueId(), ticks + CHAT_SHOWN);
+        if (!plugin.bridge().hasAppraisalChannel(player)) plugin.chat().renderer().actionBar(player, Text.empty());
     }
 
     private Entity target(Player player) {
@@ -136,5 +154,6 @@ public final class Appraisals {
 
     public void forget(Player player) {
         rides.remove(player.getUniqueId());
+        quietUntil.remove(player.getUniqueId());
     }
 }

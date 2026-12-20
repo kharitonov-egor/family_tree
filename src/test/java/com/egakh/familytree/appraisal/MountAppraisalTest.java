@@ -84,6 +84,18 @@ class MountAppraisalTest {
         assertEquals(4.86, speed.min(), 0.01);
     }
 
+    @Test void topPercentilesShowGoldAndTheRestLightGray() {
+        MountAppraisal best = MountAppraisal.of("minecraft:horse", new HorseStats(0.3375, 1.0, 30.0, null), null, null);
+        List<Component> parts = parts(best);
+        assertTrue(parts.stream().anyMatch(part -> TextColor.fromRgb(MountAppraisal.TOP_RANGE_COLOR & 0xFFFFFF).equals(part.getStyle().getColor())));
+        MountAppraisal middling = MountAppraisal.of("minecraft:horse", new HorseStats(0.2, 0.6, 22.0, null), null, null);
+        List<Component> middle = parts(middling);
+        assertFalse(middle.stream().anyMatch(part -> TextColor.fromRgb(MountAppraisal.TOP_RANGE_COLOR & 0xFFFFFF).equals(part.getStyle().getColor())));
+        assertTrue(middle.stream().anyMatch(part -> TextColor.fromRgb(MountAppraisal.NOTE_COLOR & 0xFFFFFF).equals(part.getStyle().getColor())));
+        assertEquals(MountAppraisal.NOTE_COLOR, MountAppraisal.rangeColor(MountAppraisal.TOP_RANGE - 1));
+        assertEquals(MountAppraisal.TOP_RANGE_COLOR, MountAppraisal.rangeColor(MountAppraisal.TOP_RANGE));
+    }
+
     @Test void bredDonkeysAndMulesShareTheHorseRange() {
         MountAppraisal donkey = MountAppraisal.of("minecraft:donkey", new HorseStats(0.175, 0.5, 20.0, null), null, null);
         assertEquals(List.of(Stat.SPEED, Stat.JUMP, Stat.HEALTH), donkey.rows().stream().map(MountAppraisal.Row::stat).toList());
