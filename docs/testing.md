@@ -641,6 +641,16 @@ These ran on 2026-12-15 with the 1.5.0 jars that `buildAll` produced.
 - Protocol 4, on Fabric 26.3: 1.4.0 and 1.4.1 clients on a 1.5.0 server, and a 1.5.0 client on 1.4.0 and 1.4.1 servers. Each opened the browser and a tree, renamed a horse, and outlined its parents with the relatives key. Mount stats showed everywhere except on the 1.4.0 server, which doesn't have them.
 - The plugin smoke passed on Paper 26.3 build 277 and Paper 1.20.1 build 196, each seeded with the same 37 records.
 
+## 1.6.0 release checks
+
+These ran on 2026-12-19 on commit 51b0859. It has the same source as the release commit `eb2f35a` except `mod_version`, which still read 1.5.0. `buildAll` then passed on `eb2f35a`, and `release_manifest.py` verified its 23 jars.
+
+- Server smokes passed on all 22 Fabric, NeoForge, and Forge targets. Fabric 1.21.5 failed once with "Entity-load discovery failed" while other builds loaded the machine, and passed alone on a fresh world.
+- Saves: one smoke world each on Fabric 26.3 and Forge 1.20.1, with 21 records that use every saved field and `parents_cleared` on one horse from `/familytree unpair`. This build, the published 1.5.0, this build, 1.4.1, 1.4.0, and this build again each started on it, listed all 21, and wrote no `familytree.dat.unreadable-*` copy. 1.5.0, 1.4.1, and 1.4.0 dropped `parents_cleared` when they saved and changed nothing else. They also warn about the three framed tree settings, which stay in the file.
+- Protocol 4, on Fabric 26.3: a 1.5.0 client on a server with this build, and this build's client on a 1.5.0 server. Each opened the browser and a tree and renamed a wolf, and the server listed the new name. The 1.5.0 server showed no Frame button.
+- The plugin smoke passed on Paper 26.3 build 277 and Paper 1.20.1 build 196, seeded with the 21 records from the save check. The plugin kept every record, `parents_cleared` included.
+- Not run for this release: 1.4.x clients, NeoForge and Forge clients, and the SWEM runner on the merged code, because this machine has no SWEM jars.
+
 ## Page media
 
 The Modrinth and CurseForge pages, the README, and the launch clips use media from two captures. `docs/media.json` lists every gallery item with its caption, and `python scripts/publish_modrinth.py --media docs/media.json --prune-gallery --update-page` uploads it, deletes gallery items missing from it, and fills the `media:<key>` links in `modrinth_description.md` with the gallery's CDN URLs. `python scripts/curseforge_description.py` writes the CurseForge copy with GitHub-hosted images and GIF animations.
