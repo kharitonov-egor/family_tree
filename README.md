@@ -264,7 +264,7 @@ Existing Family Tree history and custom names remain. 1.4.0 adds no saved fields
 
 `/familytree prune` now removes nothing until you repeat it with `confirm`. If you go back to 1.3.0, it keeps every record, but it rewrites `config/familytree-server.properties` without the 1.4.0 settings and ignores permission nodes. Don't go back while Family Tree reports an unreadable history, because 1.3.0 would save an empty history over it. Minecraft world version restrictions still apply, so each build is for worlds of its own Minecraft version, not for downgrading a newer world.
 
-[Latest release notes](docs/releases/1.6.0.md) | [1.5.0 release notes](docs/releases/1.5.0.md) | [1.4.1 release notes](docs/releases/1.4.1.md) | [1.4.0 release notes](docs/releases/1.4.0.md) | [1.3.0 release notes](docs/releases/1.3.0.md) | [1.2.0 release notes](docs/releases/1.2.0.md) | [1.1.0 release notes](docs/releases/1.1.0.md) | [1.0.0 release notes](docs/releases/1.0.0.md)
+[Latest release notes](docs/releases/1.7.0.md) | [1.6.0 release notes](docs/releases/1.6.0.md) | [1.5.0 release notes](docs/releases/1.5.0.md) | [1.4.1 release notes](docs/releases/1.4.1.md) | [1.4.0 release notes](docs/releases/1.4.0.md) | [1.3.0 release notes](docs/releases/1.3.0.md) | [1.2.0 release notes](docs/releases/1.2.0.md) | [1.1.0 release notes](docs/releases/1.1.0.md) | [1.0.0 release notes](docs/releases/1.0.0.md)
 
 ## Build and test
 
@@ -291,6 +291,6 @@ See [runtime validation](docs/testing.md) for the separate server smoke tests an
 
 Version 1.4.0 adds the breeding planner, the relatives key, the Paper, Purpur, and Spigot plugin, permission nodes, and commented server settings that reload without a restart. It also builds Fabric for the 26.4 snapshot for testing. It preserves existing history, keeps unreadable records in the save, and stops saving instead of overwriting a history file it can't read. Operator pruning asks for confirmation and writes a backup before deleting records.
 
-[Release notes](docs/releases/1.6.0.md), [runtime checks](docs/testing.md), and [public download counts](docs/metrics/README.md) describe the release and progress toward 10,000 Modrinth downloads. Run `python scripts/download_counts.py` to update the public counters. The daily GitHub workflow does the same. Repeat downloads and upgrades count toward platform totals.
+[Release notes](docs/releases/1.7.0.md), [runtime checks](docs/testing.md), and [public download counts](docs/metrics/README.md) describe the release and progress toward 10,000 Modrinth downloads. Run `python scripts/download_counts.py` to update the public counters. The daily GitHub workflow does the same. Repeat downloads and upgrades count toward platform totals.
 
 Build all targets with JDK 25, JDK 21, and JDK 17 installed using `./gradlew buildAll --no-parallel`. Commit the tested source, then run `python scripts/release_manifest.py` to verify jar metadata, Java targets, license, icon, and hashes. Publish the copies under `build/releases/<version>/`.
