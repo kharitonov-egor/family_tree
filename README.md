@@ -229,7 +229,7 @@ Tooltips show only what the player could open in Family Tree's own screens: pets
 
 ## Existing families and server permissions
 
-Rename a stick to `familytree` in an anvil, or to the name in the server's `linkingStickName` setting. Right-click the first parent, second parent, and child, then confirm in chat. Clicking an animal other than a pet that isn't in the history yet adds it for you first. Sneak and right-click a pet to clear its parents after confirmation. Manual links require distinct pets and reject ancestry loops. Horse and donkey parents can link to a mule.
+Rename a stick to `familytree` in an anvil, or to the name in the server's `linkingStickName` setting. Right-click the first parent, second parent, and child, then confirm in chat. After each click, chat says which animal to click next. Clicking an animal other than a pet that isn't in the history yet adds it for you first. Sneak and right-click a pet to clear its parents after confirmation. Manual links require distinct pets and reject ancestry loops. Horse and donkey parents can link to a mule.
 
 Owners and server operators can locate or edit their pets. Linking two parents requires permission for all three animals. By default, only operators can browse everyone's pets. A server can change `viewPolicy` in `config/familytree-server.properties` to `EVERYONE_ALL` or `OWN_ONLY`, then run `/familytree reload`. Public viewing does not grant editing rights or reveal other players' pet locations. The same file holds the chest menu settings described under [Players without the client mod](#players-without-the-client-mod).
 

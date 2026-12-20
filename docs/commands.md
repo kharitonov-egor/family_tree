@@ -5,6 +5,7 @@ Names match either the original pet name or its custom tree name, without regard
 | Command | What it does |
 | --- | --- |
 | `/familytree` | Without the client mod, open the chest menu. With it, print the command list and the key that opens the screens. |
+| `/familytree help` | Print the command list, with or without the client mod. It groups the commands by task, one line each, and shows only those the player may run. Click a command to put it in the chat box. |
 | `/familytree menu` | Open the chest menu, with or without the client mod. |
 | `/familytree list` | List animals you may view, up to 100 lines. |
 | `/familytree scan` | Discover loaded tamed pets and refresh animals already in the history. Report counts for animals you may view. |
@@ -27,7 +28,7 @@ Names match either the original pet name or its custom tree name, without regard
 
 Only the owner or an operator may locate, rename, link, or change a pet's age. Public viewing does not grant those permissions. A permission mod such as LuckPerms can grant or deny each command and action through `familytree.*` permission nodes; [Family Tree on servers](servers.md#permission-nodes) lists them. A command a player's nodes deny answers with the node it needs. For duplicate names, click a choice in chat or use the parent picker.
 
-The linking stick uses `/familytree confirmlink` and `/familytree cancellink` through clickable chat buttons. Pending selections expire after two minutes. Clicking an animal other than a pet that isn't in the history adds it for you, unless the server doesn't record its species.
+After each click with the linking stick, chat names the animal to click next: the second parent, then the baby. The stick uses `/familytree confirmlink` and `/familytree cancellink` through clickable chat buttons. Pending selections expire after two minutes. Clicking an animal other than a pet that isn't in the history adds it for you, unless the server doesn't record its species.
 
 Select a pet in the tree and use Add parents for a picker with a confirmation step. Pairing allows horse and donkey parents for a mule. Prune first says how many records it would remove; run the same command again with `confirm` at the end, such as `/familytree prune farm confirm`, to remove them. It then writes a JSON backup named by date and time in the world's `familytree-backups/` folder and cancels if the backup fails. Children of a removed animal keep its ID as a parent, and their trees mark the missing parent.
 

@@ -21,7 +21,7 @@ import com.egakh.familytree.plugin.text.PlanLines;
 import com.egakh.familytree.plugin.text.Messages;
 import com.egakh.familytree.plugin.text.Text;
 import com.egakh.familytree.plugin.track.Tracker;
-import com.egakh.familytree.text.UsageLine;
+import com.egakh.familytree.text.CommandHelp;
 import com.egakh.familytree.util.Genealogy;
 import com.egakh.familytree.util.HorseStatUnits;
 import com.egakh.familytree.util.Kinship;
@@ -53,7 +53,7 @@ import java.util.logging.Level;
 
 /** {@code /familytree} with the mod's subcommands, permission nodes, and messages. */
 public final class FamilyTreeCommand implements TabExecutor {
-    private static final List<String> SUBCOMMANDS = List.of("menu", "list", "scan", "locate", "info", "pair", "unpair",
+    private static final List<String> SUBCOMMANDS = List.of("help", "menu", "list", "scan", "locate", "info", "pair", "unpair",
             "setage", "setbirth", "breed", "map", "appraise", "prune", "reload", "settings", "confirmlink", "cancellink");
     private final FamilyTreePlugin plugin;
     private final Set<String> registeredAliases = new LinkedHashSet<>();
@@ -156,6 +156,7 @@ public final class FamilyTreeCommand implements TabExecutor {
             return true;
         }
         switch (sub.toLowerCase(Locale.ROOT)) {
+            case "help" -> runHelp(sender);
             case "menu" -> runMenu(sender);
             case "list" -> runList(sender);
             case "scan" -> { if (!denied(sender, FamilyTreePermission.SCAN)) runScan(sender); }
@@ -256,12 +257,27 @@ public final class FamilyTreeCommand implements TabExecutor {
             plugin.menus().open(player);
             return;
         }
+        runHelp(sender);
+    }
+
+    /** The commands the sender may run, one line per task, each one clickable to fill in the chat box. */
+    private void runHelp(CommandSender sender) {
+        boolean clientMod = sender instanceof Player player && plugin.bridge().hasClientMod(player);
         String usage = Messages.template(chat().language(sender), "familytree.command.usage");
-        if (usage != null) chat().send(sender, Text.literal(UsageLine.filter(usage, sub -> mayRunFromUsage(sender, sub))));
+        chat().send(sender, chat().tr(sender, "familytree.command.help.title").color(Text.Color.GOLD));
+        for (CommandHelp.Group group : CommandHelp.groups(usage, sub -> mayRunFromUsage(sender, sub))) {
+            Text line = Text.empty().append(chat().tr(sender, group.labelKey()).color(Text.Color.GOLD)).append(" ");
+            for (int i = 0; i < group.commands().size(); i++) {
+                CommandHelp.Command command = group.commands().get(i);
+                if (i > 0) line.append(Text.literal(" · ").color(Text.Color.WHITE));
+                Text entry = Text.literal(command.name()).color(Text.Color.YELLOW).suggest(command.suggestion());
+                if (!command.arguments().isEmpty()) entry.append(Text.literal(" " + command.arguments()).color(Text.Color.GRAY));
+                line.append(entry);
+            }
+            chat().send(sender, line);
+        }
         if (clientMod) chat().send(sender, mayRunFromUsage(sender, "menu") ? "familytree.command.menu_hint" : "familytree.command.key_hint",
                 Text.keybind("key.familytree.open_tree"));
-        if (access().allowed(sender, FamilyTreePermission.RELOAD) || access().allowed(sender, FamilyTreePermission.SETTINGS))
-            chat().send(sender, "familytree.command.admin_usage");
     }
 
     private boolean mayRunFromUsage(CommandSender sender, String sub) {

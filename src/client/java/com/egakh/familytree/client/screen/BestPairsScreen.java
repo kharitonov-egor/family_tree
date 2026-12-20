@@ -218,7 +218,7 @@ public final class BestPairsScreen extends FamilyTreeScreen {
         if (index < 0 || index >= outcome.pairs().size()) return false;
         BestPairs.Ranked pair = outcome.pairs().get(index);
         if (parent instanceof BreedingPlannerScreen planner) {
-            planner.choosePair(pair.first().id(), pair.second().id());
+            planner.choosePair(pair.first().id(), pair.second().id(), this);
             minecraft.setScreen(planner);
         } else {
             minecraft.setScreen(new BreedingPlannerScreen(this, snapshot, pair.first().id(), pair.second().id()));

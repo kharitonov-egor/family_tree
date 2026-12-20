@@ -155,6 +155,8 @@ public final class LinkingStick implements Listener {
         };
         chat().send(player, key, record.name());
         sendKnownRelations(player, state, record);
+        if (session.pets.size() < 3) chat().send(player, chat().tr(player, session.pets.size() == 1
+                ? "familytree.tool.next_parent2" : "familytree.tool.next_child").color(Text.Color.YELLOW));
         if (session.pets.size() == 3) {
             session.pending = Mode.LINK;
             AnimalRecord first = state.get(session.pets.get(0));
