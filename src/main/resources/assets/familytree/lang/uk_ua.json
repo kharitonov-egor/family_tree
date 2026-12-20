@@ -80,6 +80,8 @@
   "familytree.screen.tree.zoom": "%s%%",
   "familytree.screen.tree.page": "Родини %s–%s з %s",
   "familytree.screen.tree.page_one": "Родина %s з %s",
+  "familytree.screen.tree.page_short": "%s–%s/%s",
+  "familytree.screen.tree.page_one_short": "%s/%s",
   "familytree.screen.tree.find": "Знайти за іменем",
   "familytree.screen.tree.find_none": "Тут немає тварин із «%s» в імені.",
   "familytree.screen.tree.find_result": "Збіг %s з %s. Enter — наступний.",

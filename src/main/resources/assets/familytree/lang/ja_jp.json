@@ -80,6 +80,8 @@
   "familytree.screen.tree.zoom": "%s%%",
   "familytree.screen.tree.page": "家族 %s–%s / %s",
   "familytree.screen.tree.page_one": "家族 %s / %s",
+  "familytree.screen.tree.page_short": "%s–%s/%s",
+  "familytree.screen.tree.page_one_short": "%s/%s",
   "familytree.screen.tree.find": "名前で探す",
   "familytree.screen.tree.find_none": "「%s」に一致する動物はいません。",
   "familytree.screen.tree.find_result": "%s / %s 件目。Enter で次へ。",

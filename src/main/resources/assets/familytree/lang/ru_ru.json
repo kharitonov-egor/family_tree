@@ -80,6 +80,8 @@
   "familytree.screen.tree.zoom": "%s%%",
   "familytree.screen.tree.page": "Семьи %s–%s из %s",
   "familytree.screen.tree.page_one": "Семья %s из %s",
+  "familytree.screen.tree.page_short": "%s–%s/%s",
+  "familytree.screen.tree.page_one_short": "%s/%s",
   "familytree.screen.tree.find": "Найти по имени",
   "familytree.screen.tree.find_none": "Здесь нет животных с «%s» в имени.",
   "familytree.screen.tree.find_result": "Совпадение %s из %s. Enter — следующее.",

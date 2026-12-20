@@ -101,9 +101,11 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
     private UUID frameRequest;
     private int frameTicks, frameColumns, frameRows;
     private Button parentsButton, folderButton;
+    private Button moreButton;
     private final List<net.minecraft.client.gui.components.AbstractWidget> drawerWidgets = new ArrayList<>();
     private boolean drawerOpen;
     private int canvasWidth;
+    private int footerFloor = Integer.MAX_VALUE;
     private java.nio.file.Path exportedFile;
     private Component status = Component.empty();
     private boolean exporting;
@@ -391,11 +393,14 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
                 TITLE_LEFT + titleRoom + TreeToolbar.MARGIN, this.width, this.height);
         canvasTop = toolbar.canvasTop();
         canvasWidth = this.width;
+        footerFloor = Integer.MAX_VALUE;
         for (int i = 0; i < tools.size(); i++) tools.get(i).place().accept(toolbar.slots().get(i));
         if (toolbar.compact()) {
             TreeToolbar.Slot slot = toolbar.more();
-            addRenderableWidget(Button.builder(Component.translatable("familytree.screen.more"),
+            moreButton = addRenderableWidget(Button.builder(Component.translatable("familytree.screen.more"),
                     button -> showDrawer(!drawerOpen)).bounds(slot.x(), slot.y(), slot.width(), 18).build());
+        } else {
+            moreButton = null;
         }
         showDrawer(drawerOpen && toolbar.compact());
     }
@@ -421,9 +426,9 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
     }
 
     private void showDrawer(boolean open) {
-        drawerOpen = open;
-        for (var widget : drawerWidgets) setVisible(widget, open);
-        if (!open && find != null && drawerWidgets.contains(find) && getFocused() == find) setFocused(null);
+        drawerOpen = open && portraitCapture == null;
+        for (var widget : drawerWidgets) setVisible(widget, drawerOpen);
+        if (!drawerOpen && find != null && drawerWidgets.contains(find) && getFocused() == find) setFocused(null);
     }
 
     private boolean overDrawer(double x, double y) {
@@ -520,8 +525,13 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         return toolbar == null ? this.height - TreeToolbar.FOOTER : toolbar.canvasBottom();
     }
 
+    /** The canvas edge the footer leaves showing; a long status covers the bottom of the canvas. */
+    private int canvasFloor() {
+        return Math.min(canvasBottom(), footerFloor);
+    }
+
     private boolean inCanvas(double x, double y) {
-        return x >= 0 && x < canvasRight() && y >= canvasTop && y < canvasBottom();
+        return x >= 0 && x < canvasRight() && y >= canvasTop && y < canvasFloor();
     }
 
     /** Fitting and centering keep cards below the example banner. */
@@ -668,6 +678,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
                 && (ClientTransport.canSend(WaypointRequest.TYPE) || selected.lastSeen() != null);
         if (exportButton != null) exportButton.active = !exporting;
         if (frameButton != null) frameButton.active = !exporting;
+        if (moreButton != null) moreButton.active = portraitCapture == null;
         if (folderButton != null) folderButton.active = exportedFile != null;
         if (previousPage != null) previousPage.active = page > 0;
         if (nextPage != null) nextPage.active = page < forestPages.size() - 1;
@@ -739,9 +750,12 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         }
         portraitCapture = new PortraitCapture(models, captured -> {
             portraitCapture = null;
+            updateControls();
             portraits.putAll(captured);
             next.accept(portraits);
         });
+        showDrawer(false);
+        updateControls();
     }
 
     private TreeImageExporter.Picture picture(TreeLayout.Result shown, Map<String, java.awt.image.BufferedImage> portraits) {
@@ -841,7 +855,10 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float delta) {
         gfx.fill(0, 0, this.width, this.height, 0xCC0F1115);
-        gfx.enableScissor(0, canvasTop, canvasRight(), canvasBottom());
+        Component zoomLabel = Component.translatable("familytree.screen.tree.zoom", Math.round(viewport.zoom * 100));
+        int hintWidth = Math.max(1, this.width - 24 - this.font.width(zoomLabel));
+        footerFloor = footerTop(footerLines(status.getString().isEmpty() ? selectionHint() : status, hintWidth)) - 4;
+        gfx.enableScissor(0, canvasTop, canvasRight(), canvasFloor());
         Marker hovered = null;
         TreeLayout.Node hoveredCard = hoveredNode(mouseX, mouseY);
         boolean hoveredCut = false;
@@ -897,11 +914,10 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         Component hint = hovered != null
                 ? Component.translatable(hovered.older() ? "familytree.screen.tree.show_older" : "familytree.screen.tree.show_younger")
                 : status.getString().isEmpty() ? selectionHint() : status;
-        Component zoomLabel = Component.translatable("familytree.screen.tree.zoom", Math.round(viewport.zoom * 100));
-        int hintWidth = Math.max(1, this.width - 24 - this.font.width(zoomLabel));
         List<String> footer = footerLines(hint, hintWidth);
-        int footerTop = this.height - 25 - 12 * (footer.size() - 2);
-        if (footer.size() > 2) gfx.fill(0, footerTop - 4, this.width, canvasBottom(), 0xFF151A21);
+        int footerTop = footerTop(footer);
+        int cover = Math.min(footerTop - 4, footerFloor);
+        if (cover < canvasBottom()) gfx.fill(0, cover, this.width, canvasBottom(), 0xFF151A21);
         for (int i = 0; i < footer.size(); i++)
             gfx.text(this.font, footer.get(i), 8, footerTop + i * 12, 0xFFB0B7C0);
         gfx.text(this.font, zoomLabel, this.width - this.font.width(zoomLabel) - 8, this.height - 14, 0xFFB0B7C0);
@@ -920,7 +936,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
             FamilyTreeBrowserScreen.drawBorder(gfx, box.left(), box.top(), box.right(), box.bottom(), 0xFF3A4654);
         }
         if (pageSlot != null && (!pageSlot.inDrawer() || drawerOpen)) {
-            String label = this.font.plainSubstrByWidth(pageLabel(page).getString(), Math.max(1, pageSlot.width() - 44));
+            String label = pageLabelWithin(page, pageSlot.width() - 44);
             gfx.centeredText(this.font, label, pageSlot.x() + pageSlot.width() / 2, pageSlot.y() + 5, 0xFFE0E6EE);
         }
         renderWidgets(gfx, mouseX, mouseY, delta);
@@ -988,6 +1004,20 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         //?} else {
         /*gfx.renderTooltip(this.font, lines, mouseX, mouseY);
         *///?}
+    }
+
+    private int footerTop(List<String> footer) {
+        return this.height - 25 - 12 * (footer.size() - 2);
+    }
+
+    /** A cut-off count would show a wrong number, so a narrow slot gets the bare numbers, or nothing. */
+    private String pageLabelWithin(int index, int room) {
+        String full = pageLabel(index).getString();
+        if (this.font.width(full) <= room) return full;
+        int first = pageFamilies[index] + 1, last = pageFamilies[index + 1], total = pageFamilies[forestPages.size()];
+        String compact = (first == last ? Component.translatable("familytree.screen.tree.page_one_short", first, total)
+                : Component.translatable("familytree.screen.tree.page_short", first, last, total)).getString();
+        return this.font.width(compact) <= room ? compact : "";
     }
 
     private Component pageLabel(int index) {
@@ -1276,10 +1306,10 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
             int x = (int) Math.round(node.x * viewport.zoom + viewport.panX);
             int y = (int) Math.round(node.y * viewport.zoom + viewport.panY);
             int right = x + TreeViewport.nodeWidth(viewport.zoom), bottom = y + TreeRenderer.scaled(tree.cardHeight, viewport.zoom);
-            if (x > canvasRight() || y > canvasBottom() || right < 0 || bottom < canvasTop) continue;
+            if (x > canvasRight() || y > canvasFloor() || right < 0 || bottom < canvasTop) continue;
             others.add(new PanelPlacement.Box(x, y, right, bottom));
         }
-        PanelPlacement.Box box = PanelPlacement.place(new PanelPlacement.Box(0, treeTop(), canvasRight(), canvasBottom()),
+        PanelPlacement.Box box = PanelPlacement.place(new PanelPlacement.Box(0, treeTop(), canvasRight(), canvasFloor()),
                 width, height, 6, shown, others);
         statsLeft = box.left();
         statsTop = box.top();

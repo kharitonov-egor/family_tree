@@ -80,6 +80,8 @@
   "familytree.screen.tree.zoom": "%s %%",
   "familytree.screen.tree.page": "Familles %s–%s sur %s",
   "familytree.screen.tree.page_one": "Famille %s sur %s",
+  "familytree.screen.tree.page_short": "%s–%s/%s",
+  "familytree.screen.tree.page_one_short": "%s/%s",
   "familytree.screen.tree.find": "Chercher un nom",
   "familytree.screen.tree.find_none": "Aucun animal ici ne correspond à « %s ».",
   "familytree.screen.tree.find_result": "Résultat %s sur %s. Appuyez sur Entrée pour le suivant.",

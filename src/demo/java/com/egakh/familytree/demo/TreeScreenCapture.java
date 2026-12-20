@@ -101,7 +101,9 @@ public final class TreeScreenCapture {
         }
         if (tick == 487 && pressIfPresent(runner, DemoClient.tr("familytree.screen.more"))) notes.add("paged drawer");
         if (tick == 489) runner.capture(client, prefix + "-08-paged-species.png");
-        if (tick == 495) {
+        if (tick == 491 && pressIfPresent(runner, ">")) notes.add("second page");
+        if (tick == 494) runner.capture(client, prefix + "-09-second-page.png");
+        if (tick == 500) {
             Files.writeString(client.gameDirectory.toPath().resolve("demo-result.txt"), "PASS: " + prefix + " " + notes + "\n");
             client.stop();
         }

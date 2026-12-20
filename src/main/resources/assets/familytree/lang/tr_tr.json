@@ -80,6 +80,8 @@
   "familytree.screen.tree.zoom": "%%%s",
   "familytree.screen.tree.page": "Aileler %s–%s / %s",
   "familytree.screen.tree.page_one": "Aile %s / %s",
+  "familytree.screen.tree.page_short": "%s–%s/%s",
+  "familytree.screen.tree.page_one_short": "%s/%s",
   "familytree.screen.tree.find": "Ada göre bul",
   "familytree.screen.tree.find_none": "Burada \"%s\" ile eşleşen hayvan yok.",
   "familytree.screen.tree.find_result": "Eşleşme %s / %s. Sonraki için Enter'a basın.",

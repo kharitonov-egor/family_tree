@@ -80,6 +80,8 @@
   "familytree.screen.tree.zoom": "%s%%",
   "familytree.screen.tree.page": "家族 %s–%s / 共 %s",
   "familytree.screen.tree.page_one": "家族 %s / 共 %s",
+  "familytree.screen.tree.page_short": "%s–%s/%s",
+  "familytree.screen.tree.page_one_short": "%s/%s",
   "familytree.screen.tree.find": "按名字查找",
   "familytree.screen.tree.find_none": "这里没有与“%s”匹配的动物。",
   "familytree.screen.tree.find_result": "第 %s 个，共 %s 个匹配。按 Enter 查看下一个。",

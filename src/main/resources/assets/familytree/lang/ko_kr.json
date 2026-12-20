@@ -80,6 +80,8 @@
   "familytree.screen.tree.zoom": "%s%%",
   "familytree.screen.tree.page": "가족 %s–%s / %s",
   "familytree.screen.tree.page_one": "가족 %s / %s",
+  "familytree.screen.tree.page_short": "%s–%s/%s",
+  "familytree.screen.tree.page_one_short": "%s/%s",
   "familytree.screen.tree.find": "이름으로 찾기",
   "familytree.screen.tree.find_none": "\"%s\"와 일치하는 동물이 없습니다.",
   "familytree.screen.tree.find_result": "%s / %s번째 결과. Enter를 누르면 다음으로 이동합니다.",
