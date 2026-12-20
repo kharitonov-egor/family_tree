@@ -204,6 +204,10 @@ class Check:
         self.frames = self.count('@e[type=minecraft:item_frame]')
         self.check('the server holds the tree as item frames', self.frames >= 2, str(self.frames))
 
+    def carries_one_map(self):
+        """The drop sometimes lands within reach and the player has it before the server can count it."""
+        return 'Found 1 matching' in self.ask('clear Viewer minecraft:filled_map 0')
+
     def seen_by_a_vanilla_client(self):
         self.start_client(self.args.minecraft, 'Viewer')
         for command in ['gamemode survival Viewer', 'tp Viewer 0.5 101 1.0 0 -9']:
@@ -215,13 +219,13 @@ class Check:
         self.click('1')
         left = self.count('@e[type=minecraft:item_frame]')
         drops = self.count('@e[type=minecraft:item]')
-        self.check('a punch from a vanilla client takes the whole tree down as one item', left == 0 and drops == 1,
-                   f'{left} frames and {drops} items')
+        caught = drops == 0 and self.carries_one_map()
+        self.check('a punch from a vanilla client takes the whole tree down as one item', left == 0 and (drops == 1 or caught),
+                   f'{left} frames, {drops} items on the ground, {int(caught)} caught by the player')
         self.shot('vanilla-took-it-down')
         self.console('execute as Viewer at @e[type=minecraft:item,limit=1] run tp @s ~ ~ ~')
         time.sleep(3)
-        carried = 'Found 1 matching' in self.ask('clear Viewer minecraft:filled_map 0')
-        self.check('the vanilla player picks the framed tree up', carried)
+        self.check('the vanilla player picks the framed tree up', self.carries_one_map())
         self.console('tp Viewer 0.5 101 3.2 0 0')
         time.sleep(2)
         self.click('3')

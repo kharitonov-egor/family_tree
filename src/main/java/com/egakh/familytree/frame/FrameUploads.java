@@ -35,6 +35,23 @@ public final class FrameUploads {
     }
 
     private final Map<UUID, Pending> pending = new HashMap<>();
+    private final Map<UUID, UUID> refused = new HashMap<>();
+
+    /** True for the first tile of a request, the one moment the server can refuse it before the others arrive. */
+    public boolean starts(UUID player, UUID request) {
+        Pending upload = pending.get(player);
+        return upload == null || !upload.request.equals(request);
+    }
+
+    /** Drops the player's upload and marks the request, so the server can skip the tiles still on their way. */
+    public void refuse(UUID player, UUID request) {
+        pending.remove(player);
+        refused.put(player, request);
+    }
+
+    public boolean refused(UUID player, UUID request) {
+        return request.equals(refused.get(player));
+    }
 
     public Outcome accept(UUID player, UUID request, int columns, int rows, int index, String title, byte[] colors) {
         if (!FrameGrid.valid(columns, rows) || index < 0 || index >= columns * rows || title == null
@@ -67,9 +84,11 @@ public final class FrameUploads {
 
     public void forget(UUID player) {
         pending.remove(player);
+        refused.remove(player);
     }
 
     public void clear() {
         pending.clear();
+        refused.clear();
     }
 }

@@ -24,8 +24,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.WeakHashMap;
 import java.util.function.Predicate;
 
 /**
@@ -36,28 +39,45 @@ public final class FramedTrees {
     private static final FrameUploads UPLOADS = new FrameUploads();
     private static final RequestLimiter<UUID> COOLDOWN = new RequestLimiter<>(
             () -> FamilyTreeServerSettings.current().cooldowns().frame() * 1_000_000L, System::nanoTime);
+    /** Frames a tree took down with it. Minecraft can still ask such a frame for its drop, which must stay one item. */
+    private static final Set<ItemFrame> TAKEN_DOWN = Collections.newSetFromMap(new WeakHashMap<>());
 
     private FramedTrees() {}
 
-    /** The client sends every tile at once, so only the first one answers a refusal. */
+    /**
+     * The client sends every tile at once. A request's first tile is refused when the player may not frame, lacks
+     * the maps, or is on cooldown, and the tiles behind it are dropped unread. The last tile checks maps and
+     * cooldown again, since both can change while the tiles arrive.
+     */
     public static void upload(FrameTileRequest packet, ServerPlayer player) {
+        UUID id = player.getUUID();
+        if (UPLOADS.refused(id, packet.requestId())) return;
+        int maps = packet.columns() * packet.rows();
+        boolean pays = FamilyTreeServerSettings.current().framedTrees().cost() && !player.getAbilities().instabuild;
         if (!mayFrame(player)) {
-            UPLOADS.forget(player.getUUID());
-            if (packet.index() == 0) reply(player, packet, FrameResult.Status.NOT_ALLOWED, 0);
+            refuse(player, packet, FrameResult.Status.NOT_ALLOWED, 0);
             return;
         }
-        FrameUploads.Outcome outcome = UPLOADS.accept(player.getUUID(), packet.requestId(), packet.columns(), packet.rows(),
+        if (UPLOADS.starts(id, packet.requestId()) && FrameGrid.valid(packet.columns(), packet.rows())) {
+            if (pays && emptyMaps(player) < maps) {
+                refuse(player, packet, FrameResult.Status.NEED_MAPS, maps);
+                return;
+            }
+            if (!COOLDOWN.ready(id)) {
+                refuse(player, packet, FrameResult.Status.BUSY, 0);
+                return;
+            }
+        }
+        FrameUploads.Outcome outcome = UPLOADS.accept(id, packet.requestId(), packet.columns(), packet.rows(),
                 packet.index(), packet.title(), packet.colors());
-        if (outcome.status() == FrameUploads.Status.INVALID) reply(player, packet, FrameResult.Status.INVALID, 0);
+        if (outcome.status() == FrameUploads.Status.INVALID) refuse(player, packet, FrameResult.Status.INVALID, 0);
         if (outcome.status() != FrameUploads.Status.COMPLETE) return;
         FrameUploads.Picture picture = outcome.picture();
-        int maps = picture.tiles().length;
-        boolean pays = FamilyTreeServerSettings.current().framedTrees().cost() && !player.getAbilities().instabuild;
         if (pays && emptyMaps(player) < maps) {
             reply(player, packet, FrameResult.Status.NEED_MAPS, maps);
             return;
         }
-        if (!COOLDOWN.allow(player.getUUID())) {
+        if (!COOLDOWN.allow(id)) {
             reply(player, packet, FrameResult.Status.BUSY, 0);
             return;
         }
@@ -112,23 +132,28 @@ public final class FramedTrees {
             frames.add(frame);
         }
         for (int index = 0; index < frames.size(); index++) {
-            frames.get(index).setItem(FramedTreeItems.stack(data.tile(index), language), false);
-            level.addFreshEntity(frames.get(index));
+            ItemFrame frame = frames.get(index);
+            // A frame plays a sound for the item it gets. One placement sound stands for up to 48 of them.
+            frame.setSilent(true);
+            frame.setItem(FramedTreeItems.stack(data.tile(index), language), false);
+            frame.setSilent(false);
+            level.addFreshEntity(frame);
         }
         frames.get(0).playPlacementSound();
         return frames;
     }
 
     /**
-     * Takes the whole tree down as one item when any of its frames loses its map: a punch, a broken wall, or an
-     * explosion. False leaves a frame that holds anything else to Minecraft.
+     * Takes the whole tree down as one item when any of its frames loses its map: a punch, a broken wall, a piston,
+     * or an explosion. Minecraft removes the frame before it asks for the drop on every path but the punch, so a
+     * removed frame still takes its tree down. False leaves a frame that holds anything else to Minecraft.
      */
     public static boolean takeDown(ItemFrame frame, Entity breaker) {
         FrameData data = tile(frame);
         Level level = frame.level();
         Direction face = frame.getDirection();
         if (data == null || level.isClientSide() || face.getAxis().isVertical()) return false;
-        if (frame.isRemoved()) return true;
+        if (!TAKEN_DOWN.add(frame)) return true;
         Direction right = face.getCounterClockWise();
         BlockPos clicked = frame.getPos().relative(right, -FrameGrid.right(data.columns(), data.index()))
                 .below(FrameGrid.up(data.columns(), data.rows(), data.index()));
@@ -138,11 +163,11 @@ public final class FramedTrees {
             AABB block = new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1);
             for (ItemFrame other : level.getEntitiesOfClass(ItemFrame.class, block)) {
                 FrameData tile = other.getPos().equals(pos) && other.getDirection() == face ? tile(other) : null;
-                if (tile != null && tile.index() == index && tile.samePicture(data)) other.discard();
+                if (tile != null && tile.index() == index && tile.samePicture(data) && TAKEN_DOWN.add(other)) other.discard();
             }
         }
-        frame.discard();
-        if (breaker instanceof Player player && player.getAbilities().instabuild) return true;
+        if (!frame.isRemoved()) frame.discard();
+        if (!entityDrops(level) || breaker instanceof Player player && player.getAbilities().instabuild) return true;
         String language = ServerText.language(breaker instanceof ServerPlayer player ? player : null);
         ItemEntity drop = new ItemEntity(level, frame.getX(), frame.getY(), frame.getZ(), FramedTreeItems.stack(data.asKit(), language));
         drop.setDefaultPickUpDelay();
@@ -153,6 +178,19 @@ public final class FramedTrees {
     /** A right click turns the item in a frame, which would turn one tile of the picture. */
     public static boolean holdsTile(ItemFrame frame) {
         return tile(frame) != null;
+    }
+
+    /** Minecraft's own item frames drop nothing with this game rule off. */
+    private static boolean entityDrops(Level level) {
+        //? if >=1.21.11 {
+        return !(level instanceof net.minecraft.server.level.ServerLevel server)
+                || server.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.ENTITY_DROPS);
+        //?} else if >=1.21.2 {
+        /*return !(level instanceof net.minecraft.server.level.ServerLevel server)
+                || server.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOENTITYDROPS);
+        *///?} else {
+        /*return level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOENTITYDROPS);
+        *///?}
     }
 
     private static BlockPos tilePos(BlockPos anchor, Direction right, FrameData data, int index) {
@@ -184,11 +222,17 @@ public final class FramedTrees {
         }
     }
 
+    /** A creative inventory accepts an item it has no room for and deletes it, so ask for a free slot first. */
     private static void give(ServerPlayer player, ItemStack stack) {
-        if (player.getInventory().add(stack)) return;
+        if (player.getInventory().getFreeSlot() >= 0 && player.getInventory().add(stack)) return;
         ItemEntity drop = new ItemEntity(player.level(), player.getX(), player.getY(), player.getZ(), stack);
         drop.setNoPickUpDelay();
         player.level().addFreshEntity(drop);
+    }
+
+    private static void refuse(ServerPlayer player, FrameTileRequest packet, FrameResult.Status status, int maps) {
+        UPLOADS.refuse(player.getUUID(), packet.requestId());
+        reply(player, packet, status, maps);
     }
 
     private static void reply(ServerPlayer player, FrameTileRequest packet, FrameResult.Status status, int maps) {

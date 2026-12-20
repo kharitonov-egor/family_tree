@@ -115,4 +115,14 @@ class SnapshotPagesTest {
         now[0] = 100; assertTrue(limiter.allow("player"));
         limiter.remove("player"); assertTrue(limiter.allow("player"));
     }
+
+    @Test void limiterTellsWhetherARequestWouldPassWithoutStartingAnInterval() {
+        long[] now = {0};
+        var limiter = new RequestLimiter<String>(100, () -> now[0]);
+        assertTrue(limiter.ready("player"));
+        assertTrue(limiter.allow("player"), "asking started no interval");
+        now[0] = 99; assertFalse(limiter.ready("player"));
+        now[0] = 100; assertTrue(limiter.ready("player"));
+        assertTrue(limiter.ready("player"));
+    }
 }

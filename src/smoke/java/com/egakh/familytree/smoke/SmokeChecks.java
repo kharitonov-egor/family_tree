@@ -19,6 +19,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
@@ -26,9 +27,11 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -292,18 +295,78 @@ public final class SmokeChecks {
             require(frame.getPos().getX() == 6 + index % 3 && frame.getPos().getY() == 81 - index / 3,
                     "Frame " + index + " hangs at " + frame.getPos() + ", so the picture is out of order for a viewer");
             require(FramedTrees.holdsTile(frame), "A tile's frame can be turned");
+            require(!frame.isSilent(), "Frame " + index + " stayed silent after hanging");
         }
         require(FramedTrees.takeDown(frames.get(4), null), "Taking down a tile was left to Minecraft");
-        require(world.getEntitiesOfClass(ItemFrame.class, wall).stream().allMatch(Entity::isRemoved)
-                && frames.stream().allMatch(Entity::isRemoved), "Taking one tile down left other frames on the wall");
-        require(FramedTrees.takeDown(frames.get(2), null), "A removed tile was left to Minecraft");
-        List<ItemEntity> drops = world.getEntitiesOfClass(ItemEntity.class, wall);
-        require(drops.size() == 1, "Taking the tree down dropped " + drops.size() + " items instead of one");
-        FrameData dropped = FramedTreeItems.read(drops.get(0).getItem());
-        require(dropped != null && dropped.kit() && dropped.samePicture(data) && dropped.map() == data.preview(), "The dropped item is not the whole tree");
-        drops.get(0).discard();
+        takenDown(world, wall, frames, data, 1, "A direct call");
+        require(FramedTrees.takeDown(frames.get(2), null) && FramedTrees.takeDown(frames.get(4), null),
+                "A frame its tree took down was left to Minecraft");
+        takenDown(world, wall, frames, data, 0, "A second request for the drop");
+
+        frames = FramedTrees.hang(world, clicked, face, data, "en_us", pos -> true);
+        damage(world, frames.get(1));
+        takenDown(world, wall, frames, data, 1, "A punch");
+
+        frames = FramedTrees.hang(world, clicked, face, data, "en_us", pos -> true);
+        BlockPos behind = frames.get(0).getPos().relative(face.getOpposite());
+        world.setBlockAndUpdate(behind, Blocks.AIR.defaultBlockState());
+        for (int tick = 0; tick < 110 && !frames.get(0).isRemoved(); tick++) frames.get(0).tick();
+        world.setBlockAndUpdate(behind, Blocks.STONE.defaultBlockState());
+        takenDown(world, wall, frames, data, 1, "A broken wall");
+
+        frames = FramedTrees.hang(world, clicked, face, data, "en_us", pos -> true);
+        frames.get(3).move(MoverType.PISTON, new Vec3(1, 0, 0));
+        takenDown(world, wall, frames, data, 1, "A piston");
+
+        frames = FramedTrees.hang(world, clicked, face, data, "en_us", pos -> true);
+        world.explode((Entity) null, 7.5, 81.0, 12.5, 3.0F, Level.ExplosionInteraction.NONE);
+        takenDown(world, wall, frames, data, 1, "An explosion");
+
+        entityDrops(world, false);
+        frames = FramedTrees.hang(world, clicked, face, data, "en_us", pos -> true);
+        damage(world, frames.get(5));
+        entityDrops(world, true);
+        takenDown(world, wall, frames, data, 0, "A punch with entity drops off");
+
+        frames = FramedTrees.hang(world, clicked, face, data, "en_us", pos -> true);
+        damage(world, frames.get(0));
+        takenDown(world, wall, frames, data, 1, "A punch with entity drops back on");
         Files.writeString(saved, numbers.toString());
-        return "framed tree maps, hanging, and taking down; " + restart;
+        return "framed tree maps, hanging, and taking down by a punch, a broken wall, a piston, and an explosion; " + restart;
+    }
+
+    /** Every frame of the tree is gone, and the wall holds exactly {@code expected} items, each the whole tree. */
+    private static void takenDown(ServerLevel world, AABB wall, List<ItemFrame> frames, FrameData data, int expected, String cause) {
+        require(frames.size() == data.maps().length, cause + ": the tree did not hang first");
+        long left = world.getEntitiesOfClass(ItemFrame.class, wall).stream().filter(frame -> !frame.isRemoved()).count();
+        require(left == 0 && frames.stream().allMatch(Entity::isRemoved), cause + " left " + left + " frames on the wall");
+        List<ItemEntity> drops = world.getEntitiesOfClass(ItemEntity.class, wall);
+        require(drops.size() == expected, cause + " dropped " + drops.size() + " items instead of " + expected);
+        for (ItemEntity drop : drops) {
+            FrameData dropped = FramedTreeItems.read(drop.getItem());
+            require(dropped != null && dropped.kit() && dropped.samePicture(data) && dropped.map() == data.preview(),
+                    cause + " dropped something other than the whole tree");
+            drop.discard();
+        }
+    }
+
+    /** Minecraft's own damage, which an item frame with an item answers by dropping the item. */
+    private static void damage(ServerLevel world, Entity target) throws Exception {
+        var source = world.damageSources().generic();
+        for (var method : Entity.class.getMethods()) {
+            if (!method.getName().equals("hurtServer")) continue;
+            method.invoke(target, world, source, 1.0F);
+            return;
+        }
+        Entity.class.getMethod("hurt", net.minecraft.world.damagesource.DamageSource.class, float.class).invoke(target, source, 1.0F);
+    }
+
+    /** The game rule got a new name in 1.21.11, so this tries each spelling. The checks around it prove one worked. */
+    private static void entityDrops(ServerLevel world, boolean drops) {
+        MinecraftServer server = world.getServer();
+        for (String rule : List.of("doEntityDrops", "entity_drops", "minecraft:entity_drops")) {
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "gamerule " + rule + " " + drops);
+        }
     }
 
     /** The first byte of a stored map, after checking that it is locked and one color throughout. */

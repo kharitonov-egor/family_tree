@@ -33,13 +33,13 @@ public abstract class ItemFrameMixin {
             at = @At("HEAD"), cancellable = true)
     private void familytree$keepFramedTreeUpright(Player player, InteractionHand hand, net.minecraft.world.phys.Vec3 location,
                                                   CallbackInfoReturnable<InteractionResult> cir) {
-        if (FramedTrees.holdsTile((ItemFrame) (Object) this)) cir.setReturnValue(InteractionResult.PASS);
+        if (FramedTrees.holdsTile((ItemFrame) (Object) this)) cir.setReturnValue(InteractionResult.CONSUME);
     }
     //?} else {
     /*@Inject(method = "interact(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;",
             at = @At("HEAD"), cancellable = true)
     private void familytree$keepFramedTreeUpright(Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
-        if (FramedTrees.holdsTile((ItemFrame) (Object) this)) cir.setReturnValue(InteractionResult.PASS);
+        if (FramedTrees.holdsTile((ItemFrame) (Object) this)) cir.setReturnValue(InteractionResult.CONSUME);
     }
     *///?}
 }

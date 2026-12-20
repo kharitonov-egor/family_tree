@@ -16,6 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -124,10 +125,19 @@ public final class FrameCapture {
             runner.capture(client, "frame-07-hung-again.png");
             hideHud(client, false);
         }
-        if (at == 330) {
+        if (at == 330) runner.show(client, tree);
+        if (at == 350) runner.press(DemoClient.tr("familytree.frame.button"));
+        if (at == 390) {
+            String expected = DemoClient.tr("familytree.frame.need_maps", maps);
+            if (!expected.equals(status())) throw new AssertionError("With too few maps the tree screen says \"" + status() + "\" instead of \"" + expected + "\"");
+            ServerPlayer player = server.getPlayerList().getPlayer(id);
+            if (server.submit(() -> carriedKit(player) != null || emptyMaps(player) != EMPTY_MAPS - maps).get())
+                throw new AssertionError("A refused framed tree still gave an item or took maps");
+            runner.capture(client, "frame-09-needs-maps.png");
             Files.writeString(client.gameDirectory.toPath().resolve("demo-result.txt"), "PASS: Frame button; upload of " + maps
                     + " maps (" + kit.columns() + " by " + kit.rows() + "); empty maps paid in survival; item use hangs the tree;"
-                    + " right click doesn't turn a tile; a punch takes the whole tree down as one item; the item hangs again\n");
+                    + " right click turns no tile and uses no item; a punch takes the whole tree down as one item; the item hangs again;"
+                    + " a second tree without enough maps is refused\n");
             client.stop();
         }
     }
@@ -246,8 +256,10 @@ public final class FrameCapture {
         try {
             for (var method : ItemFrame.class.getMethods()) {
                 if (!method.getName().equals("interact") || method.getParameterTypes()[1] != InteractionHand.class) continue;
-                if (method.getParameterCount() == 2) method.invoke(frame, player, InteractionHand.MAIN_HAND);
-                else method.invoke(frame, player, InteractionHand.MAIN_HAND, Vec3.ZERO);
+                Object result = method.getParameterCount() == 2 ? method.invoke(frame, player, InteractionHand.MAIN_HAND)
+                        : method.invoke(frame, player, InteractionHand.MAIN_HAND, Vec3.ZERO);
+                if (!((InteractionResult) result).consumesAction())
+                    throw new AssertionError("A right click on a hung tree went on to use the held item");
                 break;
             }
         } catch (ReflectiveOperationException failure) {
@@ -268,10 +280,13 @@ public final class FrameCapture {
         }).toList();
     }
 
+    /** The drop starts inside the wall's edge and the game pushes it out, sometimes far enough that the player already has it. */
     private static Void pickUp(MinecraftServer server, UUID id) {
-        ItemEntity drop = drops(server).get(0);
-        server.getPlayerList().getPlayer(id).setItemInHand(InteractionHand.MAIN_HAND, drop.getItem().copy());
-        drop.discard();
+        ServerPlayer player = server.getPlayerList().getPlayer(id);
+        List<ItemEntity> drops = drops(server);
+        if (drops.isEmpty()) return holdKit(player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, drops.get(0).getItem().copy());
+        drops.get(0).discard();
         return null;
     }
 

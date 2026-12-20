@@ -70,6 +70,25 @@ class FrameUploadsTest {
                 "the refused upload's first tile is gone");
     }
 
+    @Test void aRefusedRequestIsMarkedFromItsFirstTileUntilThePlayerLeaves() {
+        FrameUploads uploads = new FrameUploads();
+        UUID request = UUID.randomUUID(), next = UUID.randomUUID();
+        assertTrue(uploads.starts(PLAYER, request));
+        uploads.accept(PLAYER, request, 2, 1, 0, "", tile(8));
+        assertFalse(uploads.starts(PLAYER, request), "the second tile is too late for an early refusal");
+        assertTrue(uploads.starts(PLAYER, next));
+        assertTrue(uploads.starts(OTHER, request));
+
+        uploads.refuse(PLAYER, request);
+        assertTrue(uploads.refused(PLAYER, request));
+        assertFalse(uploads.refused(PLAYER, next));
+        assertFalse(uploads.refused(OTHER, request));
+        assertTrue(uploads.starts(PLAYER, request), "the refusal dropped the tile that had arrived");
+
+        uploads.forget(PLAYER);
+        assertFalse(uploads.refused(PLAYER, request));
+    }
+
     @Test void theItemNameCarriesNoFormattingOrControlCharacters() {
         assertEquals("Fern's family", FrameUploads.cleanTitle("  \u00A7kFern's\n family\u0000 ".replace("\u00A7k", "\u00A7")));
         assertEquals("", FrameUploads.cleanTitle("\u00A7\u00A7"));
