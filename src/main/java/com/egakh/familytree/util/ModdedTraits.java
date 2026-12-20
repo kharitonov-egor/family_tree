@@ -1,6 +1,7 @@
 package com.egakh.familytree.util;
 
 import com.egakh.familytree.FamilyTreeMod;
+import com.egakh.familytree.data.AnimalRecord;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntArrayTag;
@@ -12,6 +13,7 @@ import net.minecraft.world.entity.Entity;
 
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Function;
 
 /**
  * Coat and parents of an animal whose mod keeps them in its own saved data. Star Worm Equestrian and Realistic
@@ -35,7 +37,25 @@ public final class ModdedTraits {
         }
     }
 
+    /** The parents to write into a record. Either may be null. */
+    public record Lineage(UUID sire, UUID dam) {}
+
     private ModdedTraits() {}
+
+    /**
+     * The parents a record takes from what its mod saved, or null to leave the record alone. Only a record that
+     * never had parents is filled. Parents a player picked stay, and so does a player's choice to remove them,
+     * because the horse's own data still names both after {@code /familytree unpair}.
+     */
+    public static Lineage lineageFor(AnimalRecord record, Traits traits, Function<UUID, AnimalRecord> lookup) {
+        if (record == null || traits == null || !traits.hasParent() || record.parentsCleared()
+                || record.parentA() != null || record.parentB() != null) return null;
+        UUID id = record.id();
+        UUID sire = id.equals(traits.sire()) ? null : traits.sire();
+        UUID dam = id.equals(traits.dam()) || traits.dam() != null && traits.dam().equals(sire) ? null : traits.dam();
+        return sire == null && dam == null || Genealogy.wouldCreateCycle(id, sire, dam, lookup) ? null
+                : new Lineage(sire, dam);
+    }
 
     public static boolean reads(String species) {
         return VariantRules.SWEM_HORSES.contains(species) || species.startsWith(HORSE_GENETICS);
@@ -97,7 +117,8 @@ public final class ModdedTraits {
         if (variant == null || !VariantRules.SWEM_HORSES.contains(PetFilter.species(entity))) return false;
         try {
             Object behavior = entity.getClass().getMethod("getCoatBehavior").invoke(entity);
-            Object coat = behavior.getClass().getField("COAT").get(null);
+            if (!(behavior.getClass().getField("COAT").get(null) instanceof EntityDataAccessor<?> coat)
+                    || !(entity.getEntityData().get(coat) instanceof String)) return false;
             entity.getEntityData().set((EntityDataAccessor<String>) coat, variant);
             return true;
         } catch (ReflectiveOperationException | RuntimeException unsupported) {

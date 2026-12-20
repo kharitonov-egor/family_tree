@@ -14,7 +14,6 @@ import com.egakh.familytree.settings.TrackingRules;
 import com.egakh.familytree.text.ServerText;
 import com.egakh.familytree.util.AnimalCategory;
 import com.egakh.familytree.util.EntityVariants;
-import com.egakh.familytree.util.Genealogy;
 import com.egakh.familytree.util.ModdedTraits;
 import com.egakh.familytree.util.PetFilter;
 import com.egakh.familytree.util.VariantRules;
@@ -66,9 +65,10 @@ public final class PetLifecycleListeners {
     public static void onLoad(Entity entity, ServerLevel world) {
         if (!(entity instanceof Animal)) return;
         FamilyTreeState state = FamilyTreeState.get(world);
+        ModdedTraits.Traits traits = ModdedTraits.read(entity);
         if (!FamilyTreeServerSettings.current().discoverPetsOnLoad() && !state.contains(entity.getUUID())
-                && !bornToRecorded(state, entity)) return;
-        ensureRecord(world, state, entity);
+                && !bornToRecorded(state, entity, traits)) return;
+        ensureRecord(world, state, entity, traits);
     }
 
     public static void onUnload(Entity entity, ServerLevel world) {
@@ -337,9 +337,11 @@ public final class PetLifecycleListeners {
 
     /**
      * Mods such as SWEM tame a horse through their own method, which {@link #onHorseTamed} never sees. It still
-     * ends in the game's {@code setTamed}. A horse that is still loading is left to {@link #onLoad}.
+     * ends in the game's {@code setTamed}. The mixin calls this only when the flag turns on, so it is a taming
+     * and not discovery: a horse that loads already tamed is left to {@link #onLoad} and its
+     * {@code discoverPetsOnLoad} setting, even when its mod sets the flag again every tick.
      */
-    public static void onTamedFlagSet(AbstractHorse mount) {
+    public static void onBecameTamed(AbstractHorse mount) {
         if (!(mount.level() instanceof ServerLevel world) || !PetFilter.isTrackable(mount)
                 || world.getEntity(mount.getUUID()) != mount) return;
         FamilyTreeState state = FamilyTreeState.get(world);
@@ -372,9 +374,9 @@ public final class PetLifecycleListeners {
     }
 
     /** Animals already in the history stay current even when Minecraft no longer reports them as tamed, such as foals. */
-    private static boolean tracked(FamilyTreeState state, Entity entity) {
+    private static boolean tracked(FamilyTreeState state, Entity entity, ModdedTraits.Traits traits) {
         return PetFilter.isTrackable(entity) || entity instanceof Animal
-                && (state.contains(entity.getUUID()) || bornToRecorded(state, entity));
+                && (state.contains(entity.getUUID()) || bornToRecorded(state, entity, traits));
     }
 
     /**
@@ -382,19 +384,22 @@ public final class PetLifecycleListeners {
      * does. SWEM leaves a newborn untamed when its dam's owner has left the server's profile cache, and Realistic
      * Horse Genetics never tames one.
      */
-    private static boolean bornToRecorded(FamilyTreeState state, Entity entity) {
-        if (!(entity instanceof Animal) || state.readOnly() || !ModdedTraits.reads(PetFilter.species(entity))
-                || !PetFilter.records(entity, AnimalCategory.PETS)) return false;
-        ModdedTraits.Traits traits = ModdedTraits.read(entity);
-        return traits != null && (traits.sire() != null && state.contains(traits.sire())
+    private static boolean bornToRecorded(FamilyTreeState state, Entity entity, ModdedTraits.Traits traits) {
+        return traits != null && entity instanceof Animal && !state.readOnly()
+                && PetFilter.records(entity, AnimalCategory.PETS)
+                && (traits.sire() != null && state.contains(traits.sire())
                 || traits.dam() != null && state.contains(traits.dam()));
     }
 
     public static void ensureRecord(ServerLevel world, FamilyTreeState state, Entity entity) {
-        if (!tracked(state, entity)) return;
+        ensureRecord(world, state, entity, ModdedTraits.read(entity));
+    }
+
+    /** {@code traits} is what {@link ModdedTraits#read} returned for the entity, read once for the whole call. */
+    private static void ensureRecord(ServerLevel world, FamilyTreeState state, Entity entity, ModdedTraits.Traits traits) {
+        if (!tracked(state, entity, traits)) return;
         UUID id = entity.getUUID();
         PetFilter.category(entity);
-        ModdedTraits.Traits traits = ModdedTraits.read(entity);
         if (state.contains(id)) {
             String species = PetFilter.species(entity);
             if (traits != null && !species.equals(state.get(id).speciesId())) state.update(id, r -> r.setSpeciesId(species));
@@ -403,7 +408,7 @@ public final class PetLifecycleListeners {
                 String ownerName = ownerNameOf(world, owner);
                 state.update(id, r -> r.setOwner(owner, ownerName != null ? ownerName : r.ownerName()));
             }
-            String variantId = traits == null ? variantOf(entity) : traits.variant();
+            String variantId = variantOf(entity, traits);
             if (variantId != null || traits != null && traits.coatless()) {
                 state.update(id, r -> r.setVariantId(variantId));
             }
@@ -423,7 +428,7 @@ public final class PetLifecycleListeners {
             return;
         }
 
-        state.put(newRecord(world, state, entity));
+        state.put(newRecord(world, state, entity, traits));
         adoptLineage(state, id, traits);
         stampLastSeen(world, state, entity);
     }
@@ -434,13 +439,11 @@ public final class PetLifecycleListeners {
      */
     private static void adoptLineage(FamilyTreeState state, UUID id, ModdedTraits.Traits traits) {
         AnimalRecord record = state.get(id);
-        if (traits == null || !traits.hasParent() || record == null || record.parentA() != null || record.parentB() != null) return;
-        UUID sire = id.equals(traits.sire()) ? null : traits.sire();
-        UUID dam = id.equals(traits.dam()) || traits.dam() != null && traits.dam().equals(sire) ? null : traits.dam();
-        if (sire == null && dam == null || Genealogy.wouldCreateCycle(id, sire, dam, state::get)) return;
-        AnimalRecord from = record.ownerId() != null ? null : ownedParent(state, dam, sire);
+        ModdedTraits.Lineage lineage = ModdedTraits.lineageFor(record, traits, state::get);
+        if (lineage == null) return;
+        AnimalRecord from = record.ownerId() != null ? null : ownedParent(state, lineage.dam(), lineage.sire());
         state.update(id, r -> {
-            r.setParents(sire, dam);
+            r.setParents(lineage.sire(), lineage.dam());
             if (from != null) r.setOwner(from.ownerId(), from.ownerName());
         });
     }
@@ -451,6 +454,11 @@ public final class PetLifecycleListeners {
     }
 
     private static AnimalRecord newRecord(ServerLevel world, FamilyTreeState state, Entity entity) {
+        return newRecord(world, state, entity, null);
+    }
+
+    private static AnimalRecord newRecord(ServerLevel world, FamilyTreeState state, Entity entity,
+                                          ModdedTraits.Traits traits) {
         UUID id = entity.getUUID();
         String species = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
         String existingName = nameOrNull(entity);
@@ -464,7 +472,7 @@ public final class PetLifecycleListeners {
                 TimeUtil.currentWorldDay(world),
                 TimeUtil.currentEpochMillis(),
                 false, null, null,
-                ownerOf(entity), ownerNameOf(world, ownerOf(entity)), variantOf(entity),
+                ownerOf(entity), ownerNameOf(world, ownerOf(entity)), variantOf(entity, traits),
                 null, null
         );
     }
@@ -506,10 +514,11 @@ public final class PetLifecycleListeners {
 
         for (ServerLevel level : server.getAllLevels()) {
             for (Entity entity : level.getAllEntities()) {
-                if (!tracked(state, entity)) continue;
+                ModdedTraits.Traits traits = entity instanceof Animal ? ModdedTraits.read(entity) : null;
+                if (!tracked(state, entity, traits)) continue;
                 UUID id = entity.getUUID();
                 boolean existed = state.contains(id);
-                ensureRecord(level, state, entity);
+                ensureRecord(level, state, entity, traits);
                 if (state.contains(id) && visible.test(state.get(id))) {
                     if (existed) {
                         refreshed++;
@@ -544,6 +553,11 @@ public final class PetLifecycleListeners {
             return player.getName().getString();
         }
         return null;
+    }
+
+    /** Uses a coat that was already read from the entity's saved data, so the data isn't serialized again. */
+    private static String variantOf(Entity entity, ModdedTraits.Traits traits) {
+        return traits != null && (traits.variant() != null || traits.coatless()) ? traits.variant() : variantOf(entity);
     }
 
     private static String variantOf(Entity entity) {

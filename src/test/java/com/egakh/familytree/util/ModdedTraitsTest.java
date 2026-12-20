@@ -1,5 +1,6 @@
 package com.egakh.familytree.util;
 
+import com.egakh.familytree.data.AnimalRecord;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntArrayTag;
@@ -127,6 +128,49 @@ class ModdedTraitsTest {
         assertFalse(ModdedTraits.managesStats("minecraft:horse"));
         assertFalse(ModdedTraits.managesStats("horse_colors:horse_felinoid"), "Its stats are plain attributes");
         assertTrue(ModdedTraits.managesStats("swem:horse"));
+    }
+
+    @Test void aRecordWithoutParentsTakesTheOnesItsModSaved() {
+        AnimalRecord foal = record(UUID.randomUUID(), null, null);
+        ModdedTraits.Lineage lineage = ModdedTraits.lineageFor(foal, new ModdedTraits.Traits(null, false, SIRE, DAM), id -> null);
+        assertEquals(new ModdedTraits.Lineage(SIRE, DAM), lineage);
+        assertEquals(new ModdedTraits.Lineage(null, DAM),
+                ModdedTraits.lineageFor(foal, new ModdedTraits.Traits(null, false, null, DAM), id -> null));
+    }
+
+    @Test void parentsAPlayerRemovedStayRemoved() {
+        ModdedTraits.Traits saved = new ModdedTraits.Traits("swem:black", false, SIRE, DAM);
+        AnimalRecord foal = record(UUID.randomUUID(), null, null);
+        foal.setParents(SIRE, DAM);
+        foal.setParents(null, null);
+        assertTrue(foal.parentsCleared());
+        assertNull(ModdedTraits.lineageFor(foal, saved, id -> null), "the horse's NBT still names both after unpair");
+
+        foal.setParents(SIRE, null);
+        assertFalse(foal.parentsCleared());
+        assertNull(ModdedTraits.lineageFor(foal, saved, id -> null), "one parent a player kept is not completed");
+    }
+
+    @Test void parentsAPlayerPickedAndBrokenLineagesAreLeftAlone() {
+        ModdedTraits.Traits saved = new ModdedTraits.Traits(null, false, SIRE, DAM);
+        UUID picked = UUID.randomUUID();
+        assertNull(ModdedTraits.lineageFor(record(UUID.randomUUID(), picked, null), saved, id -> null));
+        assertNull(ModdedTraits.lineageFor(record(UUID.randomUUID(), null, null), null, id -> null));
+        assertNull(ModdedTraits.lineageFor(null, saved, id -> null));
+        assertNull(ModdedTraits.lineageFor(record(SIRE, null, null), new ModdedTraits.Traits(null, false, SIRE, null), id -> null),
+                "a horse is not its own sire");
+        assertEquals(new ModdedTraits.Lineage(SIRE, null),
+                ModdedTraits.lineageFor(record(UUID.randomUUID(), null, null), new ModdedTraits.Traits(null, false, SIRE, SIRE), id -> null));
+
+        UUID foal = UUID.randomUUID();
+        AnimalRecord sire = record(SIRE, foal, null);
+        assertNull(ModdedTraits.lineageFor(record(foal, null, null), saved, id -> SIRE.equals(id) ? sire : null),
+                "the saved sire is already this foal's child");
+    }
+
+    private static AnimalRecord record(UUID id, UUID parentA, UUID parentB) {
+        return new AnimalRecord(id, SWEM_6, "Burger", true, parentA, parentB, 0, 0, false, null, null,
+                null, null, null, null, null);
     }
 
     private static CompoundTag behavior(String id) {
