@@ -20,6 +20,11 @@ public abstract class AbstractHorseTameMixin {
         }
     }
 
+    @Inject(method = "setTamed(Z)V", at = @At("TAIL"))
+    private void familytree$onSetTamed(boolean tamed, CallbackInfo ci) {
+        if (tamed) PetLifecycleListeners.onTamedFlagSet((AbstractHorse) (Object) this);
+    }
+
     @Inject(method = "doPlayerRide(Lnet/minecraft/world/entity/player/Player;)V", at = @At("TAIL"))
     private void familytree$onPlayerRide(Player player, CallbackInfo ci) {
         if (player instanceof ServerPlayer serverPlayer) {

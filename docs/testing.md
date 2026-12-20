@@ -216,6 +216,106 @@ To check that the key fails cleanly, start a dedicated server with `online-mode=
 
 `no_server` expects a server without Family Tree, such as the vanilla server jar. `outdated` expects the Family Tree 1.3.0 release jar on a Fabric or NeoForge server. The client holds the key and expects the matching action bar message, no relatives channel, Family Tree's other channels only from the 1.3.0 server, a browser that still loads from it, and an intact connection.
 
+## SWEM and modded horse coats
+
+These checks ran on December 19, 2026. Star Worm Equestrian Mod (SWEM) has Forge and NeoForge builds and none for Fabric, so nothing here applies to the Fabric jars or the plugin.
+
+| Setup | Mods |
+| --- | --- |
+| Forge 1.20.1, 47.4.28 | SWEM 1.6.6, GeckoLib 4.8.6, playerAnimator 1.0.2-rc1 |
+| NeoForge 1.21.1, 21.1.268 | SWEM 1.6.14, GeckoLib 4.9.6, and playerAnimator 2.0.4 on the client |
+| NeoForge 1.21.1, 21.1.268 | SWEM 7.0.1, Star Worm Core 7.0.1, GeckoLib 4.9.6 |
+
+SWEM 7 needs NeoForge 21.1.265 or newer, and the build compiles against 21.1.252. `-PneoForgeVersion=21.1.268` changes the loader for one development run.
+
+### What SWEM does differently
+
+The facts below come from the mod's class files and from `data get entity` on live horses.
+
+- SWEM 1.6 registers one entity, `swem:swem_horse`. SWEM 7 renames it to `swem:horse` and converts old horses when their chunk loads.
+- SWEM has its own breeding goal and a pregnancy. The mare gives birth with `addFreshEntity`. Minecraft's `finalizeSpawnChildFromBreeding` never runs, so Family Tree's breeding mixin never sees the foal.
+- SWEM 1.6 tames the foal for the dam's owner only when the server's profile cache knows that owner. With `usercache.json` missing the foal stays untamed. SWEM 7 keeps the owner in its own data and sets the tamed flag on the horse's first tick, after the entity has joined the world.
+- Taming a horse goes through SWEM's `tameWithName(GameProfile)`, which sets the owner and then calls Minecraft's `setTamed(true)`. Family Tree hooked only `tameWithName(Player)`.
+- SWEM 1.6 saves the coat and both parents in the entity's `Behaviors` list, as `swem:coat` and `swem:lineage`. SWEM 7 saves them under `neoforge:attachments`, in `swcore:components`, as `swcore:coat`, `swcore:lineage/sire`, and `swcore:lineage/dam`.
+- A foal has a foal coat such as `swem:foal_chestnut_2_arishant`, and SWEM replaces it when the foal grows up.
+- A SWEM 7 horse bred from two horses with genes has `swcore:coat` set to `swcore:none`. SWEM works its colour name out of the genes each time it draws the horse and saves it nowhere.
+- SWEM rewrites the movement speed attribute for the horse's current gait, so the attribute says nothing about the horse.
+
+### Family Tree 1.5.0
+
+The published 1.5.0 jars ran on dedicated servers driven from the console. Two SWEM horses, Onyx and Hazel, were summoned with an owner and set in love, and the pregnancy was shortened with `data modify`.
+
+| Check | Forge 1.20.1, SWEM 1.6.6 | NeoForge 1.21.1, SWEM 1.6.14 | NeoForge 1.21.1, SWEM 7.0.1 |
+| --- | --- | --- | --- |
+| Tamed horses when their chunk loads | Recorded | Recorded | Recorded |
+| Foal with the owner in the profile cache | Recorded without parents | Recorded without parents | Not recorded at birth |
+| Foal without the owner in the profile cache | Not recorded, and `/familytree scan` imports 0 | Same | Not applicable |
+| Coat | None | None | None |
+| Stats | "1.8 blocks/s", the walking gait | Same | "10.8 blocks/s" |
+
+### This build
+
+`util/ModdedTraits.java` reads the coat and the parents from the entity's saved data, without any SWEM class. `PetLifecycleListeners` records a horse of these mods whose saved sire or dam already has a record, links the parents, and gives an ownerless foal the dam's owner, then the sire's. A mixin at the end of `AbstractHorse.setTamed` records a horse that another mod tames. SWEM horses save no stats, and the next sighting clears the stats 1.5.0 wrote for them.
+
+| Check | Result |
+| --- | --- |
+| Forge 1.20.1 with SWEM 1.6.6, on the world 1.5.0 saved | Burger gained Onyx and Hazel as parents and its foal coat. Crouton, which 1.5.0 never recorded, appeared with both parents. A new foal was recorded at birth. Setting `Owner` and `Tame` with `data modify` recorded the horse at once |
+| NeoForge 1.21.1 with SWEM 1.6.14, on the world 1.5.0 saved | The foal gained its parents and coat, and `horse_stats` left the file |
+| The same server with `usercache.json` removed | The untamed foal was recorded with both parents and the dam's owner |
+| NeoForge 1.21.1 with SWEM 7.0.1, on the world 1.5.0 saved | The foal 1.5.0 missed was recorded on load with both parents, generation 2, and "Foal gray 2 arishant" |
+| The same server, a pair with genes | The foal was recorded at birth with both parents and its foal coat |
+| A SWEM 1.6.14 world opened with SWEM 7.0.1 | Every record kept its parents and coat, and its species changed to `swem:horse` |
+| Family Tree 1.4.0, 1.4.1, and 1.5.0 on Forge 1.20.1, opening the file this build saved | Each listed all ten records and saved them again with the three parent links and ten coats intact |
+
+This build adds no saved field and no packet. Coats go into `variant_id` and parents into the existing parent fields.
+
+The `setTamed` mixin applies to every horse-type mount on every target, so the vanilla paths ran again. The dedicated server smoke check passed on all twelve Fabric targets, nine NeoForge targets, and Forge. The horse runner passed on NeoForge 1.21.1 and Forge 1.20.1 without SWEM installed, and it tames through Minecraft's own `tameWithName(Player)`.
+
+Run the smoke checks with nothing else busy on the machine. Fabric 1.21.11 and 26.1.1 failed with "Entity-load discovery failed" on fresh worlds while a client run was using the processor, and both passed alone on fresh worlds.
+
+### Client runner
+
+```sh
+./gradlew -p neoforge runDemo -Pdemo -Pswem -Pminecraft=1.21.1
+./gradlew -p neoforge runDemo -Pdemo -Pswem -Pminecraft=1.21.1 -PneoForgeVersion=21.1.268
+```
+
+Put SWEM and its libraries in `build/demo-neoforge-1.21.1/mods/` first. The first line is for SWEM 1.6.14 and the second for SWEM 7.0.1. Use a fresh disposable world when changing between them.
+
+The SWEM runner fences a pen and summons Onyx, a black stallion, and Hazel, a chestnut mare, both in love and owned by the player. It summons a third horse and tames it through SWEM's own `tameWithName(GameProfile)`, and checks that Family Tree recorded it in the same tick. SWEM's breeding goal makes Hazel pregnant, and the runner sets her gestation timer to 40 ticks. The client must then receive the foal with its sire, dam, the player as owner, a foal coat, and no stats on any SWEM horse. The runner captures `swem-world.png`, `swem-browser.png`, and `swem-tree.png` before it checks anything, so a failed run still shows the screens, and it exports the foal's tree.
+
+Both lines passed. With the same runner and main's code, the run fails at "SWEM's own taming did not record the horse", and its screenshots show a foal alone in generation 1, white previews, and "1.8 b/s".
+
+With SWEM 1.6 the browser, tree, and export draw each horse in its coat. The export cuts a long coat name short, as in "Foal chestnut 2 a…". `ModdedTraits.apply` sets the coat on the preview entity through SWEM's public `CoatBehavior.COAT` data value, found by reflection. A preview of a foal coat uses the adult model, because a baby preview scaled by its bounding box showed only the legs.
+
+### Release jar in a real Forge client
+
+The Forge development client can't load SWEM. A release jar in `mods/` uses SRG names, and as a remapped dependency SWEM's mixins fail on its refmap (`@Shadow method m_20183_ ... not located`). So the Forge check uses the release jar on both sides:
+
+```sh
+portablemc --main-dir ~/.cache/pmc start forge::1.20.1-47.4.28 --mc-dir build/real-forge-swem -u Tester --resolution 1600x1000 --join-server 127.0.0.1 --join-server-port 25701
+```
+
+The client and the dedicated server each had the Family Tree jar, SWEM 1.6.6, GeckoLib, and playerAnimator in `mods/`. With this build's jar the browser listed ten horses with black, chestnut, and buckskin previews, and Burger's tree showed Onyx and Hazel above it. With the 1.5.0 jar and the world 1.5.0 saved, the browser listed five white horses with "1.8 b/s · 3.12 jump · 10.0 ♥", and Burger's tree was a single card.
+
+### Other mods that add horse coats
+
+| Mod | Result |
+| --- | --- |
+| DragN's Livestock Overhaul 4.0.2, NeoForge 1.21.1, with GeckoLib 4.9.6 and Patchouli | Its `dragnlivestock:o_horse` breeds through Minecraft's own code, so 1.5.0 and this build both record the foal with both parents and real stats. No coat is recorded. The mod saves coats as numbers (`Variant`, `Overlay`, `Breed`) next to texture paths, and Family Tree doesn't read them |
+| Realistic Horse Genetics 13.5, Forge 1.20.1 | Its `horse_colors` horses, donkeys, and mules have their own pregnancy, and the foals are never tamed. 1.5.0 recorded none of them and `/familytree scan` imported 0. This build reads `FatherUUID` and `MotherUUID`, recorded two older twins on load and two new twins at birth, each with both parents and the dam's owner, and kept their stats. The coat lives in a Base64 `Genes` string, so no coat is recorded |
+| Bagek's Coat Addon for SWEM | Modrinth lists it for 1.18.2 only, which Family Tree doesn't support. It wasn't run |
+
+A mod with its own horse entity shows a coat only when Family Tree knows where that mod saves it. `ModdedTraits` is the place to add one.
+
+### What doesn't work
+
+- SWEM 7 horses with genes show no coat text, and every SWEM 7 preview is the mod's default white horse. SWEM 7 has no coat data value to set, and its colour comes from code that only its own classes can run. Foal coats and named coats such as "Mr ed" still show as text.
+- SWEM coat names come from the coat's ID, so a foal shows "Foal chestnut 2 arishant". SWEM has no translation keys for its coats.
+- SWEM stats aren't recorded, so a SWEM horse gets no appraisal line and the planner has no stat ranges for it. The planner predicts no coat either.
+- A foal whose sire and dam both have no record isn't recorded until someone tames or names it.
+- A Realistic Horse Genetics or Livestock Overhaul horse shows its model without a coat.
+
 ## Optional integrations
 
 `-Pintegrations=<list>` adds real Jade, WTHIT, Mod Menu, JourneyMap, or Xaero's Minimap builds to a client demo run, for example `-Pintegrations=jade,journeymap,xaero,modmenu`. Fabric and NeoForge copy the jars into the run directory's `mods/` folder, as a player's game would load them; Forge adds them remapped to the run classpath. WTHIT brings its Bad Packets dependency. A mod with no build for the target is skipped with a warning. The release jars never include these mods, and every target compiles against them, or against the JourneyMap API stubs in `src/stubs`.
