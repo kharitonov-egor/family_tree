@@ -33,6 +33,7 @@ public final class BreedingPlannerScreen extends FamilyTreeScreen {
 
     private final Screen parent;
     private final FamilyTreeSnapshotPayload snapshot;
+    private List<AnimalRecord> firstCandidates;
     private final Map<UUID, AnimalRecord> records = new HashMap<>();
     private final Kinship kinship;
     private UUID firstId, secondId;
@@ -73,6 +74,7 @@ public final class BreedingPlannerScreen extends FamilyTreeScreen {
 
     /** Keeps the chosen pair and the scroll position. */
     public void rulesChanged() {
+        firstCandidates = null;
         rebuild();
     }
 
@@ -118,9 +120,10 @@ public final class BreedingPlannerScreen extends FamilyTreeScreen {
 
     /** Living animals with at least one mate. Counts animals per species once, so large farms don't compare every pair. */
     private List<AnimalRecord> firstCandidates() {
+        if (firstCandidates != null) return firstCandidates;
         Map<String, Integer> living = new HashMap<>();
         for (AnimalRecord pet : snapshot.records()) if (usable(pet)) living.merge(pet.speciesId(), 1, Integer::sum);
-        return snapshot.records().stream().filter(BreedingPlannerScreen::usable)
+        return firstCandidates = snapshot.records().stream().filter(BreedingPlannerScreen::usable)
                 .filter(pet -> living.entrySet().stream().anyMatch(other -> BreedingPair.canBreed(pet.speciesId(), other.getKey())
                         && other.getValue() > (other.getKey().equals(pet.speciesId()) ? 1 : 0))).toList();
     }

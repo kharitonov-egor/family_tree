@@ -97,7 +97,7 @@ The plugin follows the mod's save rules. A record it can't read stays in the fil
 
 ## Commands
 
-The plugin has the mod's commands with the same arguments, names, and messages: `/familytree`, `menu`, `list`, `scan`, `locate`, `info`, `pair`, `unpair`, `setage`, `setbirth`, `breed`, `map`, `appraise`, `prune`, `reload`, `settings`, and the linking stick's `confirmlink` and `cancellink`. The [command reference](commands.md) describes each one. `commandAliases` adds other names for `/familytree`. A new alias works after `/familytree reload`; removing one needs a restart.
+The plugin has the mod's commands with the same arguments, names, and messages: `/familytree`, `help`, `menu`, `list`, `scan`, `locate`, `info`, `pair`, `unpair`, `setage`, `setbirth`, `breed`, `map`, `appraise`, `prune`, `reload`, `settings`, and the linking stick's `confirmlink` and `cancellink`. The [command reference](commands.md) describes each one. `commandAliases` adds other names for `/familytree`. A new alias works after `/familytree reload`; removing one needs a restart.
 
 ## Permissions
 
