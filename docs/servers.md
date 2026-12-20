@@ -18,7 +18,7 @@ Family Tree checks these nodes through fabric-permissions-api on Fabric and thro
 
 | Node | Default | Covers |
 | --- | --- | --- |
-| `familytree.use` | everyone | `/familytree`, `list`, `info`, the Family Tree screens, and Jade and WTHIT tooltips |
+| `familytree.use` | everyone | `/familytree`, `help`, `list`, `info`, the Family Tree screens, and Jade and WTHIT tooltips |
 | `familytree.menu` | everyone | The chest menu: `/familytree` without the client mod, and `/familytree menu` |
 | `familytree.scan` | everyone | `/familytree scan`, and **Find existing pets** in the screens and the chest menu |
 | `familytree.locate` | everyone, or operators with `ownersCanLocate=false` | `/familytree locate`, **Locate pet**, map waypoints, and the last known positions the screens receive |
@@ -37,7 +37,7 @@ Family Tree checks these nodes through fabric-permissions-api on Fabric and thro
 | `familytree.reload` | operators | `/familytree reload` |
 | `familytree.settings` | operators | `/familytree settings` |
 
-A player who owns a pet needs only the action's node to act on it. Acting on someone else's pet needs the action's node and `familytree.others.manage`. Browsing never grants editing or coordinates. A player whose nodes deny a subcommand still sees it in tab completion, and running it names the missing node. Denying `familytree.use` goes further and removes `/familytree` from the player's commands. NeoForge 26.4 can't do that: Minecraft 26.4 stopped telling a command's requirement which player is asking, and NeoForge has no replacement yet. There a denied player still sees `/familytree` in tab completion and `/help`, and running it names the node. `/familytree reload` resends the command list to everyone online. The usage line `/familytree` prints lists only the subcommands the player may run.
+A player who owns a pet needs only the action's node to act on it. Acting on someone else's pet needs the action's node and `familytree.others.manage`. Browsing never grants editing or coordinates. A player whose nodes deny a subcommand still sees it in tab completion, and running it names the missing node. Denying `familytree.use` goes further and removes `/familytree` from the player's commands. NeoForge 26.4 can't do that: Minecraft 26.4 stopped telling a command's requirement which player is asking, and NeoForge has no replacement yet. There a denied player still sees `/familytree` in tab completion and `/help`, and running it names the node. `/familytree reload` resends the command list to everyone online. The command list that `/familytree` and `/familytree help` print shows only the subcommands the player may run.
 
 With LuckPerms, for example:
 

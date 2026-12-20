@@ -168,6 +168,8 @@ public final class LinkingTool {
         };
         ServerText.send(player, Component.translatable(key, record.name()));
         sendKnownRelations(player, state, record);
+        if (session.pets.size() < 3) ServerText.send(player, Component.translatable(session.pets.size() == 1
+                ? "familytree.tool.next_parent2" : "familytree.tool.next_child").withStyle(ChatFormatting.YELLOW));
 
         if (session.pets.size() == 3) {
             session.pending = Mode.LINK;

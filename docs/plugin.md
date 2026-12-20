@@ -97,7 +97,7 @@ The plugin follows the mod's save rules. A record it can't read stays in the fil
 
 ## Commands
 
-The plugin has the mod's commands with the same arguments, names, and messages: `/familytree`, `menu`, `list`, `scan`, `locate`, `info`, `pair`, `unpair`, `setage`, `setbirth`, `breed`, `map`, `appraise`, `prune`, `reload`, `settings`, and the linking stick's `confirmlink` and `cancellink`. The [command reference](commands.md) describes each one. `commandAliases` adds other names for `/familytree`. A new alias works after `/familytree reload`; removing one needs a restart.
+The plugin has the mod's commands with the same arguments, names, and messages: `/familytree`, `help`, `menu`, `list`, `scan`, `locate`, `info`, `pair`, `unpair`, `setage`, `setbirth`, `breed`, `map`, `appraise`, `prune`, `reload`, `settings`, and the linking stick's `confirmlink` and `cancellink`. The [command reference](commands.md) describes each one. `commandAliases` adds other names for `/familytree`. A new alias works after `/familytree reload`; removing one needs a restart.
 
 ## Permissions
 
@@ -125,7 +125,7 @@ The Java API is for mods. The plugin jar contains its classes, but no plugin was
 
 ## Players with the client mod
 
-The plugin registers the mod's network channels and answers with the bytes the mod's server would send, so a player with the client mod gets its screens and keys: the browser on **H**, trees, rename, Add parents, Locate, **Find existing pets**, map waypoints, and the relatives key. `/familytree` prints the command list for them, and `/familytree menu` still opens the chest menu. A test checks every payload the plugin writes against the expected bytes in the mod's own `WireFormatTest`.
+The plugin registers the mod's network channels and answers with the bytes the mod's server would send, so a player with the client mod gets its screens and keys: the browser on **H**, trees, rename, Add parents, Locate, **Find existing pets**, map waypoints, and the relatives key. `/familytree` prints the command list for them, and `/familytree menu` still opens the chest menu. `/familytree help` prints the list for every player. A test checks every payload the plugin writes against the expected bytes in the mod's own `WireFormatTest`.
 
 ![Family Tree 1.3.0's Fabric client showing a foal's tree on a Paper server with the plugin](media/plugin-client-mod.webp)
 

@@ -41,7 +41,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.ClickEvent;
 import com.egakh.familytree.text.LangTables;
 import com.egakh.familytree.text.ServerText;
-import com.egakh.familytree.text.UsageLine;
+import com.egakh.familytree.text.CommandHelp;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
@@ -60,6 +60,7 @@ public final class FamilyTreeCommand {
         LiteralCommandNode<CommandSourceStack> root = dispatcher.register(Commands.literal("familytree")
                 .requires(ServerPetAccess.commandRequirement(FamilyTreePermission.USE))
                 .executes(ctx -> runRoot(ctx.getSource()))
+                .then(Commands.literal("help").executes(ctx -> runHelp(ctx.getSource())))
                 .then(Commands.literal("menu").executes(ctx -> runMenu(ctx.getSource())))
                 .then(Commands.literal("list").executes(ctx -> runList(ctx.getSource())))
                 .then(Commands.literal("pair")
@@ -142,20 +143,39 @@ public final class FamilyTreeCommand {
         if (player != null && !clientMod && FamilyTreeServerSettings.vanillaMenu()
                 && ServerPetAccess.allowed(source, FamilyTreePermission.MENU))
             return Menus.open(player);
+        return runHelp(source);
+    }
+
+    /** The commands the player may run, one line per task, each one clickable to fill in the chat box. */
+    private static int runHelp(CommandSourceStack source) {
+        ServerPlayer player = source.getPlayer();
+        boolean clientMod = player != null && ServerTransport.canSend(player, SnapshotPagePayload.TYPE);
         String usage = LangTables.template(ServerText.language(source), "familytree.command.usage");
-        if (usage != null) {
-            String allowed = UsageLine.filter(usage, sub -> mayRun(source, sub));
-            ServerText.success(source, () -> Component.literal(allowed), false);
-        }
+        List<CommandHelp.Group> groups = CommandHelp.groups(usage, sub -> mayRun(source, sub));
+        ServerText.success(source, () -> Component.translatable("familytree.command.help.title").withStyle(ChatFormatting.GOLD), false);
+        for (CommandHelp.Group group : groups) ServerText.success(source, () -> helpLine(group), false);
         if (clientMod) ServerText.success(source, () -> Component.translatable(mayRun(source, "menu")
                 ? "familytree.command.menu_hint" : "familytree.command.key_hint", Component.keybind("key.familytree.open_tree")), false);
-        if (ServerPetAccess.allowed(source, FamilyTreePermission.RELOAD) || ServerPetAccess.allowed(source, FamilyTreePermission.SETTINGS))
-            ServerText.success(source, () -> Component.translatable("familytree.command.admin_usage"), false);
         return 1;
     }
 
-    /** The subcommands the usage line lists for this player. */
+    private static MutableComponent helpLine(CommandHelp.Group group) {
+        MutableComponent line = Component.empty()
+                .append(Component.translatable(group.labelKey()).withStyle(ChatFormatting.GOLD)).append(" ");
+        for (int i = 0; i < group.commands().size(); i++) {
+            CommandHelp.Command command = group.commands().get(i);
+            if (i > 0) line.append(Component.literal(" · ").withStyle(ChatFormatting.WHITE));
+            MutableComponent entry = Component.literal(command.name()).withStyle(ChatFormatting.YELLOW);
+            if (!command.arguments().isEmpty()) entry.append(Component.literal(" " + command.arguments()).withStyle(ChatFormatting.GRAY));
+            line.append(entry.withStyle(style -> style.withClickEvent(new ClickEvent.SuggestCommand(command.suggestion()))));
+        }
+        return line;
+    }
+
+    /** The subcommands the command list shows this player. */
     private static boolean mayRun(CommandSourceStack source, String subcommand) {
+        if (subcommand.equals(CommandHelp.MAP_ON))
+            return mayRun(source, "map") && ServerPetAccess.allowed(source, FamilyTreePermission.MAP) && mayRun(source, "locate");
         FamilyTreePermission permission = switch (subcommand) {
             case "menu" -> source.getPlayer() != null && FamilyTreeServerSettings.vanillaMenu() ? FamilyTreePermission.MENU : null;
             case "scan" -> FamilyTreePermission.SCAN;
@@ -164,8 +184,10 @@ public final class FamilyTreeCommand {
             case "setage", "setbirth" -> FamilyTreePermission.AGE;
             case "breed" -> FamilyTreePermission.BREED;
             case "prune" -> FamilyTreePermission.PRUNE;
+            case "reload" -> FamilyTreePermission.RELOAD;
+            case "settings" -> FamilyTreePermission.SETTINGS;
             case "map" -> source.getPlayer() != null && FamilyTreeServerSettings.current().mapMarkers().enabled()
-                    ? FamilyTreePermission.MAP : null;
+                    ? FamilyTreePermission.USE : null;
             case "appraise" -> source.getPlayer() != null && !MountAppraisals.clientAsks(source.getPlayer())
                     ? FamilyTreePermission.APPRAISE : null;
             default -> FamilyTreePermission.USE;

@@ -82,7 +82,7 @@ def sharedJava = [
         'settings/TrackingRules.java',
         'text/LangTables.java',
         'text/Templates.java',
-        'text/UsageLine.java',
+        'text/CommandHelp.java',
         'util/AnimalCategory.java',
         'util/CloseRelation.java',
         'util/DeathMessageKeys.java',

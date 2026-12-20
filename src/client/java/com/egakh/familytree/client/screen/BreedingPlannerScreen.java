@@ -14,6 +14,7 @@ import com.egakh.familytree.util.MissingParents;
 import com.egakh.familytree.util.PetNames;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -32,6 +33,7 @@ public final class BreedingPlannerScreen extends FamilyTreeScreen {
 
     private final Screen parent;
     private final FamilyTreeSnapshotPayload snapshot;
+    private List<AnimalRecord> firstCandidates;
     private final Map<UUID, AnimalRecord> records = new HashMap<>();
     private final Kinship kinship;
     private UUID firstId, secondId;
@@ -39,6 +41,8 @@ public final class BreedingPlannerScreen extends FamilyTreeScreen {
     private FoalCheck foals;
     private int scroll, contentHeight;
     private Button treeButton;
+    /** The Best pairs list this plan was chosen from, which Back returns to once. */
+    private Screen returnTo;
 
     private interface Block {
         int height();
@@ -57,8 +61,12 @@ public final class BreedingPlannerScreen extends FamilyTreeScreen {
         this.secondId = this.firstId != null && mates(records.get(this.firstId), records.get(secondId)) ? secondId : null;
     }
 
-    /** Shows another pair in this planner, so choosing from Best pairs returns here instead of stacking a new planner. */
-    void choosePair(UUID first, UUID second) {
+    /**
+     * Shows another pair in this planner instead of stacking a new planner. Back then returns to {@code from}, and from
+     * there to whatever opened this planner.
+     */
+    void choosePair(UUID first, UUID second, Screen from) {
+        returnTo = from;
         firstId = usable(records.get(first)) ? first : null;
         secondId = firstId != null && mates(records.get(firstId), records.get(second)) ? second : null;
         scroll = 0;
@@ -66,6 +74,7 @@ public final class BreedingPlannerScreen extends FamilyTreeScreen {
 
     /** Keeps the chosen pair and the scroll position. */
     public void rulesChanged() {
+        firstCandidates = null;
         rebuild();
     }
 
@@ -84,18 +93,22 @@ public final class BreedingPlannerScreen extends FamilyTreeScreen {
         int rowWidth = Math.min(width - 16, 440), x = (width - rowWidth) / 2, half = (rowWidth - 4) / 2;
         addRenderableWidget(Button.builder(Component.translatable("familytree.screen.back"), button -> onClose())
                 .bounds(8, 8, 60, 18).build());
-        addRenderableWidget(Button.builder(parentLabel(1, firstId), button -> pickFirst()).bounds(x, 32, half, 18).build());
+        boolean anyPair = !firstCandidates().isEmpty();
+        Button first = addRenderableWidget(Button.builder(parentLabel(1, firstId), button -> pickFirst()).bounds(x, 32, half, 18).build());
+        first.active = anyPair;
         Button second = addRenderableWidget(Button.builder(parentLabel(2, secondId), button -> pickSecond())
                 .bounds(x + half + 4, 32, rowWidth - half - 4, 18).build());
-        second.active = firstId != null;
+        second.active = hasMate(records.get(firstId));
         treeButton = addRenderableWidget(Button.builder(Component.translatable("familytree.planner.show_tree"), button -> {
             if (firstId != null && secondId != null)
                 minecraft.setScreen(FamilyTreeViewScreen.forRelationship(this, snapshot, firstId, secondId));
         }).bounds(x, 56, half, 18).build());
         treeButton.active = firstId != null && secondId != null;
-        addRenderableWidget(Button.builder(Component.translatable("familytree.planner.best"), button ->
+        Button best = addRenderableWidget(Button.builder(Component.translatable("familytree.planner.best"), button ->
                 minecraft.setScreen(new BestPairsScreen(this, snapshot, herdFor(records.get(firstId)))))
                 .bounds(x + half + 4, 56, rowWidth - half - 4, 18).build());
+        best.active = anyPair && BestPairsScreen.anyPairs(minecraft, snapshot);
+        if (!best.active) best.setTooltip(Tooltip.create(Component.translatable("familytree.best.no_herd")));
         rebuild();
     }
 
@@ -105,14 +118,22 @@ public final class BreedingPlannerScreen extends FamilyTreeScreen {
                 : Component.translatable("familytree.parents.choose", number, PetNames.isolate(pet.name()));
     }
 
-    /** Counts living animals per species once, so large farms don't compare every pair. */
-    private void pickFirst() {
+    /** Living animals with at least one mate. Counts animals per species once, so large farms don't compare every pair. */
+    private List<AnimalRecord> firstCandidates() {
+        if (firstCandidates != null) return firstCandidates;
         Map<String, Integer> living = new HashMap<>();
         for (AnimalRecord pet : snapshot.records()) if (usable(pet)) living.merge(pet.speciesId(), 1, Integer::sum);
-        List<AnimalRecord> candidates = snapshot.records().stream().filter(BreedingPlannerScreen::usable)
+        return firstCandidates = snapshot.records().stream().filter(BreedingPlannerScreen::usable)
                 .filter(pet -> living.entrySet().stream().anyMatch(other -> BreedingPair.canBreed(pet.speciesId(), other.getKey())
                         && other.getValue() > (other.getKey().equals(pet.speciesId()) ? 1 : 0))).toList();
-        minecraft.setScreen(new PetPickerScreen(this, candidates, chosen -> {
+    }
+
+    private boolean hasMate(AnimalRecord first) {
+        return first != null && snapshot.records().stream().anyMatch(pet -> mates(first, pet));
+    }
+
+    private void pickFirst() {
+        minecraft.setScreen(new PetPickerScreen(this, firstCandidates(), chosen -> {
             firstId = chosen;
             if (!mates(records.get(firstId), records.get(secondId))) secondId = null;
             scroll = 0;
@@ -141,7 +162,8 @@ public final class BreedingPlannerScreen extends FamilyTreeScreen {
         AnimalRecord first = records.get(firstId), second = records.get(secondId);
         plan = first != null && second != null ? new BreedingPlan(first, second, kinship, BreedingRules.client()) : null;
         if (plan == null) {
-            paragraph(Component.translatable(first == null ? "familytree.planner.empty" : "familytree.planner.pick_mate", first == null ? "" : PetNames.isolate(first.name())), MUTED);
+            if (first == null ? firstCandidates().isEmpty() : !hasMate(first)) paragraph(Component.translatable("familytree.planner.no_pairs"), MUTED);
+            else paragraph(Component.translatable(first == null ? "familytree.planner.empty" : "familytree.planner.pick_mate", first == null ? "" : PetNames.isolate(first.name())), MUTED);
             contentHeight = measure();
             return;
         }
@@ -352,7 +374,9 @@ public final class BreedingPlannerScreen extends FamilyTreeScreen {
 
     @Override
     public void onClose() {
-        minecraft.setScreen(parent);
+        Screen target = returnTo != null ? returnTo : parent;
+        returnTo = null;
+        minecraft.setScreen(target);
     }
 
     @Override
