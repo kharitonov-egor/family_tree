@@ -14,6 +14,7 @@ import com.egakh.familytree.util.MissingParents;
 import com.egakh.familytree.util.PetNames;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -104,7 +105,8 @@ public final class BreedingPlannerScreen extends FamilyTreeScreen {
         Button best = addRenderableWidget(Button.builder(Component.translatable("familytree.planner.best"), button ->
                 minecraft.setScreen(new BestPairsScreen(this, snapshot, herdFor(records.get(firstId)))))
                 .bounds(x + half + 4, 56, rowWidth - half - 4, 18).build());
-        best.active = anyPair;
+        best.active = anyPair && BestPairsScreen.anyPairs(minecraft, snapshot);
+        if (!best.active) best.setTooltip(Tooltip.create(Component.translatable("familytree.best.no_herd")));
         rebuild();
     }
 

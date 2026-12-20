@@ -282,6 +282,7 @@ public final class FamilyTreeCommand implements TabExecutor {
 
     private boolean mayRunFromUsage(CommandSender sender, String sub) {
         if (sub.equals("menu") && (!(sender instanceof Player) || !plugin.settings().vanillaMenu())) return false;
+        if (sub.equals("map")) return sender instanceof Player && plugin.settings().mapMarkers().enabled() && access().allowed(sender, FamilyTreePermission.USE);
         if (sub.equals(CommandHelp.MAP_ON)) return mayUse(sender, "map") && mayUse(sender, "locate");
         return mayUse(sender, sub);
     }

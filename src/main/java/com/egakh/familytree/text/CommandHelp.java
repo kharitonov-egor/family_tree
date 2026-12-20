@@ -31,7 +31,7 @@ public final class CommandHelp {
     /** Admin commands that the usage line leaves out, with arguments that are the same in every language. */
     private static final Map<String, String> UNLISTED = Map.of("reload", "", "settings", "[all]");
 
-    /** {@code map on} also needs the locate node. A player without it may still run {@code map off}. */
+    /** {@code map on} needs the map and locate nodes. A player without them may still check the map or run {@code map off}. */
     public static final String MAP_ON = "map on";
 
     private CommandHelp() {}

@@ -15,6 +15,7 @@ import com.egakh.familytree.util.HorseStatUnits.Stat;
 import com.egakh.familytree.util.Kinship;
 import com.egakh.familytree.util.KinshipText;
 import com.egakh.familytree.util.PetNames;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -58,8 +59,7 @@ public final class BestPairsScreen extends FamilyTreeScreen {
 
     @Override
     protected void init() {
-        FoalCheck foals = new FoalCheck(minecraft, snapshot.currentWorldDay());
-        adults = snapshot.records().stream().filter(pet -> !pet.deceased() && !foals.mayBeFoal(pet)).toList();
+        adults = adults(minecraft, snapshot);
         herds.clear();
         for (Herd candidate : Herd.values()) if (!BestPairs.rankable(adults, options(candidate, rank)).isEmpty()) herds.add(candidate);
         if (!herds.contains(herd)) herd = herds.isEmpty() ? null : herds.get(0);
@@ -106,6 +106,19 @@ public final class BestPairsScreen extends FamilyTreeScreen {
         scroll = 0;
         clearWidgets();
         init();
+    }
+
+    private static List<AnimalRecord> adults(Minecraft minecraft, FamilyTreeSnapshotPayload snapshot) {
+        FoalCheck foals = new FoalCheck(minecraft, snapshot.currentWorldDay());
+        return snapshot.records().stream().filter(pet -> !pet.deceased() && !foals.mayBeFoal(pet)).toList();
+    }
+
+    /** Whether any herd has a pair to rank, counting every owner's animals. */
+    static boolean anyPairs(Minecraft minecraft, FamilyTreeSnapshotPayload snapshot) {
+        List<AnimalRecord> adults = adults(minecraft, snapshot);
+        for (Herd candidate : Herd.values())
+            if (!BestPairs.rankable(adults, new BestPairs.Options(candidate, Rank.OVERALL, Relatives.SKIP_CLOSE, Owners.ANY, null)).isEmpty()) return true;
+        return false;
     }
 
     private BestPairs.Options options(Herd candidate, Rank chosen) {

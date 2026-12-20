@@ -174,7 +174,8 @@ public final class FamilyTreeCommand {
 
     /** The subcommands the command list shows this player. */
     private static boolean mayRun(CommandSourceStack source, String subcommand) {
-        if (subcommand.equals(CommandHelp.MAP_ON)) return mayRun(source, "map") && mayRun(source, "locate");
+        if (subcommand.equals(CommandHelp.MAP_ON))
+            return mayRun(source, "map") && ServerPetAccess.allowed(source, FamilyTreePermission.MAP) && mayRun(source, "locate");
         FamilyTreePermission permission = switch (subcommand) {
             case "menu" -> source.getPlayer() != null && FamilyTreeServerSettings.vanillaMenu() ? FamilyTreePermission.MENU : null;
             case "scan" -> FamilyTreePermission.SCAN;
@@ -186,7 +187,7 @@ public final class FamilyTreeCommand {
             case "reload" -> FamilyTreePermission.RELOAD;
             case "settings" -> FamilyTreePermission.SETTINGS;
             case "map" -> source.getPlayer() != null && FamilyTreeServerSettings.current().mapMarkers().enabled()
-                    ? FamilyTreePermission.MAP : null;
+                    ? FamilyTreePermission.USE : null;
             case "appraise" -> source.getPlayer() != null && !MountAppraisals.clientAsks(source.getPlayer())
                     ? FamilyTreePermission.APPRAISE : null;
             default -> FamilyTreePermission.USE;
