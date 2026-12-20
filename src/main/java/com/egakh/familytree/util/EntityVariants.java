@@ -52,7 +52,8 @@ public final class EntityVariants {
         if (entity instanceof MushroomCow mooshroom) return format(mooshroom.getVariant());
         if (entity instanceof VariantHolder<?> holder) return format(holder.getVariant());
         *///?}
-        return null;
+        ModdedTraits.Traits traits = ModdedTraits.read(entity);
+        return traits == null ? null : traits.variant();
     }
 
     /** Returns false when the variant is unknown on this version. */
@@ -93,7 +94,7 @@ public final class EntityVariants {
             return parsed != null;
         }
         *///?}
-        return false;
+        return ModdedTraits.apply(entity, variant);
     }
 
     private static String format(Object value) {

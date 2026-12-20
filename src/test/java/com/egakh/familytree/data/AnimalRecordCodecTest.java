@@ -139,6 +139,35 @@ class AnimalRecordCodecTest {
         }
     }
 
+    @Test
+    void savesThatAPlayerRemovedTheParentsAndKeepsItOffTheWire() {
+        AnimalRecord record = pet();
+        var withParents = AnimalRecord.CODEC.encodeStart(JsonOps.INSTANCE, record).getOrThrow().getAsJsonObject();
+        assertFalse(withParents.has("parents_cleared"), "a record nobody cleared saves as it did in 1.5.0");
+        assertFalse(AnimalRecord.CODEC.parse(JsonOps.INSTANCE, withParents).getOrThrow().parentsCleared());
+
+        record.setParents(null, null);
+        var cleared = AnimalRecord.CODEC.encodeStart(JsonOps.INSTANCE, record).getOrThrow().getAsJsonObject();
+        assertTrue(cleared.get("parents_cleared").getAsBoolean());
+        assertFalse(cleared.has("parent_a"));
+        assertTrue(AnimalRecord.CODEC.parse(JsonOps.INSTANCE, cleared).getOrThrow().parentsCleared());
+        var nbt = (CompoundTag) AnimalRecord.CODEC.encodeStart(NbtOps.INSTANCE, record).getOrThrow();
+        assertTrue(AnimalRecord.CODEC.parse(NbtOps.INSTANCE, nbt).getOrThrow().parentsCleared());
+
+        FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            AnimalRecord.STREAM_CODEC.encode(buffer, record);
+            assertFalse(AnimalRecord.STREAM_CODEC.decode(buffer).parentsCleared(), "the packet layout did not change");
+            assertEquals(0, buffer.readableBytes());
+        } finally {
+            buffer.release();
+        }
+
+        record.setParents(UUID.randomUUID(), null);
+        assertFalse(AnimalRecord.CODEC.encodeStart(JsonOps.INSTANCE, record).getOrThrow().getAsJsonObject()
+                .has("parents_cleared"));
+    }
+
     private AnimalRecord pet() {
         return new AnimalRecord(UUID.randomUUID(), "minecraft:wolf", "Rover", false,
                 UUID.randomUUID(), UUID.randomUUID(), 7, 1234, true, 15L, 5678L,

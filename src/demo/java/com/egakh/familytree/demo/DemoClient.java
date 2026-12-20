@@ -19,6 +19,7 @@ public final class DemoClient {
     private final GameplayCapture gameplay = new GameplayCapture();
     private final HorseCapture horses = new HorseCapture();
     private final AnimalCapture animals = new AnimalCapture();
+    private final SwemCapture swem = new SwemCapture();
     private final FarmCapture farm = new FarmCapture();
     private final IntegrationCapture integrations = new IntegrationCapture();
     private final PlannerCapture planner = new PlannerCapture();
@@ -52,6 +53,7 @@ public final class DemoClient {
                 return;
             }
             if (Boolean.getBoolean("familytree.demo.animals")) { animals.tick(client, this); return; }
+            if (Boolean.getBoolean("familytree.demo.swem")) { swem.tick(client, this); return; }
             if (Boolean.getBoolean("familytree.demo.farm")) { farm.tick(client, this); return; }
             if (Boolean.getBoolean("familytree.demo.media")) { media.tick(client, this); return; }
             if (!System.getProperty("familytree.demo.relativesServer", "").isEmpty()) { relativesServer.tick(client, this); return; }

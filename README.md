@@ -160,7 +160,9 @@ Unnamed animals other than pets are named after their species with a short code,
 
 An automated scene in Minecraft 26.3. The player named two sheep with name tags and fed them wheat. Vanilla AI bred a pink lamb from a red and a white parent, and the lamb kept its automatic name.
 
-Modded animals use the same rules. In a test with Naturalist 2.0.7 on NeoForge 1.21.1, deer named with name tags and fed apples bred through vanilla AI, the fawn joined with both parents, and the deer model appeared in the browser, tree, and export. Other animal mods have not been tested. Mods that store variants their own way show no variant text.
+Modded animals use the same rules. In a test with Naturalist 2.0.7 on NeoForge 1.21.1, deer named with name tags and fed apples bred through vanilla AI, the fawn joined with both parents, and the deer model appeared in the browser, tree, and export. Mods that store variants their own way show no variant text.
+
+Star Worm Equestrian (SWEM) horses work on Forge 1.20.1 and NeoForge 1.21.1. SWEM breeds with its own code, so Family Tree reads each foal's sire, dam, and coat from the horse itself. With SWEM 1.6 the screens and exports draw every horse in its coat. SWEM 7 colors most horses from their genes, so those have no coat text, and SWEM 7 previews use the mod's white model. SWEM horses have no speed, jump, or health in Family Tree, because SWEM changes them with gait and training. Realistic Horse Genetics and DragN's Livestock Overhaul foals join with both parents too, without coat text. [The test notes](docs/testing.md#swem-and-modded-horse-coats) list the versions and what doesn't work.
 
 ### Server settings for animals
 
