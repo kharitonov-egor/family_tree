@@ -94,6 +94,19 @@ class StoreCompatibilityTest {
         assertEquals("Thomas", written.get("name"));
     }
 
+    @Test void remembersParentsAPlayerRemoved() throws RecordNbt.InvalidRecord {
+        AnimalRecord foal = new AnimalRecord(UUID.randomUUID(), "swem:swem_horse", "Burger", false,
+                UUID.randomUUID(), UUID.randomUUID(), 1, 2, false, null, null, null, null, null, null, null);
+        assertFalse(RecordNbt.encode(foal, null).has("parents_cleared"), "the mod's codec omits false");
+        foal.setParents(null, null);
+        Nbt.Compound cleared = RecordNbt.encode(foal, null);
+        assertEquals((byte) 1, cleared.get("parents_cleared"));
+        AnimalRecord read = RecordNbt.decode(cleared);
+        assertTrue(read.parentsCleared());
+        read.setParents(UUID.randomUUID(), null);
+        assertFalse(RecordNbt.encode(read, cleared).has("parents_cleared"));
+    }
+
     @Test void preservesUnreadableAndDuplicateRecords() {
         UUID id = UUID.randomUUID();
         Nbt.Compound good = RecordNbt.encode(new AnimalRecord(id, "minecraft:wolf", "Rex", false, null, null,

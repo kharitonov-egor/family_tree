@@ -27,6 +27,8 @@ public final class VariantRules {
 
     public static final String SHEEP = "minecraft:sheep";
     public static final String PANDA = "minecraft:panda";
+    /** Star Worm Equestrian's horse. Version 7 renamed it from {@code swem:swem_horse}. */
+    public static final Set<String> SWEM_HORSES = Set.of("swem:swem_horse", "swem:horse");
     private static final Map<String, String> GROUPS = Map.ofEntries(
             Map.entry("minecraft:axolotl", "axolotl"), Map.entry("minecraft:rabbit", "rabbit"),
             Map.entry("minecraft:fox", "fox"), Map.entry("minecraft:mooshroom", "mooshroom"),
@@ -73,9 +75,12 @@ public final class VariantRules {
         };
     }
 
-    /** Dye and lightning change sheep and mooshroom colors after birth, so only an origin saved at birth explains them. */
+    /**
+     * Dye and lightning change sheep and mooshroom colors after birth, and a SWEM foal trades its foal coat for an
+     * adult one, so only an origin saved at birth explains them.
+     */
     public static boolean changesAfterBirth(String species) {
-        return SHEEP.equals(species) || "minecraft:mooshroom".equals(species);
+        return SHEEP.equals(species) || "minecraft:mooshroom".equals(species) || SWEM_HORSES.contains(species);
     }
 
     public static Outcome outcome(String species, String child, String parentA, String parentB) {

@@ -156,6 +156,7 @@ if (project.hasProperty('demo')) {
                 systemProperty 'familytree.demo.planner', project.hasProperty('planner').toString()
                 systemProperty 'familytree.demo.rules', project.hasProperty('rules').toString()
                 systemProperty 'familytree.demo.animals', project.hasProperty('animals').toString()
+                systemProperty 'familytree.demo.swem', project.hasProperty('swem').toString()
                 systemProperty 'familytree.demo.farm', project.hasProperty('farm').toString()
                 systemProperty 'familytree.demo.media', project.hasProperty('media').toString()
                 systemProperty 'familytree.demo.relatives', project.hasProperty('relatives').toString()
