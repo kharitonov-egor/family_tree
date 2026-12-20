@@ -6,6 +6,7 @@
     "AbstractHorseTameMixin",
     "AnimalEntityBreedMixin",
     "BreedGoalAccessor",
+    "BreedGoalMixin",
     "CatVariantInvoker",
     "EntitySetCustomNameMixin",
     "FoxBreedGoalMixin",

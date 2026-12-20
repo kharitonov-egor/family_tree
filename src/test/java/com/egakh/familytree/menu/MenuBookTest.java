@@ -7,6 +7,7 @@ import com.egakh.familytree.breeding.VariantOdds;
 import com.egakh.familytree.data.AnimalRecord;
 import com.egakh.familytree.text.ServerText;
 import com.egakh.familytree.util.Kinship;
+import com.egakh.familytree.util.VariantText;
 import net.minecraft.network.chat.Component;
 import org.junit.jupiter.api.Test;
 
@@ -101,6 +102,24 @@ class MenuBookTest {
         String german = String.join("\n", PlanBook.paragraphs("de_de", plan).stream().flatMap(List::stream)
                 .map(paragraph -> ServerText.plain("de_de", paragraph.text())).toList());
         assertTrue(german.contains("Blass") && german.contains("Wald"), german);
+    }
+
+    @Test
+    void numberedVariantsSkipTheRepeatedVariantPrefix() {
+        AnimalRecord first = new AnimalRecord(new UUID(0, 101), "crittersandcompanions:ferret", "Boba", false,
+                null, null, 1, 2, false, null, null, null, null, "0", null, null);
+        AnimalRecord second = new AnimalRecord(new UUID(0, 102), "crittersandcompanions:ferret", "Brie", false,
+                null, null, 1, 2, false, null, null, null, null, "1", null, null);
+        AnimalRecord tiger = new AnimalRecord(new UUID(0, 103), "naturalist:tiger", "Snow", false,
+                null, null, 1, 2, false, null, null, null, null, "naturalist:white_tiger", null, null);
+        assertEquals("Variant 1", ServerText.plain("en_us", VariantText.line(first)));
+        assertEquals("  Variant 1", ServerText.plain("en_us", VariantText.infoLine(first)));
+        assertEquals("Variant: White tiger", ServerText.plain("en_us", VariantText.line(tiger)));
+        assertEquals("  variant: White tiger", ServerText.plain("en_us", VariantText.infoLine(tiger)));
+        BreedingPlan plan = new BreedingPlan(first, second, new Kinship(Map.of(first.id(), first, second.id(), second)), BreedingRules.server());
+        String text = String.join("\n", PlanText.lines(plan).stream().map(line -> ServerText.plain("en_us", line)).toList());
+        assertTrue(text.contains("Variant 1 50%, Variant 2 50%"), text);
+        assertFalse(text.contains("Variant: Variant"), text);
     }
 
     @Test

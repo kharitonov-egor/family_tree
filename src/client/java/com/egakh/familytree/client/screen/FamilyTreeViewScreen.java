@@ -1014,10 +1014,9 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
     }
 
     private List<Component> variantLines(AnimalRecord pet) {
-        Component label = VariantText.label(pet);
-        if (label == null) return List.of();
+        MutableComponent line = VariantText.line(pet);
+        if (line == null) return List.of();
         List<Component> lines = new ArrayList<>();
-        MutableComponent line = Component.translatable("familytree.variant.line", label);
         if (VariantText.rare(pet)) line.append(Component.literal(" " + VariantText.RARE_MARKER + " ")
                 .append(Component.translatable("familytree.variant.rare"))
                 .withStyle(style -> style.withColor(TextColor.fromRgb(VariantText.RARE_COLOR & 0xFFFFFF))));

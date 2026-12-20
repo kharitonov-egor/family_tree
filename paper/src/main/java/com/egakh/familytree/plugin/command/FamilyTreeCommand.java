@@ -309,9 +309,9 @@ public final class FamilyTreeCommand implements TabExecutor {
         Map<UUID, AnimalRecord> visible = new HashMap<>();
         for (AnimalRecord record : state.all()) if (access().canView(sender, record)) visible.put(record.id(), record);
         chat().send(sender, "familytree.command.info.generation", Genealogy.generationOf(match.id(), visible));
-        Text variant = GameText.variant(language, match);
+        Text variant = GameText.variantInfoLine(language, match);
         if (variant != null) {
-            chat().send(sender, GameText.rare(match) ? "familytree.command.info.variant_rare" : "familytree.command.info.variant", variant);
+            chat().send(sender, variant);
             Text parents = GameText.variantParents(language, match, visible::get), note = GameText.variantNote(language, match, visible::get);
             if (parents != null) chat().send(sender, Text.literal("  ").append(parents));
             if (note != null) chat().send(sender, Text.literal("  ").append(note));

@@ -12,7 +12,8 @@ import java.util.Set;
 
 /**
  * Variant odds for a planned foal, from each species' {@code getBreedOffspring}. The rules are identical on every
- * supported target from 1.20.1 to 26.4. Variants use the strings saved in {@code variant_id}.
+ * supported target from 1.20.1 to 26.4. Variants use the strings saved in {@code variant_id}. {@link ModdedOdds}
+ * holds the rules for animals from other mods.
  */
 public final class VariantOdds {
     public enum Kind { WOOL, COAT, MARKINGS, LOOK, VARIANT }
@@ -82,7 +83,10 @@ public final class VariantOdds {
             default:
                 break;
         }
-        if (!species.startsWith("minecraft:")) return new Result(List.of(), Note.MODDED);
+        if (!species.startsWith("minecraft:")) {
+            Result known = ModdedOdds.forPair(species, variantA, variantB);
+            return known != null ? known : new Result(List.of(), Note.MODDED);
+        }
         boolean hasRule = VariantRules.SHEEP.equals(species) || VariantRules.PANDA.equals(species)
                 || "minecraft:horse".equals(species) || "minecraft:axolotl".equals(species)
                 || "minecraft:mooshroom".equals(species) || "minecraft:rabbit".equals(species) || EITHER_PARENT.contains(species);
@@ -141,7 +145,7 @@ public final class VariantOdds {
         return sorted(List.of(new Chance(a, 1 - MOOSHROOM_FLIP), new Chance(other, MOOSHROOM_FLIP)));
     }
 
-    private static Result eitherParent(Kind kind, String a, String b) {
+    static Result eitherParent(Kind kind, String a, String b) {
         if (a == null || b == null) return new Result(List.of(), Note.UNKNOWN_PARENT);
         return Result.of(new Group(kind, sorted(merge(new Chance(a, 0.5), new Chance(b, 0.5))), 0), Note.NONE);
     }
@@ -221,7 +225,7 @@ public final class VariantOdds {
         return list;
     }
 
-    private static List<Chance> sorted(List<Chance> chances) {
+    static List<Chance> sorted(List<Chance> chances) {
         List<Chance> list = new ArrayList<>(chances);
         list.removeIf(chance -> chance.probability() <= 0);
         list.sort(Comparator.comparingDouble(Chance::probability).reversed().thenComparing(Chance::variant));

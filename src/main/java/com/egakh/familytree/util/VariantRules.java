@@ -42,7 +42,16 @@ public final class VariantRules {
     /** Cats, wolves, horses, and parrots show their variant in the portrait, so they get no text label. */
     public static boolean labeled(String species, String variant) {
         if (variant == null || variant.isBlank()) return false;
-        return GROUPS.containsKey(species) || SHEEP.equals(species) || PANDA.equals(species) || !species.startsWith("minecraft:");
+        if (species.startsWith("minecraft:")) return GROUPS.containsKey(species) || SHEEP.equals(species) || PANDA.equals(species);
+        // Naturalist gives a species with one look a variant named after it, such as naturalist:bear.
+        return !path(variant).equals(path(species));
+    }
+
+    /** Mods such as Critters and Companions and Alex's Mobs number their variants from 0. Null for a named variant. */
+    public static Integer number(String variant) {
+        if (variant == null || variant.isEmpty() || variant.length() > 4) return null;
+        for (int i = 0; i < variant.length(); i++) if (variant.charAt(i) < '0' || variant.charAt(i) > '9') return null;
+        return Integer.parseInt(variant);
     }
 
     /** Translation key for a labeled vanilla variant, or null for sheep, pandas, and modded animals. */
@@ -76,11 +85,12 @@ public final class VariantRules {
     }
 
     /**
-     * Dye and lightning change sheep and mooshroom colors after birth, and a SWEM foal trades its foal coat for an
-     * adult one, so only an origin saved at birth explains them.
+     * Dye and lightning change sheep and mooshroom colors after birth, a flower changes a Friends&Foes moobloom, and
+     * a SWEM foal trades its foal coat for an adult one, so only an origin saved at birth explains them.
      */
     public static boolean changesAfterBirth(String species) {
-        return SHEEP.equals(species) || "minecraft:mooshroom".equals(species) || SWEM_HORSES.contains(species);
+        return SHEEP.equals(species) || "minecraft:mooshroom".equals(species) || "friendsandfoes:moobloom".equals(species)
+                || SWEM_HORSES.contains(species);
     }
 
     public static Outcome outcome(String species, String child, String parentA, String parentB) {

@@ -25,6 +25,7 @@ public final class DemoClient {
     private final PlannerCapture planner = new PlannerCapture();
     private final RulesCapture rules = new RulesCapture();
     private final ModdedRulesCapture moddedRules = new ModdedRulesCapture();
+    private final ModSweepCapture sweep = new ModSweepCapture();
     private final MediaCapture media = new MediaCapture();
     private final RelativesCapture relatives = new RelativesCapture();
     private final RelativesServerCapture relativesServer = new RelativesServerCapture();
@@ -46,6 +47,7 @@ public final class DemoClient {
             if (++totalTicks > 2400 && client.level == null) throw new AssertionError("Demo world did not open in two minutes");
             if (totalTicks == 600 && client.level == null) capture(client, "startup-blocked.png");
             if (client.level == null || client.player == null) return;
+            if (!ModSweepCapture.MOD.isEmpty()) { sweep.tick(client, this); return; }
             if (Boolean.getBoolean("familytree.demo.gameplay")) { gameplay.tick(client, this); return; }
             if (Boolean.getBoolean("familytree.demo.horses")) { horses.tick(client, this); return; }
             if (Boolean.getBoolean("familytree.demo.planner")) { planner.tick(client, this); return; }

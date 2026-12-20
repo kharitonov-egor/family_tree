@@ -48,10 +48,24 @@ class ExamplePackTest {
     }
 
     @Test
-    void withoutThePackThePlannerGivesMoobloomsNoOdds() {
-        VariantOdds.Result planned = plan("dandelion", "poppy", BreedingRules.NONE);
-        assertEquals(VariantOdds.Note.MODDED, planned.note());
-        assertTrue(planned.groups().isEmpty());
+    void withoutThePackTheModGivesTheSameOddsForEveryPair() throws Exception {
+        BreedingRules pack = BreedingRules.of(DataRules.of(List.of(moobloomRule())), List.of());
+        for (String a : FLOWER_DYES.keySet())
+            for (String b : FLOWER_DYES.keySet()) {
+                VariantOdds.Result builtIn = plan(a, b, BreedingRules.NONE);
+                assertEquals(VariantOdds.Note.NONE, builtIn.note(), a + " and " + b);
+                assertEquals(1, builtIn.groups().size(), a + " and " + b);
+                assertEquals(0, builtIn.groups().get(0).unpredictable(), a + " and " + b);
+                assertEquals(plan(a, b, pack).groups().get(0).chances(), builtIn.groups().get(0).chances(), a + " and " + b);
+            }
+    }
+
+    @Test
+    void aFlowerFromAnotherPackGetsOneParentsFlower() {
+        VariantOdds.Result planned = VariantOdds.forPair(MOOBLOOM, MOOBLOOM, "wilderwild:poppy", "morepack:sunflower");
+        assertEquals(VariantOdds.Note.NONE, planned.note());
+        assertEquals(List.of(new VariantOdds.Chance("morepack:sunflower", 0.5), new VariantOdds.Chance("wilderwild:poppy", 0.5)),
+                planned.groups().get(0).chances());
     }
 
     @Test

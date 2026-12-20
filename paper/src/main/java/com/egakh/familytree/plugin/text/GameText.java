@@ -38,11 +38,33 @@ public final class GameText {
             return Messages.tr(language, "familytree.variant.wool", Text.vanilla("color.minecraft." + variant));
         if (VariantRules.PANDA.equals(species)) return panda(language, variant);
         String key = VariantRules.labelKey(species, variant);
-        return key != null && Messages.has(language, key) ? Messages.tr(language, key) : Text.literal(VariantRules.humanize(variant));
+        return key != null && Messages.has(language, key) ? Messages.tr(language, key) : named(language, variant);
+    }
+
+    /** A variant without a translation: "Variant 3" for the mods that number theirs from 0, otherwise its ID in words. */
+    public static Text named(String language, String variant) {
+        Integer number = VariantRules.number(variant);
+        return number == null ? Text.literal(VariantRules.humanize(variant))
+                : Messages.tr(language, "familytree.variant.numbered", number + 1);
     }
 
     public static Text variant(String language, AnimalRecord pet) {
         return pet == null ? null : variant(language, pet.speciesId(), pet.variantId());
+    }
+
+    /** A labeled line such as "Variant: Pink wool", or just "Variant 2" when the label already says Variant. */
+    public static Text variantLine(String language, AnimalRecord pet) {
+        Text label = variant(language, pet);
+        if (label == null) return null;
+        return VariantRules.number(pet.variantId()) != null ? label : Messages.tr(language, "familytree.variant.line", label);
+    }
+
+    /** The indented line for {@code /familytree info}, skipping "variant:" when the label already says Variant. */
+    public static Text variantInfoLine(String language, AnimalRecord pet) {
+        Text label = variant(language, pet);
+        if (label == null) return null;
+        if (!rare(pet) && VariantRules.number(pet.variantId()) != null) return Text.literal("  ").append(label);
+        return Messages.tr(language, rare(pet) ? "familytree.command.info.variant_rare" : "familytree.command.info.variant", label);
     }
 
     /** Prefers the origin saved at birth. Without one, compares current variants only for species that keep theirs for life. */

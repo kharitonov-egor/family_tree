@@ -87,7 +87,7 @@ To check a modded animal, put the mod's jar in the run directory's `mods/` folde
 ./gradlew -p neoforge runDemo -Pdemo -Panimals -PmoddedAnimal=naturalist:deer -PmoddedFood=minecraft:apple -Pminecraft=1.21.1
 ```
 
-The same steps then run with four deer: name tags, feeding, AI breeding, both babies with their parents over the network, the tree, and the export. Naturalist 2.0.7 for NeoForge 1.21.1 passed this check.
+The same steps then run with four deer: name tags, feeding, AI breeding, both babies with their parents over the network, the tree, and the export. Naturalist 2.0.7 for NeoForge 1.21.1 passed this check. [Animals from other mods](#animals-from-other-mods) checks every animal of a mod at once.
 
 ```sh
 ./gradlew :26.3:runDemo -Pdemo -Pfarm
@@ -155,11 +155,15 @@ Put the mod and its dependencies in the run directory's `mods/` folder and the d
 ./gradlew -p neoforge runDemo -Pdemo -Prules -PmoddedAnimal=wilderwild:moobloom -PmoddedVariants=wilderwild:dandelion,wilderwild:poppy -Pminecraft=26.2
 ```
 
-The runner names one animal after each variant, captures the planner and `/familytree breed`, feeds the pair `-PmoddedFood` (wheat by default), and captures the tree of the baby that vanilla AI breeds. Then it takes every variant in the game's registries that the species accepts. For each pair of variants it calls the mod's `getBreedOffspring` 2,000 times, with each animal as the first parent half the time, and compares the babies with the client planner's odds. `rules-modded-odds.txt` has one line per pair. The run fails when the planner has no odds for a pair, when an outcome's count is more than five standard deviations from its odds, or when a baby has a variant the planner leaves out. Five standard deviations is a wide margin: an outcome planned at 50% passes from 44.4% to 55.6%, and one planned at 1.2% or less passes even if the mod never breeds it. Raise `BABIES` in `ModdedRulesCapture` before you trust it for rare variants.
+The runner names one animal after each variant, taming it first when its species can be tamed because a name tag doesn't record a wild pet, captures the planner and `/familytree breed`, feeds the pair `-PmoddedFood` (wheat by default), and captures the tree of the baby that vanilla AI breeds. Then it takes every variant in the game's registries that the species accepts. For each pair of variants it calls the mod's `getBreedOffspring` 2,000 times, with each animal as the first parent half the time, and compares the babies with the client planner's odds. `rules-modded-odds.txt` has one line per pair. The run fails when the planner has no odds for a pair, when an outcome's count is more than five standard deviations from its odds, or when a baby has a variant the planner leaves out. Five standard deviations is a wide margin: an outcome planned at 50% passes from 44.4% to 55.6%, and one planned at 1.2% or less passes even if the mod never breeds it. Raise `BABIES` in `ModdedRulesCapture` before you trust it for rare variants.
 
-To run without a data pack, add `-PwithoutRule`. The run then fails if the planner has odds for any pair, and the file shows what the mod breeds, which helps when you write a rule. The variants must be in a registry, so species with a fixed list of variants in code can't use this runner.
+The run also fails unless every pair's odds come from a breeding rule. For a species whose odds are built into Family Tree, such as the Wilder Wild moobloom since 1.6.0, add `-PbuiltInOdds` and leave the data pack out. The run then fails if a rule answers for any pair, and still compares every pair with the babies. For a species the planner should have no odds for, add `-PwithoutRule`. The run then fails if the planner has odds for any pair, and the file shows what the mod breeds, which helps when you write a rule. `-PscreensOnly` stops after the three screenshots and checks nothing, which lets the same scene run on a build that can't read the variant.
 
-Rerun it when Wilder Wild updates, before you change the `description` or `max_format` of the [example pack](breeding-rules.md#example-pack-for-wilder-wild). These runs passed with odds for all 120 pairs of the 15 mooblooms:
+The runner takes variants from a registry, or the numbers from 0 for a mod that numbers them, as Critters and Companions and Alex's Mobs do.
+
+A mod can ask for a newer loader than the one Family Tree builds against. A demo run takes `-PdemoLoader=0.19.5` for Fabric Loader, `-PdemoFabricApi=0.160.0+26.2` for the Fabric API of the target with that suffix, and `-PdemoNeoForge=26.3.0.95` for NeoForge. Release builds ignore all three.
+
+Rerun it when Wilder Wild updates, before you change `ModdedOdds` or the `description` or `max_format` of the [example pack](breeding-rules.md#example-pack-for-wilder-wild). For 1.5.0 these runs passed with the example pack, with odds from its rule for all 120 pairs of the 15 mooblooms:
 
 | Game | Wilder Wild | FrozenLib |
 | --- | --- | --- |
@@ -169,7 +173,136 @@ Rerun it when Wilder Wild updates, before you change the `description` or `max_f
 | NeoForge 26.3, loader 26.3.0.84 | 4.3.3 | 3.0.3 |
 | NeoForge 26.2, loader 26.2.0.88 | 4.3.3 | 3.0.3 |
 
-FrozenLib 3.0.3 crashes at startup on 26.3.0.37-beta, the NeoForge 26.3 version that `neoforge/build.gradle` uses. For a 26.3 run, set that version to 26.3.0.84 and change it back afterwards.
+For 1.6.0 these runs passed with `-PbuiltInOdds` and no data pack. The planner had odds for all 120 pairs, none from a rule, and 2,000 calves per pair fit them:
+
+| Game | Wilder Wild | FrozenLib |
+| --- | --- | --- |
+| Fabric 26.3 | 4.3.3 | 3.0.3 |
+| Fabric 26.2 | 4.3.3 | 3.0.3 |
+| Fabric 26.1.2 | 4.2.9 | 2.4.4 |
+| Fabric 1.21.11 | 4.2.4 | 2.3 |
+| Fabric 1.21.10 | 4.2.1 | 2.3 |
+| Fabric 1.21.8 | 4.2.1 | 2.2.4 |
+| Fabric 1.21.5 | 4.2.1 | 2.2.4 |
+| Fabric 1.21.4 | 4.2.1 | 2.2.4 |
+| Fabric 1.21.1 | 4.2.1 | 2.2.4 |
+| NeoForge 26.3, loader 26.3.0.95 | 4.3.3 | 3.0.3 |
+| NeoForge 26.2, loader 26.2.0.88 | 4.3.3 | 3.0.3 |
+
+One more run on NeoForge 26.3 had the example pack in the world's `datapacks/` folder and no flag. All 120 pairs took their odds from the pack's rule, so a pack that is already installed still answers first.
+
+Wilder Wild 3.0.7.2 for 1.20.1 has no moobloom, and the mod has NeoForge builds only for 26.2 and 26.3. Minecraft 26.1.1 takes the same Wilder Wild jar as 26.1.2 and was not run on its own. Wilder Wild had no 26.4 build on Modrinth on 2026-12-19.
+
+FrozenLib 3.0.3 crashes at startup on 26.3.0.37-beta, the NeoForge 26.3 version that `neoforge/build.gradle` uses. Run 26.3 with `-PdemoNeoForge=26.3.0.95`.
+
+## Animals from other mods
+
+The sweep runner checks every animal of one mod in one run. Name the mod's namespace:
+
+```sh
+./gradlew -p forge runDemo -Pdemo -Psweep=alexsmobs -Pminecraft=1.20.1
+./gradlew -p neoforge runDemo -Pdemo -Psweep=naturalist -Pminecraft=1.21.1
+./gradlew :26.3:runDemo -Pdemo -Psweep=naturalist -PdemoLoader=0.19.5
+```
+
+On Fabric and NeoForge, put the mod and its libraries in the run directory's `mods/` folder. Forge 1.20.1 mods use SRG names and a development run uses Mojang's, so a jar in `mods/` crashes there. Put those jars in `build/demo-forge-1.20.1/extra-mods/`, and the Forge build remaps them like the integration mods.
+
+The runner builds a glass pen for every entity type in the namespace that is an `Animal`. In each pen it:
+
+1. Summons 24 animals and notes which variants Family Tree reads, then adds every registry ID the species accepts and, for a mod that numbers its variants, every number from 0.
+2. Keeps two adults with different variants and feeds them the first item they accept as food, through `mobInteract` as a player would.
+3. Waits 20 seconds for the mod's own AI to breed them, and notes whether Family Tree recorded the baby and both parents.
+4. Notes whether a pair without a baby already has both parents recorded, as after an egg, then calls the game's `spawnChildFromBreeding` on it.
+5. Calls the mod's `getBreedOffspring` 2,000 times for each pair of up to eight variants, with each animal as the first parent half the time, and compares the babies with the planner's odds. Where the planner has no odds it breeds 400 babies for three pairs, to show what the mod does.
+
+`sweep-<mod>.txt` in the run directory has every species, and `sweep-world.png`, `sweep-babies.png`, and `sweep-browser.png` show the pens and the browser. The run fails when a pair's babies are more than five standard deviations from the planner's odds. A species that doesn't breed in its pen is not a failure, because many need water, a nest, or more than 20 seconds. Read the report for those.
+
+### Results for 1.6.0
+
+Each row is one sweep of 1.6.0 on 2026-12-19. Every sweep ended with no pair outside the planner's odds. The Livestock Overhaul row ran after the merge with main's SWEM work. The four Forge 1.20.1 rows ran again after the review fixes below and are the numbers shown. The other seven Naturalist rows ran while tortoises still had built-in odds, so their 45 pairs include six tortoise pairs that 1.6.0 no longer predicts.
+
+| Mod | Loader and game | Animal species | Babies recorded | Bred by the mod's AI | Pairs that fit the odds |
+| --- | --- | --- | --- | --- | --- |
+| Naturalist 2.0.9 | Forge 1.20.1, 47.4.28 | 36 | 27 | 17 | 39 |
+| Naturalist 2.0.9 | Fabric 1.20.1, Loader 0.19.5 | 36 | 27 | 18 | 45 |
+| Naturalist 2.0.7 | Fabric 1.21.1, Loader 0.19.3 | 36 | 27 | 17 | 45 |
+| Naturalist 2.0.7 | NeoForge 1.21.1, 21.1.252 | 36 | 27 | 18 | 45 |
+| Naturalist 2.0.7 | Fabric 26.2, Loader 0.19.5, Fabric API 0.160.0 | 36 | 27 | 18 | 45 |
+| Naturalist 2.0.7 | NeoForge 26.2, 26.2.0.88 | 36 | 27 | 17 | 45 |
+| Naturalist 2.0.7 | Fabric 26.3, Loader 0.19.5 | 36 | 27 | 18 | 45 |
+| Naturalist 2.0.7 | NeoForge 26.3, 26.3.0.95 | 36 | 27 | 18 | 45 |
+| Critters and Companions 2.7.2 | Forge 1.20.1, 47.4.28 | 14 | 13 | 13 | 112 |
+| Friends&Foes 5.0.9 | Forge 1.20.1, 47.4.28 | 5 | 2 | 2 | 0 |
+| Alex's Mobs 1.22.9 | Forge 1.20.1, 47.4.28 | 60 | 54 | 47 | 15 |
+| DragN's Livestock Overhaul 4.0.2 | NeoForge 1.21.1, 21.1.252 | 19 | 15 | 2 | 0 |
+
+Naturalist on Fabric 1.20.1, 26.2, and 26.3 asks for Fabric Loader 0.19.5, Naturalist on Fabric 26.2 for Fabric API 0.160.0, and Naturalist on NeoForge 26.3 for NeoForge 26.3.0.95, so those runs used the overrides above. The Forge sweeps ran with all four mods and their libraries loaded together: Citadel 2.6.3, Architectury 9.2.14, YetAnotherConfigLib 3.6.6, and GeckoLib 4.8.6. Critters and Companions, Friends&Foes, and Alex's Mobs were tested on Forge 1.20.1 only.
+
+Babies that the direct call recorded but the AI didn't are species that hadn't bred within 20 seconds in a glass pen. Which species those are changes from run to run.
+
+#### Naturalist
+
+Naturalist behaves the same on all eight rows.
+
+- Family Tree reads a variant for every animal. Five species have several looks and breed a baby: crab, giant isopod, hedgehog, rat, and tiger. The browser shows "Tiger · White tiger", and the tree and planner show "White tiger". The baby takes one parent's look, 50% each, and all 39 pairs fit.
+- A species with one look has a variant named after itself, such as `naturalist:bear`. Family Tree saves it and shows no text for it. A plain tiger gets no text either.
+- Birds, lizards, snakes, and jungle scorpions have several looks and show them, but the mod breeds no baby for them, so the planner has no odds.
+- Butterflies breed caterpillars. The caterpillar is recorded with both butterflies as parents, and the planner has no odds.
+- Alligators, ostriches, snails, and tortoises lay an egg. The player who fed them gets both parents' records, as with turtles, and the sweep report says so before the direct call. The hatchling has no recorded parents.
+- Tortoises have three looks and no planner odds. `Tortoise.createEggBlockState` writes the laying tortoise's look into the egg, and `TortoiseEggBlock` hatches that look. The tortoise whose goal runs first lays the egg, so the game's tick order decides it. The mod's `getBreedOffspring` flips a coin, but its `EggLayingBreedGoal` never calls it, and the sweep's direct call did, which is why the first 1.6.0 build listed tortoises at 50% each.
+- Ants, caterpillars, desert scorpions, fireflies, and great white sharks never bred, by AI or by the direct call.
+- Anglerfish, bass, blobfish, catfish, clams, dragonflies, jellyfish, piranhas, rays, starfish, and vultures are not `Animal` entities and can't breed, so Family Tree never records them.
+
+#### Critters and Companions
+
+- All 13 breeding species bred through the mod's AI, and Family Tree recorded each baby with both parents: ferret, jumping spider, ladybug, leaf insect, otter, red panda, roly poly, sea bunny, shima enaga, snail, stag beetle, stick bug, and weevil.
+- The mod numbers its looks from 0 and has no names for them, so Family Tree saves the number and shows "Variant 1" for 0. Eight species have several: ferret 2, jumping spider 8, leaf insect 3, roly poly 7, sea bunny 3, snail 3, stag beetle 6, and stick bug 3. The baby takes one parent's look, 50% each, and all 112 pairs fit.
+- The dragonfly didn't breed in the pen and the direct call gave no baby.
+- Koi fish and dumbo octopuses are not `Animal` entities.
+
+#### Friends&Foes
+
+- Mooblooms and glares bred through the mod's AI and were recorded with both parents.
+- Family Tree reads the moobloom's flower, such as "Buttercup". The mod's jar ships one flower, the buttercup, and takes any others from data packs, so the sweep had no mixed pair to sample. The planner's odds, one parent's flower at 50% each, come from reading `MoobloomEntity.getBreedOffspring` in the mod's jar. A player can change a moobloom's flower by feeding it one, so the tree explains a calf's flower only from the origin saved at birth.
+- Crabs and penguins lay eggs through the mod's own brain tasks, `CrabBreedTask` and `PenguinBreedTask`, which never reach the game's breeding methods. Family Tree records neither the parents nor the hatchling. Recording them needs a mixin into Friends&Foes itself, which would break with the mod's next refactor, so 1.6.0 leaves them out. Name tags and the linking stick still work.
+- The mauler has no breeding food and never breeds.
+- Barnacles, copper golems, iceologers, illusioners, rascals, tuff golems, and wildfires are not `Animal` entities.
+
+#### Alex's Mobs
+
+- 47 of 60 species bred through the mod's AI in the pens and were recorded with both parents. Seven more were recorded only through the direct call. Caimans, crocodiles, platypuses, and terrapins lay eggs on their own, and the player who fed them gets both parents' records. Mimic octopuses, orcas, and shoebills didn't breed within 20 seconds in a dry glass pen.
+- The mod numbers the looks of ten species. Family Tree saves the number and shows "Variant 1" for 0: banana slug, capuchin monkey, emu, enderiophage, hummingbird, mantis shrimp, orca, rain frog, seal, and toucan.
+- The planner has odds for three of them, and all 15 pairs fit. A baby mantis shrimp gets one of the three looks at random whatever its parents have. Hummingbird and seal babies always get the first look.
+- Banana slugs, capuchin monkeys, emus, rain frogs, and toucans give the baby the look of the parent whose breeding code runs. The sweep saw exactly 200 of 400 babies for each parent because it alternates the first parent. In the game, the order the two animals tick in decides it, so the planner shows no odds for them.
+- Enderiophages, leafcutter ants, spectres, sunbirds, and tarantula hawks gave no baby, by AI or by the direct call. The mod's `getBreedOffspring` returns nothing for them. Tarantula hawks still breed. The mod ends the pair's love and sets both on cooldown, so the player who fed them gets both parents' records, as with an egg.
+- Froststalkers refused the pork chop in the pen, so the sweep set them in love without a player. Family Tree records nothing for animals that breed with no player involved, and it recorded nothing here.
+- Looks that the mod keeps as separate true-or-false fields, such as a white tiger, are not variants and Family Tree doesn't read them. Each one would need code for that species.
+- Fish, squid, and the other water creatures the report lists are not `Animal` entities.
+
+#### DragN's Livestock Overhaul
+
+[The SWEM notes](#other-mods-that-add-horse-coats) tested this mod's horse before 1.6.0 could read numbered looks, so the sweep ran on the merged code, with GeckoLib 4.9.6 and Patchouli 1.21.1-93.
+
+- All 19 animal species number their looks through a public `getVariant()`. Family Tree saves the number and shows "Variant 1" for 0. That includes `dragnlivestock:o_horse`, which had no coat text before the merge. The mod's overlay and breed are separate fields, and Family Tree doesn't read them.
+- Grubs and bees bred through the mod's AI. 13 more species were recorded through the direct call. Caribou, camels, donkeys, horses, llamas, rabbits, and unicorns refused the food the sweep offered. Farm goats, cows, mountain goats, mooshrooms, pigs, and sheep took it and didn't breed within 20 seconds in the pen.
+- Family Tree recorded no baby for mooblooms, chickens, frogs, and mules, by AI or by the direct call.
+- The planner has no odds for the mod. Of 400 sampled babies from a mixed pair, 5% to 19% got a number neither parent has, so one parent's look at 50% each doesn't fit.
+- Horses, donkeys, llamas, and unicorns keep their speed, jump, and health in the browser.
+- SWEM and Realistic Horse Genetics horses never reach this reader. `EntityVariants` skips it for a species that `ModdedTraits` reads, so their coat text is what the SWEM notes describe. Neither mod ran again on the merged code.
+
+#### Saves, the protocol, and vanilla animals
+
+These ran on 2026-12-19. `buildAll` and the smokes ran again on the code with the review fixes. The save check ran before those fixes, which change no saved field.
+
+- `buildAll` passed on all 22 mod targets and the plugin, with the unit tests on each.
+- Server smokes passed on Fabric 26.3, 1.21.1, and 1.20.1, NeoForge 1.21.1 and 26.2, and Forge 1.20.1. They cover vanilla pets, horses, and farm animals. The fox and turtle goals and two stand-in mod goals run through `BreedGoal.tick()`, where the new hook sits. A stand-in that breeds nothing leaves its pair unrecorded, and one that ends the pair's love, as an egg layer does, records both parents.
+- A species with no offspring. When the game's breeding gets no baby it changes nothing, so both animals stay in love and the goal breeds them again every three seconds. Family Tree records nothing for a pair that is still in love with no cooldown after `breed()`. None of the four mods has such a species with a breeding goal. Naturalist's birds, lizards, and snakes and the sunbird in Alex's Mobs have no `BreedGoal`. Every egg layer above ends the pair's love in its own `breed()`, which the mods' bytecode shows and the Forge sweeps confirm.
+- `BreedGoalMixin`'s two injects are optional. If another mod replaces `BreedGoal.tick()`, the game still starts and eggs from breeding goals record nothing. The smoke's stand-in egg check fails when the injects don't apply.
+- A portrait whose model throws while drawing is dropped, and the card shows the pet's initial from then on. On 1.20.1 to 1.21.5 that covers the whole draw. From 1.21.6 the game draws portraits after the screen, so only a failure while it reads the model's state is caught. No mod in these tests throws, so no live run reached the fallback. Asked for look 9999 with `-PmoddedVariants=0,9999 -PscreensOnly`, a Critters and Companions ferret doesn't keep the number, and Family Tree leaves the look it had.
+- Saves: two `familytree.dat` files that this code wrote on 1.20.1, each on a Fabric 1.20.1 dedicated server. One holds 81 Naturalist records with variants such as `naturalist:black_panther`, the other a Critters and Companions family with the variants `0` and `1`. This build, the published 1.5.0, 1.4.1, and 1.4.0 jars, and this build again each started on the file, listed every record, and cleared or restored one child's parents, which makes that version write the whole file. After every step the other records were identical, and no build wrote a `familytree.dat.unreadable-*` copy. 1.5.0 and older print a numbered variant as its number, such as `variant: 1`.
+- Protocol 4: this change adds no channel and no field, and `WireFormatTest` and the plugin's `WireParityTest` passed with the same bytes. No older client joined a server for it. An older client gets the new variant strings in the existing `variant_id` field and shows them as 1.5.0 does on the server console above.
+- The demo source compiles on every Fabric and NeoForge target and on Forge 1.20.1.
+- After the merge with main's SWEM work, `buildAll` passed again on all 22 targets and the plugin. The same six server smokes passed with main's taming check and the stand-in goals in one run. The smoke source compiles on the other nine Fabric and seven NeoForge targets, and the demo source on eight Fabric targets, seven NeoForge targets, and Forge 1.20.1. The sweeps above, the Wilder Wild runs, and the save check didn't run again, apart from the Livestock Overhaul sweep.
 
 ## Mount appraisal
 
@@ -331,7 +464,7 @@ The client and the dedicated server each had the Family Tree jar, SWEM 1.6.6, Ge
 
 | Mod | Result |
 | --- | --- |
-| DragN's Livestock Overhaul 4.0.2, NeoForge 1.21.1, with GeckoLib 4.9.6 and Patchouli | Its `dragnlivestock:o_horse` breeds through Minecraft's own code, so 1.5.0 and this build both record the foal with both parents and real stats. No coat is recorded. The mod saves coats as numbers (`Variant`, `Overlay`, `Breed`) next to texture paths, and Family Tree doesn't read them |
+| DragN's Livestock Overhaul 4.0.2, NeoForge 1.21.1, with GeckoLib 4.9.6 and Patchouli | Its `dragnlivestock:o_horse` breeds through Minecraft's own code, so 1.5.0 and this build both record the foal with both parents and real stats. The mod saves coats as numbers (`Variant`, `Overlay`, `Breed`) next to texture paths, and `ModdedTraits` reads none of them. Since the merge with the modded animal work, the reader from [Animals from other mods](#animals-from-other-mods) saves the `Variant` number from the horse's public `getVariant()`, and the horse shows "Variant 6". Family Tree doesn't read the overlay or the breed. [The sweep](#dragns-livestock-overhaul) has the details |
 | Realistic Horse Genetics 13.5, Forge 1.20.1 | Its `horse_colors` horses, donkeys, and mules have their own pregnancy, and the foals are never tamed. 1.5.0 recorded none of them and `/familytree scan` imported 0. This build reads `FatherUUID` and `MotherUUID`, recorded two older twins on load and two new twins at birth, each with both parents and the dam's owner, and kept their stats. The coat lives in a Base64 `Genes` string, so no coat is recorded |
 | Bagek's Coat Addon for SWEM | Modrinth lists it for 1.18.2 only, which Family Tree doesn't support. It wasn't run |
 
@@ -345,7 +478,7 @@ A mod with its own horse entity shows a coat only when Family Tree knows where t
 - A foal whose sire and dam both have no record isn't recorded until someone tames or names it.
 - A SWEM horse that died before the upgrade keeps the stats 1.5.0 saved, such as "1.8 b/s". Stats are cleared when the horse is seen again, and a dead horse never is.
 - Going back to 1.5.0 or older writes SWEM's gait speed into the records again, and drops `parents_cleared`, as older releases drop any field they don't know. After a later upgrade, the stats clear at the next sighting, and parents that a player had removed from a SWEM or Realistic Horse Genetics horse come back. Both were seen on Forge 1.20.1 with 1.5.0.
-- A Realistic Horse Genetics or Livestock Overhaul horse shows its default model without coat text.
+- A Realistic Horse Genetics horse shows its default model without coat text. A Livestock Overhaul horse shows its base coat as a number, without its overlay or breed.
 
 ## Optional integrations
 
