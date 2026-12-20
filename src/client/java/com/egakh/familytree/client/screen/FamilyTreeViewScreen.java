@@ -100,6 +100,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
     private Button exportButton;
     private Button frameButton;
     private TreeLayout.Result frameTooltipTree;
+    private boolean frameTooltipCreative;
     private UUID frameRequest;
     private int frameTicks, frameColumns, frameRows;
     private Button parentsButton, folderButton, refreshButton;
@@ -630,27 +631,28 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         withPortraits(shown, portraits -> writeExport(shown, portraits));
     }
 
-    /** Says how big a wall the shown tree takes and what it costs, worked out again only when the tree changes. */
+    /** Says how big a wall the shown tree takes and what it costs, worked out again when the tree or game mode changes. */
     private void updateFrameTooltip() {
-        if (frameButton == null || tree == null || tree == frameTooltipTree || this.minecraft == null) return;
+        if (frameButton == null || tree == null || this.minecraft == null) return;
+        boolean creative = this.minecraft.player != null && this.minecraft.player.getAbilities().instabuild;
+        if (tree == frameTooltipTree && creative == frameTooltipCreative) return;
         frameTooltipTree = tree;
-        int[] size;
-        try {
-            TreeLayout.Result shown = tree.cardHeight == TreeLayout.NODE_HEIGHT ? tree : layoutShown(layoutAll(TreeLayout.NODE_HEIGHT));
-            TreeImageExporter.requireExportable(shown);
-            size = FramedTreeImage.size(picture(shown, Map.of()));
-        } catch (IllegalArgumentException tooLarge) {
-            frameButton.setTooltip(Tooltip.create(Component.translatable("familytree.frame.tooltip")));
-            return;
-        }
+        frameTooltipCreative = creative;
+        TreeLayout.Result shown = tree.cardHeight == TreeLayout.NODE_HEIGHT ? tree : layoutShown(layoutAll(TreeLayout.NODE_HEIGHT));
         MutableComponent text;
-        if (!FrameGrid.valid(size[0], size[1])) {
-            text = Component.translatable("familytree.frame.too_large", size[0], size[1], FrameGrid.MAX_COLUMNS, FrameGrid.MAX_ROWS);
-        } else {
-            boolean creative = this.minecraft.player != null && this.minecraft.player.getAbilities().instabuild;
-            text = Component.translatable("familytree.frame.tooltip.size", size[0], size[1]).append("\n")
-                    .append(creative ? Component.translatable("familytree.frame.tooltip.creative")
-                            : Component.translatable("familytree.frame.tooltip.cost", size[0] * size[1]));
+        try {
+            TreeImageExporter.requireExportable(shown);
+            int[] size = FramedTreeImage.size(picture(shown, Map.of()));
+            if (!FrameGrid.valid(size[0], size[1])) {
+                text = Component.translatable("familytree.frame.too_large", size[0], size[1], FrameGrid.MAX_COLUMNS, FrameGrid.MAX_ROWS);
+            } else {
+                text = Component.translatable("familytree.frame.tooltip.size", size[0], size[1]).append("\n")
+                        .append(creative ? Component.translatable("familytree.frame.tooltip.creative")
+                                : Component.translatable("familytree.frame.tooltip.cost", size[0] * size[1]));
+            }
+        } catch (IllegalArgumentException tooLarge) {
+            text = singlePetTree() ? Component.translatable("familytree.export.too_large")
+                    : Component.translatable("familytree.export.family_too_large", shown.nodes.size());
         }
         frameButton.setTooltip(Tooltip.create(text));
     }
@@ -801,6 +803,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         super.tick();
         if (portraitCapture != null && this.minecraft != null) portraitCapture.tick(this.minecraft, canvasRight());
         if (frameRequest != null && ++frameTicks > FRAME_REPLY_TICKS) frameFinished(Component.translatable("familytree.frame.failed"));
+        updateFrameTooltip();
     }
 
     @Override

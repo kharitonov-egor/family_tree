@@ -24,12 +24,14 @@ import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.GlowItemFrame;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -321,6 +323,17 @@ public final class SmokeChecks {
                 "A framed tree hung past the top of its wall");
         require(FramedTrees.hang(world, clicked, face, data, "en_us", pos -> !pos.equals(clicked)).isEmpty(),
                 "A framed tree hung where a block is protected");
+        BlockPos torch = new BlockPos(7, 81, 11);
+        world.setBlockAndUpdate(torch, Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, face));
+        require(FramedTrees.hang(world, new BlockPos(9, 82, 11), face, data, "en_us", pos -> true).isEmpty(),
+                "A framed tree moved over a wall torch");
+        world.setBlockAndUpdate(torch, Blocks.AIR.defaultBlockState());
+        ArmorStand stand = new ArmorStand(world, 7.5, 81.0, 11.25);
+        stand.setNoGravity(true);
+        world.addFreshEntity(stand);
+        require(FramedTrees.hang(world, new BlockPos(9, 82, 11), face, data, "en_us", pos -> true).isEmpty(),
+                "A framed tree moved over an armor stand");
+        stand.discard();
         List<ItemFrame> shifted = FramedTrees.hang(world, new BlockPos(9, 82, 11), face, data, "en_us", pos -> true);
         require(shifted.size() == 6 && shifted.get(0).getPos().equals(new BlockPos(7, 82, 11))
                 && shifted.get(5).getPos().equals(new BlockPos(9, 81, 11)),

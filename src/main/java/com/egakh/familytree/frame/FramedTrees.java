@@ -120,7 +120,7 @@ public final class FramedTrees {
 
     /**
      * Hangs one glow item frame per tile, with the bottom row's middle tile at {@code clicked}. When that spot has no
-     * room it tries the shifts {@link FrameGrid#shifts} lists, in order, which must also find every wall block flat.
+     * room it tries the shifts {@link FrameGrid#shifts} lists, in order, with the stricter checks of {@link #frames}.
      * It hangs none, and returns an empty list, when no spot has a free wall behind every tile that {@code allowed}
      * accepts. Glow frames show the maps at full light, so the tree reads at night like a vanilla glow frame's map.
      */
@@ -146,7 +146,10 @@ public final class FramedTrees {
         return frames;
     }
 
-    /** The frames for one spot, or none when any tile can't hang there. A shifted spot only takes a flat wall. */
+    /**
+     * The frames for one spot, or none when any tile can't hang there. A shifted spot is one the player didn't aim at,
+     * so it also needs a flat wall, an empty block in front, and no entity such as an armor stand in the way.
+     */
     private static List<ItemFrame> frames(Level level, BlockPos anchor, Direction face, Direction right, FrameData data,
             Predicate<BlockPos> allowed, boolean shifted) {
         List<ItemFrame> frames = new ArrayList<>();
@@ -155,7 +158,8 @@ public final class FramedTrees {
             BlockPos wall = pos.relative(face.getOpposite());
             ItemFrame frame = new GlowItemFrame(level, pos, face);
             if (!allowed.test(pos) || !frame.survives()) return List.of();
-            if (shifted && !level.getBlockState(wall).isFaceSturdy(level, wall, face)) return List.of();
+            if (shifted && (!level.getBlockState(wall).isFaceSturdy(level, wall, face) || !level.getBlockState(pos).isAir()
+                    || !level.getEntities(frame, frame.getBoundingBox()).isEmpty())) return List.of();
             frames.add(frame);
         }
         return frames;
