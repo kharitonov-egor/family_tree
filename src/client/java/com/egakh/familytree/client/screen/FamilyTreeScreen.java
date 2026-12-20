@@ -54,6 +54,15 @@ public abstract class FamilyTreeScreen extends Screen {
         *///?}
     }
 
+    /** Draws the widgets as if the pointer were off the screen, so none is hovered or shows a tooltip. */
+    protected void renderWidgetsWithoutMouse(GuiGraphicsExtractor gfx, float delta) {
+        //? if >26.3 {
+        /*// 26.4 widgets read the pointer from the extractor, not from the arguments.
+        gfx.extractWithoutMouse(() -> renderWidgets(gfx, -1, -1, delta));
+        *///?} else
+        renderWidgets(gfx, -1, -1, delta);
+    }
+
     //? if >26.3 {
     /*// 26.4 screens read the mouse and partial tick from the extractor. Screens keep the older signature.
     @Override public final void extractRenderState(GuiGraphicsExtractor gfx) {

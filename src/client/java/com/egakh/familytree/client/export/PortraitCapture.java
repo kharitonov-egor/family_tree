@@ -31,11 +31,13 @@ public final class PortraitCapture {
     private static final int TIMEOUT_TICKS = 60;
 
     private record Slot(String key, AnimalRecord record, int x, int y, int size) {}
+    private record Area(int width, int top, int bottom) {}
 
     private final List<AnimalRecord> pending = new ArrayList<>();
     private final Map<String, BufferedImage> captured = new HashMap<>();
     private final Consumer<Map<String, BufferedImage>> done;
     private List<Slot> batch = List.of();
+    private Area batchArea;
     private int framesDrawn;
     private int ticks;
     private boolean reading;
@@ -55,6 +57,7 @@ public final class PortraitCapture {
     /** Call it after everything else the screen draws, so nothing covers the portraits. */
     public void draw(GuiGraphicsExtractor gfx, Font font, int screenWidth, int top, int bottom) {
         if (finished) return;
+        if (!reading && !batch.isEmpty() && !new Area(screenWidth, top, bottom).equals(batchArea)) requeueBatch();
         if (batch.isEmpty() && !reading) nextBatch(screenWidth, top, bottom);
         //? if <1.21.6 {
         /*// Before 1.21.6 the GUI keeps a depth buffer, and the cards' text and models sit above z=0.
@@ -172,6 +175,21 @@ public final class PortraitCapture {
                     top + HEADER + (i / perRow) * (size + GAP), size));
         }
         batch = slots;
+        batchArea = new Area(screenWidth, top, bottom);
+        framesDrawn = 0;
+    }
+
+    /**
+     * A resize moves the screen's own buttons, which could land on slots laid out for the old size, and it can clear
+     * the framebuffer before the next draw, so the screen calls this whenever it lays itself out again.
+     */
+    public void relayout() {
+        if (!reading) requeueBatch();
+    }
+
+    private void requeueBatch() {
+        for (int i = batch.size() - 1; i >= 0; i--) pending.add(0, batch.get(i).record());
+        batch = List.of();
         framesDrawn = 0;
     }
 
