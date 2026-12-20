@@ -942,8 +942,8 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
             String label = pageLabelWithin(page, pageSlot.width() - 44);
             gfx.centeredText(this.font, label, pageSlot.x() + pageSlot.width() / 2, pageSlot.y() + 5, 0xFFE0E6EE);
         }
-        boolean capturing = portraitCapture != null;
-        renderWidgets(gfx, capturing ? -1 : mouseX, capturing ? -1 : mouseY, delta);
+        if (portraitCapture != null) renderWidgetsWithoutMouse(gfx, delta);
+        else renderWidgets(gfx, mouseX, mouseY, delta);
         //? if <1.21.6 {
         /*if (drawer) gfx.pose().popPose();
         *///?}
