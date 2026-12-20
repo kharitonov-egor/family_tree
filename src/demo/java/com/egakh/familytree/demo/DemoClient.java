@@ -18,6 +18,7 @@ import java.util.UUID;
 public final class DemoClient {
     private final GameplayCapture gameplay = new GameplayCapture();
     private final HorseCapture horses = new HorseCapture();
+    private final TreeScreenCapture treeScreen = new TreeScreenCapture();
     private final AnimalCapture animals = new AnimalCapture();
     private final SwemCapture swem = new SwemCapture();
     private final FarmCapture farm = new FarmCapture();
@@ -66,6 +67,7 @@ public final class DemoClient {
             if (Boolean.getBoolean("familytree.demo.onboarding")) { onboarding.tick(client, this); return; }
             if (!System.getProperty("familytree.demo.frameServer", "").isEmpty()) { frameServer.tick(client, this); return; }
             if (Boolean.getBoolean("familytree.demo.frame")) { frame.tick(client, this); return; }
+            if (Boolean.getBoolean("familytree.demo.treeScreen")) { treeScreen.tick(client, this); return; }
             tick++;
             if (tick == 1) {
                 exportsBefore = exportCount(client);
@@ -90,7 +92,7 @@ public final class DemoClient {
                 List<String> keys = new ArrayList<>(List.of("familytree.rename.button", "familytree.locate.button",
                         "familytree.export.button", "familytree.parents.button", "familytree.refresh", "familytree.planner.button"));
                 if (com.egakh.familytree.client.integration.MapWaypoints.available()) keys.add("familytree.waypoint.button");
-                for (String key : keys) requireInactive(tr(key));
+                for (String key : keys) requireUnavailable(tr(key));
             }
             if (tick == 24) show(client, browser);
             if (tick == 25) {
@@ -133,7 +135,7 @@ public final class DemoClient {
                 client.getSingleplayerServer().execute(() -> pets.forEach(pet -> FamilyTreeState.get(client.getSingleplayerServer()).put(pet)));
                 var focused = new FamilyTreeViewScreen(browser, snapshot(), willow.id());
                 show(client, focused);
-                press(tr("familytree.parents.button"));
+                press(tr("familytree.parents.edit_button"));
                 currentScreen = activeScreen(client);
             }
             if (tick == 360) {
@@ -204,13 +206,12 @@ public final class DemoClient {
         return field.getBoolean(browser);
     }
 
-    private void requireInactive(String label) {
+    /** The example family hides the tools that would change or save something. */
+    private void requireUnavailable(String label) {
         for (var widget : currentScreen.children()) {
             if (!(widget instanceof Button button) || !button.getMessage().getString().equals(label)) continue;
             if (button.active) throw new AssertionError(label + " is active in the example family");
-            return;
         }
-        throw new AssertionError("Missing button in the example family: " + label);
     }
 
     /** Thirty owned wolves without parents, so the list scrolls and the guide and example card show. */

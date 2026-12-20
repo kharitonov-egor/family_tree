@@ -73,7 +73,6 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
     private int cardHeight = TreeLayout.NODE_HEIGHT;
     /** A species view shows its families a page at a time, so a farm of thousands opens at a readable zoom. */
     private static final int FOREST_PAGE_CARDS = 40;
-    private static final int EXAMPLE_BANNER = 18;
     private int canvasTop = 106;
     private TreeToolbar.Layout toolbar;
     private final TreeViewport viewport = new TreeViewport();
@@ -101,7 +100,9 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
     private Button frameButton;
     private UUID frameRequest;
     private int frameTicks, frameColumns, frameRows;
-    private Button parentsButton, folderButton, refreshButton;
+    private Button parentsButton, folderButton;
+    private final List<net.minecraft.client.gui.components.AbstractWidget> drawerWidgets = new ArrayList<>();
+    private boolean drawerOpen;
     private java.nio.file.Path exportedFile;
     private Component status = Component.empty();
     private boolean exporting;
@@ -255,20 +256,6 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         this.addRenderableWidget(Button.builder(Component.translatable("familytree.screen.back"),
                         b -> onClose())
                 .bounds(8, 8, 60, 18).build());
-        renameButton = this.addRenderableWidget(Button.builder(Component.translatable("familytree.rename.button"),
-                button -> {
-                    AnimalRecord selected = records.get(selectedId);
-                    if (!example && selected != null && this.minecraft != null) {
-                        this.minecraft.setScreen(new RenamePetScreen(this, selected));
-                    }
-                }).bounds(this.width - 72, 8, 64, 18).build());
-        Component planLabel = Component.translatable("familytree.planner.button");
-        int planWidth = planButtonWidth();
-        planButton = this.addRenderableWidget(Button.builder(planLabel, button -> {
-            if (!example && selectedId != null && this.minecraft != null)
-                this.minecraft.setScreen(new BreedingPlannerScreen(this, snapshot, selectedId, compareId));
-        }).bounds(this.width - 76 - planWidth, 8, planWidth, 18).build());
-        planButton.setTooltip(Tooltip.create(Component.translatable("familytree.planner.button.hint")));
         if (fullTree == null) buildTree();
         else refreshCards();
         addTools();
@@ -277,94 +264,138 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         updateControls();
     }
 
-    /** Lays the tool buttons out to fit the window: rows above the tree, or a column beside it in a short window. */
+    /** One tool: its width, its rank for the compact row, and what it adds at the slot it gets. */
+    private record Tool(int width, int rank, boolean titleRow, java.util.function.Consumer<TreeToolbar.Slot> place) {
+        Tool(int width, int rank, java.util.function.Consumer<TreeToolbar.Slot> place) {
+            this(width, rank, false, place);
+        }
+    }
+
+    /**
+     * Lays the tool buttons out to fit the window: rows above the tree, or one row and a drawer in a short window. The
+     * example family is read-only, so it shows only the tools that move around the tree.
+     */
     private void addTools() {
-        boolean maps = MapWaypoints.available();
-        boolean frames = ClientTransport.canSend(FrameTileRequest.TYPE);
+        boolean maps = !example && MapWaypoints.available();
+        boolean frames = !example && ClientTransport.canSend(FrameTileRequest.TYPE);
         boolean paged = forestPages.size() > 1;
-        int pageText = 0;
-        for (int i = 0; paged && i < forestPages.size(); i++) pageText = Math.max(pageText, this.font.width(pageLabel(i)));
-        int[] widths = java.util.stream.IntStream.of(
-                toolWidth("familytree.screen.tree.fit"), toolWidth("familytree.screen.tree.center"),
-                toolWidth("familytree.screen.tree.collapse", "familytree.screen.tree.expand"),
-                toolWidth("familytree.screen.tree.expand_all"), toolWidth("familytree.locate.button"),
-                maps ? toolWidth("familytree.waypoint.button") : -1, toolWidth("familytree.export.button"),
-                frames ? toolWidth("familytree.frame.button") : -1,
-                toolWidth("familytree.parents.button"), toolWidth("familytree.refresh"),
-                toolWidth("familytree.export.open_folder"),
-                paged ? 48 + pageText + 8 : -1,
-                aggregateSpeciesId != null ? 110 : -1).filter(width -> width > 0).toArray();
-        toolbar = TreeToolbar.arrange(widths, this.width, this.height);
-        canvasTop = toolbar.canvasTop();
-        java.util.Iterator<TreeToolbar.Slot> slots = toolbar.slots().iterator();
-        tool(slots.next(), "familytree.screen.tree.fit", b -> fitTree());
-        centerButton = tool(slots.next(), "familytree.screen.tree.center", b -> centerSelected());
-        branchButton = tool(slots.next(), "familytree.screen.tree.collapse", b -> toggleBranch());
-        expandAllButton = tool(slots.next(), "familytree.screen.tree.expand_all", b -> {
-            collapsed.clear();
-            rebuildTree(null);
-        });
-        branchButton.setTooltip(Tooltip.create(Component.translatable("familytree.screen.tree.branch_hint")));
-        locateButton = tool(slots.next(), "familytree.locate.button", button -> {
-            if (!example && selectedId != null) {
-                ClientTransport.send(new LocatePetRequest(selectedId));
-                leaveForWorld();
-            }
-        });
-        waypointButton = null;
-        if (maps) {
-            waypointButton = tool(slots.next(), "familytree.waypoint.button", button -> {
-                AnimalRecord selected = records.get(selectedId);
-                if (example || selected == null) return;
-                MapWaypoints.request(selected);
-                leaveForWorld();
-            });
-            waypointButton.setTooltip(Tooltip.create(Component.translatable("familytree.waypoint.tooltip", MapWaypoints.targetNames())));
-        }
-        exportButton = tool(slots.next(), "familytree.export.button", button -> exportTree());
-        exportButton.active = !exporting;
-        frameButton = null;
-        if (frames) {
-            frameButton = tool(slots.next(), "familytree.frame.button", button -> frameTree());
-            frameButton.setTooltip(Tooltip.create(Component.translatable("familytree.frame.tooltip")));
-        }
-        parentsButton = tool(slots.next(), "familytree.parents.button", button -> {
-            AnimalRecord selected = records.get(selectedId);
-            if (!example && selected != null) minecraft.setScreen(new ParentLinksScreen(this, snapshot, selected));
-        });
-        refreshButton = tool(slots.next(), "familytree.refresh", button -> {
-            if (!example) FamilyTreeClient.requestSnapshot(snapshot.viewingAll());
-        });
-        folderButton = tool(slots.next(), "familytree.export.open_folder", button -> {
-            if (exportedFile == null) return;
-            //? if >=26.3 {
-            /*com.mojang.blaze3d.Blaze3D.openPath(exportedFile.getParent());
-            *///?} else {
-            net.minecraft.util.Util.getPlatform().openFile(exportedFile.getParent().toFile());
-            //?}
-        });
-        folderButton.active = exportedFile != null;
+        renameButton = planButton = locateButton = waypointButton = exportButton = frameButton = parentsButton = folderButton = null;
         previousPage = nextPage = null;
         pageSlot = null;
+        drawerWidgets.clear();
+        List<Tool> tools = new ArrayList<>();
+        if (!example) {
+            tools.add(new Tool(planButtonWidth(), 4, true, slot -> {
+                planButton = tool(slot, "familytree.planner.button", button -> {
+                    if (selectedId != null && this.minecraft != null)
+                        this.minecraft.setScreen(new BreedingPlannerScreen(this, snapshot, selectedId, compareId));
+                });
+                planButton.setTooltip(Tooltip.create(Component.translatable("familytree.planner.button.hint")));
+            }));
+            tools.add(new Tool(64, 9, true, slot -> renameButton = tool(slot, "familytree.rename.button", button -> {
+                AnimalRecord selected = records.get(selectedId);
+                if (selected != null && this.minecraft != null) this.minecraft.setScreen(new RenamePetScreen(this, selected));
+            })));
+        }
+        tools.add(new Tool(toolWidth("familytree.screen.tree.fit"), 2,
+                slot -> tool(slot, "familytree.screen.tree.fit", b -> fitTree())));
+        tools.add(new Tool(toolWidth("familytree.screen.tree.center"), 3,
+                slot -> centerButton = tool(slot, "familytree.screen.tree.center", b -> centerSelected())));
+        tools.add(new Tool(toolWidth("familytree.screen.tree.collapse", "familytree.screen.tree.expand"), 6, slot -> {
+            branchButton = tool(slot, "familytree.screen.tree.collapse", b -> toggleBranch());
+            branchButton.setTooltip(Tooltip.create(Component.translatable("familytree.screen.tree.branch_hint")));
+        }));
+        tools.add(new Tool(toolWidth("familytree.screen.tree.expand_all"), 7,
+                slot -> expandAllButton = tool(slot, "familytree.screen.tree.expand_all", b -> {
+                    collapsed.clear();
+                    rebuildTree(null);
+                })));
+        if (!example) {
+            tools.add(new Tool(toolWidth("familytree.locate.button"), 5,
+                    slot -> locateButton = tool(slot, "familytree.locate.button", button -> {
+                        if (selectedId == null) return;
+                        ClientTransport.send(new LocatePetRequest(selectedId));
+                        leaveForWorld();
+                    })));
+        }
+        if (maps) {
+            tools.add(new Tool(toolWidth("familytree.waypoint.button"), 12, slot -> {
+                waypointButton = tool(slot, "familytree.waypoint.button", button -> {
+                    AnimalRecord selected = records.get(selectedId);
+                    if (selected == null) return;
+                    MapWaypoints.request(selected);
+                    leaveForWorld();
+                });
+                waypointButton.setTooltip(Tooltip.create(Component.translatable("familytree.waypoint.tooltip", MapWaypoints.targetNames())));
+            }));
+        }
+        if (!example) {
+            tools.add(new Tool(toolWidth("familytree.export.button"), 10,
+                    slot -> exportButton = tool(slot, "familytree.export.button", button -> exportTree())));
+        }
+        if (frames) {
+            tools.add(new Tool(toolWidth("familytree.frame.button"), 11, slot -> {
+                frameButton = tool(slot, "familytree.frame.button", button -> frameTree());
+                frameButton.setTooltip(Tooltip.create(Component.translatable("familytree.frame.tooltip")));
+            }));
+        }
+        if (!example) {
+            tools.add(new Tool(toolWidth("familytree.parents.button", "familytree.parents.edit_button"), 8,
+                    slot -> parentsButton = tool(slot, "familytree.parents.button", button -> {
+                        AnimalRecord selected = records.get(selectedId);
+                        if (selected != null) minecraft.setScreen(new ParentLinksScreen(this, snapshot, selected));
+                    })));
+            tools.add(new Tool(toolWidth("familytree.refresh"), 13,
+                    slot -> tool(slot, "familytree.refresh",
+                            button -> FamilyTreeClient.requestSnapshot(snapshot.viewingAll()))));
+            tools.add(new Tool(toolWidth("familytree.export.open_folder"), 14,
+                    slot -> folderButton = tool(slot, "familytree.export.open_folder", button -> {
+                        if (exportedFile == null) return;
+                        //? if >=26.3 {
+                        /*com.mojang.blaze3d.Blaze3D.openPath(exportedFile.getParent());
+                        *///?} else {
+                        net.minecraft.util.Util.getPlatform().openFile(exportedFile.getParent().toFile());
+                        //?}
+                    })));
+        }
         if (paged) {
-            TreeToolbar.Slot slot = slots.next();
-            previousPage = addRenderableWidget(Button.builder(Component.literal("<"), button -> turnPage(-1))
-                    .bounds(slot.x(), slot.y(), 20, 18).build());
-            nextPage = addRenderableWidget(Button.builder(Component.literal(">"), button -> turnPage(1))
-                    .bounds(slot.x() + slot.width() - 20, slot.y(), 20, 18).build());
-            pageSlot = slot;
+            int pageText = 0;
+            for (int i = 0; i < forestPages.size(); i++) pageText = Math.max(pageText, this.font.width(pageLabel(i)));
+            tools.add(new Tool(48 + pageText + 8, 0, slot -> {
+                previousPage = drawerAware(slot, addRenderableWidget(Button.builder(Component.literal("<"), button -> turnPage(-1))
+                        .bounds(slot.x(), slot.y(), 20, 18).build()));
+                nextPage = drawerAware(slot, addRenderableWidget(Button.builder(Component.literal(">"), button -> turnPage(1))
+                        .bounds(slot.x() + slot.width() - 20, slot.y(), 20, 18).build()));
+                pageSlot = slot;
+            }));
         }
         if (aggregateSpeciesId != null) {
-            TreeToolbar.Slot slot = slots.next();
-            String previous = find == null ? "" : find.getValue();
-            find = new EditBox(this.font, slot.x() + 1, slot.y() + 1, slot.width() - 2, 16,
-                    Component.translatable("familytree.screen.tree.find"));
-            find.setMaxLength(64);
-            find.setValue(previous);
-            find.setHint(Component.translatable("familytree.screen.tree.find"));
-            find.setResponder(text -> findNext(false));
-            addRenderableWidget(find);
+            tools.add(new Tool(110, 1, slot -> {
+                String previous = find == null ? "" : find.getValue();
+                find = new EditBox(this.font, slot.x() + 1, slot.y() + 1, slot.width() - 2, 16,
+                        Component.translatable("familytree.screen.tree.find"));
+                find.setMaxLength(64);
+                find.setValue(previous);
+                find.setHint(Component.translatable("familytree.screen.tree.find"));
+                find.setResponder(text -> findNext(false));
+                drawerAware(slot, addRenderableWidget(find));
+            }));
         }
+        int[] widths = tools.stream().mapToInt(Tool::width).toArray();
+        int[] ranks = tools.stream().mapToInt(Tool::rank).toArray();
+        boolean[] titleRow = new boolean[tools.size()];
+        for (int i = 0; i < titleRow.length; i++) titleRow[i] = tools.get(i).titleRow();
+        int titleRoom = Math.min(this.font.width(currentTitle(true)), Math.max(60, this.width / 4));
+        toolbar = TreeToolbar.arrange(widths, ranks, titleRow, toolWidth("familytree.screen.more"),
+                TITLE_LEFT + titleRoom + TreeToolbar.MARGIN, this.width, this.height);
+        canvasTop = toolbar.canvasTop();
+        for (int i = 0; i < tools.size(); i++) tools.get(i).place().accept(toolbar.slots().get(i));
+        if (toolbar.compact()) {
+            TreeToolbar.Slot slot = toolbar.more();
+            addRenderableWidget(Button.builder(Component.translatable("familytree.screen.more"),
+                    button -> showDrawer(!drawerOpen)).bounds(slot.x(), slot.y(), slot.width(), 18).build());
+        }
+        showDrawer(drawerOpen && toolbar.compact());
     }
 
     private int toolWidth(String... keys) {
@@ -373,9 +404,28 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         return Math.max(40, width + 16);
     }
 
+    /** Every tool closes the drawer, so the tree it changed is in view. */
     private Button tool(TreeToolbar.Slot slot, String key, Button.OnPress action) {
-        return addRenderableWidget(Button.builder(Component.translatable(key), action)
-                .bounds(slot.x(), slot.y(), slot.width(), 18).build());
+        Button button = addRenderableWidget(Button.builder(Component.translatable(key), pressed -> {
+                    showDrawer(false);
+                    action.onPress(pressed);
+                }).bounds(slot.x(), slot.y(), slot.width(), 18).build());
+        return drawerAware(slot, button);
+    }
+
+    private <T extends net.minecraft.client.gui.components.AbstractWidget> T drawerAware(TreeToolbar.Slot slot, T widget) {
+        if (slot.inDrawer()) drawerWidgets.add(widget);
+        return widget;
+    }
+
+    private void showDrawer(boolean open) {
+        drawerOpen = open;
+        for (var widget : drawerWidgets) setVisible(widget, open);
+        if (!open && find != null && drawerWidgets.contains(find) && getFocused() == find) setFocused(null);
+    }
+
+    private boolean overDrawer(double x, double y) {
+        return drawerOpen && toolbar != null && toolbar.drawer() != null && toolbar.drawer().contains(x, y);
     }
 
     private boolean singlePetTree() {
@@ -460,11 +510,11 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
     }
 
     private int canvasRight() {
-        return toolbar == null ? this.width : toolbar.canvasRight();
+        return this.width;
     }
 
     private int canvasBottom() {
-        return toolbar == null ? this.height - 32 : toolbar.canvasBottom();
+        return toolbar == null ? this.height - TreeToolbar.FOOTER : toolbar.canvasBottom();
     }
 
     private boolean inCanvas(double x, double y) {
@@ -473,7 +523,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
 
     /** Fitting and centering keep cards below the example banner. */
     private int treeTop() {
-        return example ? canvasTop + EXAMPLE_BANNER : canvasTop;
+        return example ? canvasTop + 8 + exampleNotice().size() * BANNER_LINE : canvasTop;
     }
 
     /** Fitting and centering keep cards above the stats panel, unless the panel would leave too little room. */
@@ -487,7 +537,9 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         if (tree == null) return;
         TreeLayout.Node anchor = tree.byId.get(selectedId);
         if (anchor == null && focusId != null) anchor = tree.byId.get(focusId);
-        viewport.fit(tree, anchor, 0, canvasRight(), treeTop(), treeBottom());
+        int bottom = treeBottom();
+        if (!viewport.fit(tree, anchor, 0, canvasRight(), treeTop(), bottom) && bottom < canvasBottom())
+            viewport.fit(tree, anchor, 0, canvasRight(), treeTop(), canvasBottom());
     }
 
     private void centerSelected() {
@@ -574,6 +626,10 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
             findNext(true);
             return true;
         }
+        if (key == com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE && drawerOpen) {
+            showDrawer(false);
+            return true;
+        }
         return false;
     }
 
@@ -584,8 +640,8 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
     private void updateControls() {
         centerButton.active = selectedId != null && tree.byId.containsKey(selectedId);
         AnimalRecord selected = records.get(selectedId);
-        boolean live = !example;
-        planButton.active = live && selected != null && !selected.deceased() && BreedingPair.breeds(selected.speciesId());
+        if (planButton != null)
+            planButton.active = selected != null && !selected.deceased() && BreedingPair.breeds(selected.speciesId());
         centerButton.setTooltip(selected == null ? null : Tooltip.create(
                 Component.translatable("familytree.screen.tree.selected", PetNames.isolate(selected.name()))));
         branchButton.active = centerButton.active
@@ -593,16 +649,23 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         branchButton.setMessage(Component.translatable(collapsed.contains(selectedId)
                 ? "familytree.screen.tree.expand" : "familytree.screen.tree.collapse"));
         expandAllButton.active = !collapsed.isEmpty();
-        boolean canManage = live && this.minecraft != null && this.minecraft.player != null
+        boolean canManage = !example && this.minecraft != null && this.minecraft.player != null
                 && PetAccess.canManage(selected, this.minecraft.player.getUUID(), snapshot.mayManageAll());
-        parentsButton.active = centerButton.active && canManage && ClientTransport.canSend(com.egakh.familytree.network.payloads.LinkParentsRequest.TYPE);
-        renameButton.active = centerButton.active && canManage && ClientTransport.canSend(RenamePetRequest.TYPE);
-        locateButton.active = centerButton.active && canManage && ClientTransport.canSend(LocatePetRequest.TYPE);
+        if (parentsButton != null) {
+            parentsButton.active = centerButton.active && canManage
+                    && ClientTransport.canSend(com.egakh.familytree.network.payloads.LinkParentsRequest.TYPE);
+            boolean hasParents = selected != null && (selected.parentA() != null || selected.parentB() != null);
+            parentsButton.setMessage(Component.translatable(hasParents ? "familytree.parents.edit_button" : "familytree.parents.button"));
+        }
+        if (renameButton != null)
+            renameButton.active = centerButton.active && canManage && ClientTransport.canSend(RenamePetRequest.TYPE);
+        if (locateButton != null)
+            locateButton.active = centerButton.active && canManage && ClientTransport.canSend(LocatePetRequest.TYPE);
         if (waypointButton != null) waypointButton.active = centerButton.active && canManage
                 && (ClientTransport.canSend(WaypointRequest.TYPE) || selected.lastSeen() != null);
-        exportButton.active = live && !exporting;
-        if (frameButton != null) frameButton.active = live && !exporting;
-        refreshButton.active = live;
+        if (exportButton != null) exportButton.active = !exporting;
+        if (frameButton != null) frameButton.active = !exporting;
+        if (folderButton != null) folderButton.active = exportedFile != null;
         if (previousPage != null) previousPage.active = page > 0;
         if (nextPage != null) nextPage.active = page < forestPages.size() - 1;
     }
@@ -666,8 +729,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
             else if (PetFaceRenderer.hasFace(node.record)) models.add(node.record);
         }
         exporting = true;
-        exportButton.active = false;
-        if (frameButton != null) frameButton.active = false;
+        updateControls();
         if (models.isEmpty()) {
             next.accept(portraits);
             return;
@@ -712,11 +774,9 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
             }
         }).whenComplete((path, failure) -> client.execute(() -> {
             exporting = false;
-            exportButton.active = true;
-            if (frameButton != null) frameButton.active = true;
+            if (failure == null) exportedFile = path;
+            if (centerButton != null) updateControls();
             if (failure == null) {
-                exportedFile = path;
-                folderButton.active = true;
                 status = Component.translatable("familytree.export.saved_file", path.getFileName().toString());
             } else status = Component.translatable("familytree.export.failed");
             if (failure != null) com.egakh.familytree.FamilyTreeMod.LOGGER.warn("Could not export family tree", failure);
@@ -810,7 +870,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
                     TreeRenderer.drawMissingParent(gfx, this.font, n, viewport.panX, viewport.panY, viewport.zoom);
             }
             for (Marker marker : markers()) {
-                boolean over = inCanvas(mouseX, mouseY) && marker.contains(mouseX, mouseY);
+                boolean over = inCanvas(mouseX, mouseY) && !overDrawer(mouseX, mouseY) && marker.contains(mouseX, mouseY);
                 if (over) hovered = marker;
                 drawMarker(gfx, marker, over);
             }
@@ -827,11 +887,11 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         *///?}
         gfx.disableScissor();
         gfx.fill(0, 0, this.width, canvasTop, 0xFF151A21);
-        if (toolbar != null && toolbar.side()) gfx.fill(canvasRight(), canvasTop, this.width, canvasBottom(), 0xFF151A21);
         gfx.fill(0, canvasBottom(), this.width, this.height, 0xFF151A21);
+        int titleRight = toolbar == null ? this.width - TreeToolbar.MARGIN : toolbar.titleRight(this.width);
         gfx.text(this.font, TreeRenderer.ordered(this.font.plainSubstrByWidth(currentTitle(true).getString(),
-                Math.max(1, this.width - 160 - planButtonWidth()))), 76, 13, 0xFFFFFFFF);
-        if (pageSlot != null) {
+                Math.max(1, titleRight - TITLE_LEFT))), TITLE_LEFT, 13, 0xFFFFFFFF);
+        if (pageSlot != null && (!pageSlot.inDrawer() || drawerOpen)) {
             gfx.centeredText(this.font, pageLabel(page), pageSlot.x() + pageSlot.width() / 2, pageSlot.y() + 5, 0xFFE0E6EE);
         }
         Component hint = hovered != null
@@ -839,33 +899,69 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
                 : status.getString().isEmpty() ? selectionHint() : status;
         Component zoomLabel = Component.translatable("familytree.screen.tree.zoom", Math.round(viewport.zoom * 100));
         int hintWidth = Math.max(1, this.width - 24 - this.font.width(zoomLabel));
-        if (toolbar != null && toolbar.compactFooter()) {
-            gfx.text(this.font, this.font.plainSubstrByWidth(hint.getString(), hintWidth), 8, this.height - 12, 0xFFB0B7C0);
-        } else {
-            gfx.text(this.font, this.font.plainSubstrByWidth(hint.getString(), hintWidth), 8, this.height - 25, 0xFFB0B7C0);
-            Component panHint = Component.translatable("familytree.screen.tree.pan_controls");
-            gfx.text(this.font, this.font.plainSubstrByWidth(panHint.getString(), hintWidth), 8, this.height - 13, 0xFFB0B7C0);
-        }
-        gfx.text(this.font, zoomLabel, this.width - this.font.width(zoomLabel) - 8,
-                this.height - (toolbar != null && toolbar.compactFooter() ? 12 : 14), 0xFFB0B7C0);
+        List<String> footer = footerLines(hint, hintWidth);
+        for (int i = 0; i < footer.size(); i++)
+            gfx.text(this.font, footer.get(i), 8, this.height - 25 + i * 12, 0xFFB0B7C0);
+        gfx.text(this.font, zoomLabel, this.width - this.font.width(zoomLabel) - 8, this.height - 14, 0xFFB0B7C0);
         if (portraitCapture != null) portraitCapture.draw(gfx, this.font, canvasRight(), canvasTop, canvasBottom());
+        boolean drawer = drawerOpen && toolbar != null && toolbar.drawer() != null;
+        //? if <1.21.6 {
+        /*// The drawer covers card portraits, which sit above z=0 before 1.21.6.
+        if (drawer) {
+            gfx.pose().pushPose();
+            gfx.pose().translate(0, 0, 400);
+        }
+        *///?}
+        if (drawer) {
+            TreeToolbar.Box box = toolbar.drawer();
+            gfx.fill(box.left(), box.top(), box.right(), box.bottom(), 0xF0151A21);
+            FamilyTreeBrowserScreen.drawBorder(gfx, box.left(), box.top(), box.right(), box.bottom(), 0xFF3A4654);
+        }
         renderWidgets(gfx, mouseX, mouseY, delta);
+        //? if <1.21.6 {
+        /*if (drawer) gfx.pose().popPose();
+        *///?}
         if (hoveredCard != null && hoveredCut && hovered == null && portraitCapture == null)
             drawCardTooltip(gfx, cards.get(hoveredCard.id), mouseX, mouseY);
     }
 
+    private static final int BANNER_LINE = 10;
+    private static final int TITLE_LEFT = 76;
+
+    /** The notice wraps to the canvas, so no language cuts it off. */
+    private List<net.minecraft.util.FormattedCharSequence> exampleNotice() {
+        return BidiLines.split(this.font, Component.translatable("familytree.example.notice"), Math.max(40, canvasRight() - 32));
+    }
+
     private void drawExampleBanner(GuiGraphicsExtractor gfx) {
-        String text = this.font.plainSubstrByWidth(Component.translatable("familytree.example.notice").getString(),
-                Math.max(1, canvasRight() - 32));
-        int width = this.font.width(text) + 12;
-        int left = (canvasRight() - width) / 2, top = canvasTop + 3;
-        gfx.fill(left, top, left + width, top + EXAMPLE_BANNER - 4, 0xF0302814);
-        FamilyTreeBrowserScreen.drawBorder(gfx, left, top, left + width, top + EXAMPLE_BANNER - 4, 0xFFE0A040);
-        gfx.text(this.font, text, left + 6, top + 3, 0xFFFFD27A);
+        List<net.minecraft.util.FormattedCharSequence> lines = exampleNotice();
+        int textWidth = 0;
+        for (var line : lines) textWidth = Math.max(textWidth, this.font.width(line));
+        int width = textWidth + 12;
+        int left = (canvasRight() - width) / 2, top = canvasTop + 3, bottom = top + lines.size() * BANNER_LINE + 4;
+        gfx.fill(left, top, left + width, bottom, 0xF0302814);
+        FamilyTreeBrowserScreen.drawBorder(gfx, left, top, left + width, bottom, 0xFFE0A040);
+        for (int i = 0; i < lines.size(); i++)
+            gfx.text(this.font, lines.get(i), left + 6, top + 3 + i * BANNER_LINE, 0xFFFFD27A);
+    }
+
+    /**
+     * Two lines under the canvas: the hint or status, wrapped, and the pan controls when the first fits on one line. A
+     * status longer than two lines ends in an ellipsis.
+     */
+    private List<String> footerLines(Component hint, int width) {
+        List<String> lines = new ArrayList<>(wrap(hint, width));
+        if (lines.isEmpty()) lines.add("");
+        if (lines.size() == 1) {
+            lines.add(this.font.plainSubstrByWidth(Component.translatable("familytree.screen.tree.pan_controls").getString(), width));
+            return lines;
+        }
+        if (lines.size() == 2) return lines;
+        return List.of(lines.get(0), trimToWidth(String.join(" ", lines.subList(1, lines.size())), width));
     }
 
     private TreeLayout.Node hoveredNode(double mouseX, double mouseY) {
-        if (dragging || !inCanvas(mouseX, mouseY) || inStatsPanel(mouseX, mouseY)) return null;
+        if (dragging || !inCanvas(mouseX, mouseY) || inStatsPanel(mouseX, mouseY) || overDrawer(mouseX, mouseY)) return null;
         return findNodeAt(mouseX, mouseY);
     }
 
@@ -929,7 +1025,8 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
     private Component selectionHint() {
         AnimalRecord selected = records.get(selectedId);
         if (!MissingParents.hasMissingParent(selected, records::get))
-            return Component.translatable("familytree.screen.tree.controls_compare");
+            return Component.translatable(singlePetTree() ? "familytree.screen.tree.controls_compare_other"
+                    : "familytree.screen.tree.controls_compare");
         return Component.translatable(snapshot.viewingAll() ? "familytree.screen.tree.parent_removed"
                 : "familytree.screen.tree.parent_hidden", selected.name());
     }
@@ -1036,10 +1133,73 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         return segments;
     }
 
-    private int fullStatsRows(AnimalRecord pet) {
+    /** One line of the details panel, drawn at its left edge. */
+    private interface PanelRow {
+        void draw(GuiGraphicsExtractor gfx, int x, int y);
+    }
+
+    private Component statsLegend() {
+        return Component.translatable("familytree.stats.legend",
+                Component.literal(HorseStatsText.BEATS_MARKER).withStyle(style ->
+                        style.withColor(TextColor.fromRgb(HorseStatsText.BEATS_COLOR & 0xFFFFFF))),
+                Component.literal(HorseStatsText.TRAILS_MARKER).withStyle(style ->
+                        style.withColor(TextColor.fromRgb(HorseStatsText.TRAILS_COLOR & 0xFFFFFF))));
+    }
+
+    private String statsTitle(AnimalRecord pet) {
+        return Component.translatable(statLines(pet).isEmpty() ? "familytree.variant.title" : "familytree.stats.title",
+                PetNames.isolate(pet.name())).getString();
+    }
+
+    /** The width the full panel's text needs, kept inside the canvas. */
+    private int statsContentWidth(AnimalRecord pet) {
+        int limit = Math.max(68, canvasRight() - 28);
         List<HorseStatsText.DetailLine> lines = statLines(pet);
         boolean marked = lines.stream().anyMatch(line -> !HorseStatsText.marker(line.trend()).isEmpty());
-        return 1 + lines.size() + (marked ? 1 : 0) + variantLines(pet).size();
+        int width = Math.max(this.font.width(statsTitle(pet)), marked ? this.font.width(statsLegend()) : 0);
+        for (HorseStatsText.DetailLine line : lines) width = Math.max(width, detailWidth(line));
+        for (Component line : variantLines(pet)) width = Math.max(width, this.font.width(line));
+        return Math.min(limit, width);
+    }
+
+    /** Lines that don't fit wrap: a stat moves its parents' values to the next line, and sentences break at words. */
+    private List<PanelRow> statsRows(AnimalRecord pet, int width) {
+        List<PanelRow> rows = new ArrayList<>();
+        String title = statsTitle(pet);
+        rows.add((gfx, x, y) -> gfx.text(this.font, TreeRenderer.ordered(this.font.plainSubstrByWidth(title, width)), x, y, 0xFFFFD24A));
+        List<HorseStatsText.DetailLine> lines = statLines(pet);
+        for (HorseStatsText.DetailLine line : lines) {
+            String marker = HorseStatsText.marker(line.trend());
+            boolean oneRow = detailWidth(line) <= width;
+            rows.add((gfx, x, y) -> {
+                String text = this.font.plainSubstrByWidth(line.text(), width - (marker.isEmpty() ? 0 : 4 + this.font.width(marker)));
+                gfx.text(this.font, text, x, y, 0xFFFFFFFF);
+                int cursor = x + this.font.width(text);
+                if (!marker.isEmpty()) {
+                    gfx.text(this.font, marker, cursor + 4, y, HorseStatsText.markerColor(line.trend()));
+                    cursor += 4 + this.font.width(marker);
+                }
+                if (oneRow && !line.parents().isEmpty()) gfx.text(this.font, line.parents(), cursor + 8, y, 0xFFB0B7C0);
+            });
+            if (!oneRow && !line.parents().isEmpty()) {
+                String parents = this.font.plainSubstrByWidth(line.parents(), width - 8);
+                rows.add((gfx, x, y) -> gfx.text(this.font, parents, x + 8, y, 0xFFB0B7C0));
+            }
+        }
+        if (lines.stream().anyMatch(line -> !HorseStatsText.marker(line.trend()).isEmpty()))
+            for (var legend : BidiLines.split(this.font, statsLegend(), width))
+                rows.add((gfx, x, y) -> gfx.text(this.font, legend, x, y, 0xFFB0B7C0));
+        List<Component> variants = variantLines(pet);
+        for (int i = 0; i < variants.size(); i++) {
+            int color = i == 0 ? 0xFFFFFFFF : 0xFFB0B7C0;
+            for (var part : BidiLines.split(this.font, variants.get(i), width))
+                rows.add((gfx, x, y) -> gfx.text(this.font, part, x, y, color));
+        }
+        return rows;
+    }
+
+    private int fullStatsRows(AnimalRecord pet) {
+        return statsRows(pet, statsContentWidth(pet)).size();
     }
 
     /** Short canvases, such as GUI scale 4 in a small window, get a one-line summary instead of the full panel. */
@@ -1066,8 +1226,8 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
         AnimalRecord selected = statsSubject();
         if (selected == null) return;
         int lineHeight = this.font.lineHeight + 2;
-        int maxWidth = Math.max(80, canvasRight() - 16);
         if (compactStats(selected)) {
+            int maxWidth = Math.max(80, canvasRight() - 16);
             String name = selected.name() + ": ";
             var segments = compactSegments(selected);
             int nameWidth = Math.min(this.font.width(name), maxWidth / 3);
@@ -1079,56 +1239,15 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
                     statsRight - statsLeft - 12 - nameWidth, lineHeight, 0xFFFFFFFF);
             return;
         }
-        List<HorseStatsText.DetailLine> lines = statLines(selected);
-        List<Component> variants = variantLines(selected);
-        String title = Component.translatable(lines.isEmpty() ? "familytree.variant.title" : "familytree.stats.title",
-                PetNames.isolate(selected.name())).getString();
-        boolean marked = lines.stream().anyMatch(line -> !HorseStatsText.marker(line.trend()).isEmpty());
-        Component legendText = Component.translatable("familytree.stats.legend",
-                Component.literal(HorseStatsText.BEATS_MARKER).withStyle(style ->
-                        style.withColor(net.minecraft.network.chat.TextColor.fromRgb(HorseStatsText.BEATS_COLOR & 0xFFFFFF))),
-                Component.literal(HorseStatsText.TRAILS_MARKER).withStyle(style ->
-                        style.withColor(net.minecraft.network.chat.TextColor.fromRgb(HorseStatsText.TRAILS_COLOR & 0xFFFFFF))));
-        String legend = legendText.getString();
-        int contentWidth = Math.min(maxWidth - 12, Math.max(this.font.width(title), marked ? this.font.width(legend) : 0));
-        for (HorseStatsText.DetailLine line : lines) contentWidth = Math.min(maxWidth - 12,
-                Math.max(contentWidth, detailWidth(line)));
-        for (Component line : variants) contentWidth = Math.min(maxWidth - 12, Math.max(contentWidth, this.font.width(line)));
-        placePanel(contentWidth + 12, statsPanelHeight());
+        int contentWidth = statsContentWidth(selected);
+        List<PanelRow> rows = statsRows(selected, contentWidth);
+        placePanel(contentWidth + 12, rows.size() * lineHeight + 8);
         gfx.fill(statsLeft, statsTop, statsRight, statsBottom, 0xE8151A21);
         gfx.fill(statsLeft, statsTop, statsRight, statsTop + 1, 0xFF6FB3FF);
-        int x = statsLeft + 6;
-        int y = statsTop + 5;
-        gfx.text(this.font, TreeRenderer.ordered(this.font.plainSubstrByWidth(title, contentWidth)), x, y, 0xFFFFD24A);
-        for (HorseStatsText.DetailLine line : lines) {
-            y += lineHeight;
-            int cursor = x;
-            gfx.text(this.font, this.font.plainSubstrByWidth(line.text(), contentWidth), cursor, y, 0xFFFFFFFF);
-            cursor += this.font.width(line.text());
-            String marker = HorseStatsText.marker(line.trend());
-            if (!marker.isEmpty()) {
-                gfx.text(this.font, marker, cursor + 4, y, HorseStatsText.markerColor(line.trend()));
-                cursor += 4 + this.font.width(marker);
-            }
-            if (!line.parents().isEmpty() && cursor + 8 < x + contentWidth)
-                gfx.text(this.font, this.font.plainSubstrByWidth(line.parents(), x + contentWidth - cursor - 8),
-                        cursor + 8, y, 0xFFB0B7C0);
-        }
-        if (marked) {
-            y += lineHeight;
-            if (this.font.width(legendText) <= contentWidth) gfx.text(this.font, legendText, x, y, 0xFFB0B7C0);
-            else gfx.text(this.font, this.font.plainSubstrByWidth(legend, contentWidth), x, y, 0xFFB0B7C0);
-        }
-        for (int i = 0; i < variants.size(); i++) {
-            y += lineHeight;
-            Component line = variants.get(i);
-            int color = i == 0 ? 0xFFFFFFFF : 0xFFB0B7C0;
-            if (this.font.width(line) <= contentWidth) gfx.text(this.font, line, x, y, color);
-            else gfx.text(this.font, this.font.plainSubstrByWidth(line.getString(), contentWidth), x, y, color);
-        }
+        for (int i = 0; i < rows.size(); i++) rows.get(i).draw(gfx, statsLeft + 6, statsTop + 5 + i * lineHeight);
     }
 
-    /** Keeps the panel off the selected and compared cards when another corner of the canvas is free. */
+    /** Keeps the panel off the selected and compared cards, then off the fewest other cards. */
     private void placePanel(int width, int height) {
         List<PanelPlacement.Box> shown = new ArrayList<>(2);
         for (UUID id : new UUID[]{selectedId, compareId}) {
@@ -1139,8 +1258,17 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
             shown.add(new PanelPlacement.Box(x, y, x + TreeViewport.nodeWidth(viewport.zoom),
                     y + TreeRenderer.scaled(tree.cardHeight, viewport.zoom)));
         }
+        List<PanelPlacement.Box> others = new ArrayList<>();
+        if (tree != null) for (TreeLayout.Node node : tree.nodes) {
+            if (node.id.equals(selectedId) || node.id.equals(compareId)) continue;
+            int x = (int) Math.round(node.x * viewport.zoom + viewport.panX);
+            int y = (int) Math.round(node.y * viewport.zoom + viewport.panY);
+            int right = x + TreeViewport.nodeWidth(viewport.zoom), bottom = y + TreeRenderer.scaled(tree.cardHeight, viewport.zoom);
+            if (x > canvasRight() || y > canvasBottom() || right < 0 || bottom < canvasTop) continue;
+            others.add(new PanelPlacement.Box(x, y, right, bottom));
+        }
         PanelPlacement.Box box = PanelPlacement.place(new PanelPlacement.Box(0, treeTop(), canvasRight(), canvasBottom()),
-                width, height, 6, shown);
+                width, height, 6, shown, others);
         statsLeft = box.left();
         statsTop = box.top();
         statsRight = box.right();
@@ -1159,6 +1287,10 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
 
     @Override
     protected boolean onMouseClick(double mouseX, double mouseY, int button, boolean doubleClick) {
+        if (drawerOpen) {
+            if (!overDrawer(mouseX, mouseY)) showDrawer(false);
+            return true;
+        }
         if (!isLeftButton(button) || !inCanvas(mouseX, mouseY)) return false;
         if (!inStatsPanel(mouseX, mouseY)) {
             for (Marker marker : markers()) {
@@ -1177,7 +1309,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
             return true;
         }
         if (hit != null) {
-            boolean openTree = doubleClick && hit.id.equals(selectedId);
+            boolean openTree = doubleClick && hit.id.equals(selectedId) && !(singlePetTree() && hit.id.equals(focusId));
             if (hit.id.equals(compareId)) compareId = selectedId;
             selectedId = hit.id;
             updateRelation();
@@ -1212,7 +1344,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-        if (!inCanvas(mouseX, mouseY)) return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
+        if (!inCanvas(mouseX, mouseY) || overDrawer(mouseX, mouseY)) return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
         viewport.zoomAt(mouseX, mouseY, verticalAmount);
         return true;
     }

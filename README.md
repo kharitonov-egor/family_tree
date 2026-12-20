@@ -59,9 +59,9 @@ Install Family Tree on the server for tracking and on your client for the screen
 
 Pets join on their own: tamed cats, wolves, parrots, horses, donkeys, mules, llamas, trader llamas, camels, skeleton horses, and zombie horses. On 1.21.11 and newer, tamed nautiluses and zombie nautiluses join too. Parrots have individual records but cannot breed in vanilla Minecraft. Other animals join when you breed, name, or add them, as described [below](#animals-you-breed-name-or-add). Portraits show each animal's in-game model, so they match coats, markings, and wool colors. Wolves in 1.20.1 have a single coat.
 
-Minecraft does not retain older parentage or birth dates. Newly discovered pets start with an unknown family and the discovery day as their recorded birth day. Select a pet and choose **Add parents** to record a family you remember. The picker searches names, species, and UUIDs. Confirm the two parents before saving. The linking stick and age commands also remain available. Horse and donkey parents can link to a mule.
+Minecraft does not retain older parentage or birth dates. Newly discovered pets start with an unknown family and the discovery day as their recorded birth day. Select a pet and choose **Add parents** to record a family you remember. A pet that already has a parent shows **Edit parents** instead, and **Confirm parents** waits until you pick a different pair. The picker searches names, species, and UUIDs. Confirm the two parents before saving. The linking stick and age commands also remain available. Horse and donkey parents can link to a mule.
 
-Until one of your animals has a recorded parent, the browser also lists an **Example family**: six made-up horses over three generations that exist only on your screen. Open it to see what a finished tree looks like. Nothing in it can be renamed, located, edited, or exported, and it disappears once your own history has a parent in it. **Show example family** in Settings hides it sooner.
+Until one of your animals has a recorded parent, the browser also lists an **Example family**: six made-up horses over three generations that exist only on your screen. Open it to see what a finished tree looks like. Its tree shows only the buttons that move around it, since nothing in it can be renamed, located, edited, or exported, and it disappears once your own history has a parent in it. **Show example family** in Settings hides it sooner.
 
 ## Browse and find
 
@@ -69,7 +69,7 @@ Search by pet name or species, filter living or deceased pets, and follow genera
 
 **Locate pet** reports coordinates, dimension, and distance in chat. If the pet is unloaded, it reports the last recorded location and day. It does not load chunks or teleport pets.
 
-Death records retain the pet's name, family, death day, and cause when known. Settings let you show or hide generation, age, birth day, and horse stats. Hide a branch to focus on one part of a large family, then use **Show all** to restore it.
+Death records retain the pet's name, family, death day, and cause when known. Settings let you show or hide generation, age, birth day, and horse stats. Hide a branch to focus on one part of a large family, then use **Show all** to restore it. In a short window, such as the default GUI scale on a 1080p screen, the title row keeps the tools that fit and **More...** opens the rest. Double-clicking another pet in a tree opens that pet's tree, and **Back** returns.
 
 Ages and birth days count world days. A world day is 24,000 ticks, or 20 minutes of the world running. Sleeping and `/time` move the sun without aging animals, so an age can trail the day count Minecraft shows. Family Tree keeps this clock because it never runs backward: `/time set` can't make an animal younger or put its birth in the future.
 
