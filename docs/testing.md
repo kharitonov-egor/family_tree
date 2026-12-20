@@ -58,7 +58,7 @@ Enable the runner with `-Pdemo`. Put a matching disposable world at `build/demo-
 ./gradlew -p forge runDemo -Pdemo -Pminecraft=1.20.1
 ```
 
-The runner tests a real snapshot, captures `browser-onboarding.png` and the read-only example family in `example-tree.png`, checks that the example disables Rename, Locate, Export, Add parents, Refresh, and Plan breeding, plus Waypoint when a map mod is installed, and tests the discovery round trip. It then displays a staged example for browser, tree, portrait, and export checks. It opens Getting started, chooses a different parent in the picker, confirms through the real network, and verifies the server's saved parent ID. Last, it scrolls a thirty-pet list and sends clicks through the browser's own click handler, once on a row and once on the example card, and checks that each opens the right tree. Screenshots and `demo-result.txt` go into the test directory. Test GUI scale 2 and a compact scale such as 4.
+The runner tests a real snapshot, captures `browser-onboarding.png` and the read-only example family in `example-tree.png`, checks that the example has no Rename, Locate, Export, Frame, Open folder, Add or Edit parents, Refresh, Plan breeding, or Waypoint button, and tests the discovery round trip. It then displays a staged example for browser, tree, portrait, and export checks. It opens Getting started, chooses a different parent in the picker, confirms through the real network, and verifies the server's saved parent ID. Last, it scrolls a thirty-pet list and sends clicks through the browser's own click handler, once on a row and once on the example card, and checks that each opens the right tree. Screenshots and `demo-result.txt` go into the test directory. Test GUI scale 2 and a compact scale such as 4.
 
 On this laptop, Minecraft 26.3 crashed in the Intel OpenGL driver before opening the world. Its Vulkan client passed. Use `-PgraphicsBackend=vulkan` with the 26.3 demo to select that backend explicitly. A crash can cause Minecraft to reset its saved graphics preference. This override affects only the development run.
 
@@ -71,6 +71,15 @@ On this laptop, Minecraft 26.3 crashed in the Intel OpenGL driver before opening
 ```
 
 The onboarding runner clears the demo world's Family Tree records and captures `onboarding-empty.png`. It then adds three owned wolves with unknown parents to the server's history and captures `onboarding-near-empty.png`, the example family in `onboarding-example-tree.png`, and `/familytree menu` with the cursor over the info item in `onboarding-menu-info.png`. In between it opens Settings, turns **Show example family** off, and checks that the browser drops the example and keeps the Add parents line, then turns it on again and checks that the example is back. `onboarding-settings.png`, `onboarding-settings-off.png`, and `onboarding-example-off.png` show those steps. The scene uses no API newer than 1.4.0, so copying `src/demo` into an older checkout captures the same steps from that release. 1.4.0 has no example family and 1.4.1 no setting for it, so `demo-result.txt` says which of the two the build lacks.
+
+### Tree screen layout
+
+```sh
+./gradlew :26.4:runDemo -Pdemo -PtreeScreen
+./gradlew -p forge runDemo -Pdemo -PtreeScreen -Pminecraft=1.20.1
+```
+
+The tree screen runner replaces the demo world's records with eight owned horses over four generations and captures, at the GUI scale in `options.txt`: the example family, Ember's tree with its stats panel, the **More...** drawer when the window is short enough to have one, the status after **Frame**, the parent editor, the rename dialog, the horse species view, and both pages of a species view of 80 horses, whose page arrows may sit in the drawer. Files are named `tree-s<scale>-*.png`. Run it once with `guiScale:4` and once with `guiScale:2` at 1600x1000, and once with `-PdemoWindow=854x480`. The runner presses buttons by their label and reads no field added after 1.6.0, so copying `TreeScreenCapture` and its two lines in `DemoClient` and `build.gradle` into a 1.6.0 checkout captures the same scenes before a change.
 
 ## Animals other than pets
 
