@@ -52,7 +52,7 @@ A server can also put pets on BlueMap for owners who opt in, and the plugin adds
 - New players get an **Example family** of six made-up horses to open and look around.
 - Works with Jade, WTHIT, JourneyMap, Xaero's Minimap, and Mod Menu. All optional.
 - Machine-translated into 14 languages.
-- **Send feedback** in the Family Tree screen sends nothing until you press Send.
+- **Send feedback** on the Getting started and Settings screens sends nothing until you press Send.
 
 ## New in 1.5.0
 
