@@ -39,7 +39,7 @@ public final class MountAppraisals {
     /** How long Minecraft shows a chat line before it fades. */
     public static final int CHAT_SHOWN = 200;
     /** How long Minecraft shows an action bar line, fading included. */
-    public static final int ACTION_BAR_SHOWN = 80;
+    public static final int ACTION_BAR_SHOWN = 60;
 
     private record Ride(UUID mount, long since) {}
 

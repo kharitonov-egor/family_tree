@@ -39,7 +39,7 @@ public final class Appraisals {
     public static final int RIDE_DELAY = 40;
     public static final int RIDE_SHOWN = 100;
     public static final int CHAT_SHOWN = 200;
-    public static final int ACTION_BAR_SHOWN = 80;
+    public static final int ACTION_BAR_SHOWN = 60;
 
     private record Ride(UUID mount, long since) {}
 
