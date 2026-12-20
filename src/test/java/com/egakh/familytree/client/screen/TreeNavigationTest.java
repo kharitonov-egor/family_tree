@@ -85,6 +85,52 @@ class TreeNavigationTest {
     }
 
     @Test
+    void fitNarrowsTheMarginBeforeGivingUpTheRoomItWasGiven() {
+        pet(null, null);
+        TreeLayout.Result tree = forest();
+        tree.minX = 0;
+        tree.maxX = 100;
+        tree.minY = 0;
+        tree.maxY = 400;
+        TreeViewport camera = new TreeViewport();
+
+        assertTrue(camera.fit(tree, tree.nodes.get(0), 0, 400, 0, 111), "Fit zoomed to " + camera.zoom);
+        assertEquals((111 - 2 * TreeViewport.MIN_PADDING) / 400.0, camera.zoom, 0.0001);
+    }
+
+    @Test
+    void aNarrowedMarginStillLeavesRoomForTheOlderGenerationsMarker() {
+        UUID line = pet(null, null);
+        for (int generation = 2; generation <= 25; generation++) line = pet(line, pet(null, null));
+        TreeLayout.Result tree = TreeLayout.layout(line, records, children);
+        int bottom = (int) Math.ceil(TreeViewport.MIN_FIT_ZOOM * (tree.maxY - tree.minY)) + TreeViewport.MARKER_ROOM
+                + TreeViewport.MIN_PADDING;
+        assertTrue(bottom / 12 > TreeViewport.MARKER_ROOM, "The usual margin must be wider than the marker for this case");
+        TreeViewport camera = new TreeViewport();
+
+        assertTrue(camera.fit(tree, null, 0, 2000, 0, bottom), "Fit zoomed to " + camera.zoom);
+        assertTrue(tree.minY * camera.zoom + camera.panY >= TreeViewport.MARKER_ROOM - 0.001,
+                "The top card sits " + (tree.minY * camera.zoom + camera.panY) + " pixels down");
+    }
+
+    @Test
+    void aNarrowedMarginStillLeavesRoomForTheYoungerGenerationsMarker() {
+        UUID founder = pet(null, null);
+        UUID line = founder;
+        for (int generation = 2; generation <= 25; generation++) line = pet(line, pet(null, null));
+        TreeLayout.Result tree = TreeLayout.layout(founder, records, children);
+        int bottom = (int) Math.ceil(TreeViewport.MIN_FIT_ZOOM * (tree.maxY - tree.minY)) + TreeViewport.MARKER_ROOM
+                + TreeViewport.MIN_PADDING;
+        TreeViewport camera = new TreeViewport();
+
+        assertTrue(camera.fit(tree, null, 0, 2000, 0, bottom), "Fit zoomed to " + camera.zoom);
+        double lowest = tree.nodes.stream().mapToDouble(node -> node.y).max().orElseThrow();
+        double cardBottom = lowest * camera.zoom + camera.panY + Math.ceil(tree.cardHeight * camera.zoom);
+        assertTrue(cardBottom + TreeViewport.MARKER_ROOM - 1 <= bottom + 0.001,
+                "The lowest card ends " + cardBottom + " pixels down in a canvas " + bottom + " tall");
+    }
+
+    @Test
     void aPageOfFortyUnrelatedPetsFitsAWindowAtTheReadableZoom() {
         for (int i = 0; i < 40; i++) pet(null, null);
         TreeViewport camera = new TreeViewport();
