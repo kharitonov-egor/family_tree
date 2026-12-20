@@ -26,6 +26,7 @@ public final class VariantRules {
     }
 
     public static final String SHEEP = "minecraft:sheep";
+    public static final String HORSE = "minecraft:horse";
     public static final String PANDA = "minecraft:panda";
     /** Star Worm Equestrian's horse. Version 7 renamed it from {@code swem:swem_horse}. */
     public static final Set<String> SWEM_HORSES = Set.of("swem:swem_horse", "swem:horse");
@@ -68,6 +69,13 @@ public final class VariantRules {
             case "minecraft:wolf" -> "familytree.variant.wolf." + path(variant);
             default -> null;
         };
+    }
+
+    /** The coat half of a vanilla horse's {@code coat/markings} variant, or null when the variant has another shape. */
+    public static String horseCoat(String variant) {
+        if (variant == null) return null;
+        int slash = variant.indexOf('/');
+        return slash > 0 && slash < variant.length() - 1 && variant.indexOf('/', slash + 1) < 0 ? variant.substring(0, slash) : null;
     }
 
     public static String pandaGeneKey(String gene) {

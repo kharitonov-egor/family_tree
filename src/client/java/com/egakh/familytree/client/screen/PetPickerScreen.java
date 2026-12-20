@@ -77,7 +77,7 @@ public final class PetPickerScreen extends FamilyTreeScreen {
     }
 
     private static String haystack(AnimalRecord pet) {
-        Component variant = VariantText.label(pet);
+        Component variant = VariantText.shownLabel(pet);
         return (pet.name() + " " + pet.speciesId() + " " + FamilyTreeBrowserScreen.speciesName(pet.speciesId()).getString()
                 + (variant == null ? "" : " " + variant.getString()) + " " + pet.id()).toLowerCase(Locale.ROOT);
     }
@@ -122,7 +122,7 @@ public final class PetPickerScreen extends FamilyTreeScreen {
 
     private static String subtitle(AnimalRecord pet) {
         String text = FamilyTreeBrowserScreen.speciesName(pet.speciesId()).getString();
-        Component variant = VariantText.label(pet);
+        Component variant = VariantText.shownLabel(pet);
         if (variant != null) text += "  ·  " + variant.getString();
         if (pet.deceased()) text += "  ·  " + Component.translatable("familytree.screen.status.deceased").getString();
         String owner = TreeRenderer.buildTamedByLine(pet);

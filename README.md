@@ -67,6 +67,8 @@ Until one of your animals has a recorded parent, the browser also lists an **Exa
 
 Search by pet name or species, filter living or deceased pets, and follow generations through a tree you can pan and zoom. Select a pet to center it, rename it in the tree, or locate it. Custom tree names leave name tags in the world unchanged.
 
+The search box starts empty and unfocused, so pressing the open key (H by default) again closes the browser. Click the box to type. When a search or filter hides every animal, the list says so and names the search text. On a narrow window or a large GUI scale, the All, Alive, and Deceased buttons become one **Status** button that cycles through them, and the buttons that no longer fit move into **More...**. Rows and tree cards name a horse's coat. The owner line appears only on another player's animals, and **Showing: All** only where another player's animals can show up: on a server, in a world opened to LAN, or when the history holds another owner's animals.
+
 **Locate pet** reports coordinates, dimension, and distance in chat. If the pet is unloaded, it reports the last recorded location and day. It does not load chunks or teleport pets.
 
 Death records retain the pet's name, family, death day, and cause when known. Settings let you show or hide generation, age, birth day, and horse stats. Hide a branch to focus on one part of a large family, then use **Show all** to restore it.
@@ -225,7 +227,7 @@ Tooltips show only what the player could open in Family Tree's own screens: pets
 
 ## Send feedback
 
-**Send feedback** in the browser and on the Getting started screen opens a form for a message to the developer, with an optional contact field if you'd like a reply. The form lists everything that will be sent: your message, the contact if you give one, the Family Tree, Minecraft, and loader versions, and the game language. Nothing is sent until you press **Send**, and Family Tree never sends anything on its own or in the background. The feedback server uses your IP address only to limit spam and leaves it out of the email. [The endpoint's source](tools/feedback-endpoint/) is in this repository.
+**Send feedback** on the Getting started and Settings screens opens a form for a message to the developer, with an optional contact field if you'd like a reply. The form lists everything that will be sent: your message, the contact if you give one, the Family Tree, Minecraft, and loader versions, and the game language. Nothing is sent until you press **Send**, and Family Tree never sends anything on its own or in the background. The feedback server uses your IP address only to limit spam and leaves it out of the email. [The endpoint's source](tools/feedback-endpoint/) is in this repository.
 
 ## Existing families and server permissions
 

@@ -13,11 +13,13 @@ class BrowserLayoutTest {
     private static final int[][] SIZES = {{480, 270}, {400, 250}, {455, 256}, {427, 240}, {320, 240}, {533, 333}, {640, 360}, {960, 540}, {1920, 1080}};
 
     private static final String[] ENGLISH = {"Find existing pets", "All", "Alive", "Deceased", "Sort: Health", "Showing: Mine",
-            "Settings", "Getting started", "Refresh", "Send feedback", "More..."};
+            "Settings", "Getting started", "Refresh", "Status: Deceased", "More...", "Family Tree - Tracked Animals",
+            "Breeding planner", "Species trees:"};
     private static final String[] ENGLISH_TABS = {"Pets", "Farm", "Wildlife", "All animals"};
     private static final String[] ENGLISH_SPECIES = {"Wolf", "Cat", "Parrot", "Camel", "Donkey", "Horse", "Llama", "Mule", "Skeleton Horse"};
     private static final String[] GERMAN = {"Haustiere finden", "Alle", "Lebend", "Verstorben", "Sortieren: Gesundheit", "Anzeige: Eigene",
-            "Einstellungen", "Erste Schritte", "Aktualisieren", "Feedback senden", "Mehr …"};
+            "Einstellungen", "Erste Schritte", "Aktualisieren", "Status: Verstorben", "Mehr …", "Family Tree – Erfasste Tiere",
+            "Zuchtplaner", "Artenbäume:"};
     private static final String[] GERMAN_TABS = {"Haustiere", "Bauernhof", "Wildtiere", "Alle Tiere"};
     private static final String[] GERMAN_SPECIES = {"Wolf", "Katze", "Papagei", "Dromedar", "Esel", "Pferd", "Lama", "Maultier", "Skelettpferd"};
 
@@ -45,13 +47,17 @@ class BrowserLayoutTest {
                 sort = Math.max(sort, width(lang.get("familytree.screen.sort").replace("%s", lang.get("familytree.screen.sort." + stat))));
             int[] tabs = List.of("pets", "farm", "wildlife", "modded", "all").stream()
                     .mapToInt(tab -> key.applyAsInt("familytree.screen.category." + tab)).toArray();
-            BrowserLayout.Widths widths = new BrowserLayout.Widths(key.applyAsInt("familytree.discover.button"),
+            int status = 0;
+            for (String filter : List.of("all", "alive", "deceased"))
+                status = Math.max(status, width(lang.get("familytree.screen.status_filter").replace("%s", lang.get("familytree.screen.filter." + filter))));
+            BrowserLayout.Widths widths = new BrowserLayout.Widths(width(lang.get("familytree.screen.browser.title")) - 16,
+                    key.applyAsInt("familytree.planner.title"), key.applyAsInt("familytree.discover.button"),
                     new int[]{key.applyAsInt("familytree.screen.filter.all"), key.applyAsInt("familytree.screen.filter.alive"),
-                            key.applyAsInt("familytree.screen.filter.deceased")}, sort,
+                            key.applyAsInt("familytree.screen.filter.deceased")}, status, sort,
                     Math.max(key.applyAsInt("familytree.screen.scope.all"), key.applyAsInt("familytree.screen.scope.mine")),
                     key.applyAsInt("familytree.screen.settings"), key.applyAsInt("familytree.help.button"), key.applyAsInt("familytree.refresh"),
-                    key.applyAsInt("familytree.feedback.button"), key.applyAsInt("familytree.screen.more"), tabs,
-                    Arrays.stream(tabs).max().orElse(0) + 24, speciesWidths(GERMAN_SPECIES));
+                    key.applyAsInt("familytree.screen.more"), tabs, Arrays.stream(tabs).max().orElse(0) + 24,
+                    width(lang.get("familytree.screen.species_trees")) - 16, speciesWidths(GERMAN_SPECIES));
             for (int[] size : SIZES) {
                 BrowserLayout.Plan plan = BrowserLayout.plan(widths, size[0], size[1]);
                 int list = size[1] - BrowserLayout.BOTTOM_MARGIN - plan.listTop();
@@ -69,11 +75,40 @@ class BrowserLayoutTest {
     void wideScreensKeepEveryButtonAndGiveSpeciesTheirOwnRow() {
         BrowserLayout.Plan plan = BrowserLayout.plan(widths(ENGLISH, ENGLISH_TABS, ENGLISH_SPECIES), 960, 540);
         assertFalse(plan.collapsed());
-        for (String key : List.of("settings", "help", "refresh", "feedback")) assertNotNull(plan.slot(key), key);
+        assertFalse(plan.statusCycle());
+        for (String key : List.of("settings", "help", "refresh")) assertEquals(BrowserLayout.TITLE_Y, plan.slot(key).y(), key);
         HeaderFlow.Slot strip = plan.slot("species");
         for (HeaderFlow.Slot slot : plan.flow().slots())
-            if (!slot.key().equals("species")) assertNotEquals(strip.y(), slot.y(), slot.key() + " shares the species row");
+            if (!slot.key().startsWith("species")) assertNotEquals(strip.y(), slot.y(), slot.key() + " shares the species row");
+        assertEquals(strip.y(), plan.slot("speciesLabel").y());
         assertEquals(ENGLISH_SPECIES.length, BrowserLayout.visibleSpecies(speciesWidths(ENGLISH_SPECIES), 0, strip.width())[1]);
+    }
+
+    /** The taste pass's 1600x1000 window at GUI scale 4 and 2, with pets, farm animals, and wildlife. */
+    @Test
+    void tasteSizesKeepThreeRowsAndTabsOnTheirOwnRow() {
+        for (int[] size : new int[][]{{400, 250}, {800, 500}}) {
+            BrowserLayout.Plan plan = BrowserLayout.plan(widths(ENGLISH, ENGLISH_TABS, ENGLISH_SPECIES), size[0], size[1]);
+            int list = size[1] - BrowserLayout.BOTTOM_MARGIN - plan.listTop();
+            assertTrue(list >= BrowserLayout.COMFORTABLE_LIST, size[0] + "x" + size[1] + " left " + list + " px for the list");
+            assertFalse(plan.tabCycle());
+            int tabRow = plan.slot("tab0").y();
+            for (HeaderFlow.Slot slot : plan.flow().slots())
+                if (!slot.key().startsWith("tab") && !slot.key().startsWith("species"))
+                    assertNotEquals(tabRow, slot.y(), slot.key() + " shares the tab row");
+            assertControlsFit(plan, size[0]);
+        }
+        BrowserLayout.Plan wide = BrowserLayout.plan(widths(ENGLISH, ENGLISH_TABS, ENGLISH_SPECIES), 800, 500);
+        assertFalse(wide.collapsed());
+        assertNotNull(wide.slot("discover"));
+    }
+
+    @Test
+    void anEmptyHistoryKeepsFindExistingPetsInTheHeader() {
+        for (int[] size : SIZES) {
+            BrowserLayout.Plan plan = BrowserLayout.plan(widths(ENGLISH, new String[0], new String[0]), size[0], size[1]);
+            assertNotNull(plan.slot("discover"), size[0] + "x" + size[1]);
+        }
     }
 
     @Test
@@ -82,6 +117,7 @@ class BrowserLayoutTest {
         assertTrue(plan.collapsed());
         assertNotNull(plan.slot("more"));
         assertNull(plan.slot("settings"));
+        assertTrue(plan.moves("settings"));
     }
 
     @Test
@@ -104,10 +140,12 @@ class BrowserLayoutTest {
     }
 
     private static void assertControlsFit(BrowserLayout.Plan plan, int width) {
-        List<HeaderFlow.Slot> slots = plan.flow().slots();
+        List<HeaderFlow.Slot> slots = new ArrayList<>(plan.flow().slots());
+        slots.addAll(plan.titleSlots());
         for (HeaderFlow.Slot slot : slots) {
             assertTrue(slot.x() >= BrowserLayout.MARGIN && slot.x() + slot.width() <= width - BrowserLayout.MARGIN, slot + " leaves the screen");
             assertTrue(slot.y() + 18 <= plan.listTop() - 2, slot + " runs into the list");
+            assertTrue(slot.y() >= BrowserLayout.TOP || plan.titleSlots().contains(slot), slot + " runs into the title row");
             for (HeaderFlow.Slot other : slots) {
                 if (other == slot || other.y() != slot.y()) continue;
                 assertTrue(slot.x() + slot.width() <= other.x() || other.x() + other.width() <= slot.x(), slot + " overlaps " + other);
@@ -130,9 +168,11 @@ class BrowserLayoutTest {
     }
 
     private static BrowserLayout.Widths widths(String[] labels, String[] tabs, String[] species) {
-        return new BrowserLayout.Widths(label(labels[0], 60), new int[]{label(labels[1], 36), label(labels[2], 36), label(labels[3], 36)},
+        return new BrowserLayout.Widths(labels[11].length() * 6, label(labels[12], 80), label(labels[0], 60),
+                new int[]{label(labels[1], 36), label(labels[2], 36), label(labels[3], 36)}, label(labels[9], 60),
                 label(labels[4], 60), label(labels[5], 60), label(labels[6], 40), label(labels[7], 40), label(labels[8], 40),
-                label(labels[9], 40), label(labels[10], 40), Arrays.stream(tabs).mapToInt(tab -> label(tab, 40)).toArray(),
-                Arrays.stream(tabs).mapToInt(tab -> label("< " + tab + " >", 40)).max().orElse(0), speciesWidths(species));
+                label(labels[10], 40), Arrays.stream(tabs).mapToInt(tab -> label(tab, 40)).toArray(),
+                Arrays.stream(tabs).mapToInt(tab -> label("< " + tab + " >", 40)).max().orElse(0), labels[13].length() * 6,
+                speciesWidths(species));
     }
 }

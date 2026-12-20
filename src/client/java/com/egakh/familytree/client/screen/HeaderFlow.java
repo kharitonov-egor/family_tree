@@ -3,13 +3,20 @@ package com.egakh.familytree.client.screen;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Places header controls in rows from left to right. A group stays on one row whenever it fits on one. */
+/**
+ * Places header controls in rows from left to right. A group stays on one row whenever it fits on one. Right-aligned
+ * items take a row's spare room before them when no flexible item claimed it.
+ */
 final class HeaderFlow {
     static final int GAP = 4, GROUP_GAP = 8, ROW = 22;
 
-    record Item(String key, int width, int group, boolean flex, boolean newRow) {
-        static Item fixed(String key, int width, int group) { return new Item(key, width, group, false, false); }
-        static Item flex(String key, int minWidth, int group, boolean newRow) { return new Item(key, minWidth, group, true, newRow); }
+    record Item(String key, int width, int group, boolean flex, boolean newRow, boolean right) {
+        static Item fixed(String key, int width, int group) { return new Item(key, width, group, false, false, false); }
+        static Item row(String key, int width, int group) { return new Item(key, width, group, false, true, false); }
+        static Item right(String key, int width, int group) { return new Item(key, width, group, false, false, true); }
+        static Item flex(String key, int minWidth, int group, boolean newRow) {
+            return new Item(key, minWidth, group, true, newRow, false);
+        }
     }
 
     record Slot(String key, int x, int y, int width) {}
@@ -61,11 +68,13 @@ final class HeaderFlow {
             int width = 0;
             for (int i = 0; i < current.size(); i++) width += gaps.get(r).get(i) + Math.min(available, current.get(i).width());
             int extra = Math.max(0, available - width);
+            boolean flexRow = current.stream().anyMatch(Item::flex);
             int x = left, y = top + r * ROW;
             for (int i = 0; i < current.size(); i++) {
                 Item item = current.get(i);
                 int itemWidth = Math.min(available, item.width());
                 if (item.flex() && extra > 0) { itemWidth += extra; extra = 0; }
+                if (item.right() && !flexRow && extra > 0) { x += extra; extra = 0; }
                 x += gaps.get(r).get(i);
                 slots.add(new Slot(item.key(), x, y, itemWidth));
                 x += itemWidth;

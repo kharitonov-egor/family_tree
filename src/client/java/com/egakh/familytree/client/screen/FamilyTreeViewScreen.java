@@ -1001,7 +1001,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
     private AnimalRecord statsSubject() {
         AnimalRecord selected = records.get(selectedId);
         if (tree == null || !tree.byId.containsKey(selectedId)) return null;
-        return showsStats(selected) || VariantText.has(selected) ? selected : null;
+        return showsStats(selected) || VariantText.shownLabel(selected) != null ? selected : null;
     }
 
     private boolean showsStats(AnimalRecord pet) {
@@ -1014,13 +1014,14 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
     }
 
     private List<Component> variantLines(AnimalRecord pet) {
-        MutableComponent line = VariantText.line(pet);
+        MutableComponent line = VariantText.shownLine(pet);
         if (line == null) return List.of();
         List<Component> lines = new ArrayList<>();
         if (VariantText.rare(pet)) line.append(Component.literal(" " + VariantText.RARE_MARKER + " ")
                 .append(Component.translatable("familytree.variant.rare"))
                 .withStyle(style -> style.withColor(TextColor.fromRgb(VariantText.RARE_COLOR & 0xFFFFFF))));
         lines.add(line);
+        if (!VariantText.has(pet)) return lines;
         Component parents = VariantText.parents(pet, records::get);
         if (parents != null) lines.add(parents);
         Component note = VariantText.note(pet, records::get);
@@ -1030,7 +1031,7 @@ public class FamilyTreeViewScreen extends FamilyTreeScreen {
 
     private List<HorseStatsText.Segment> compactSegments(AnimalRecord pet) {
         List<HorseStatsText.Segment> segments = new ArrayList<>(showsStats(pet) ? HorseStatsText.card(pet, records::get) : List.of());
-        Component label = VariantText.label(pet);
+        Component label = VariantText.shownLabel(pet);
         if (label != null) segments.add(new HorseStatsText.Segment(label.getString()
                 + (VariantText.rare(pet) ? " " + VariantText.RARE_MARKER : ""), Trend.UNKNOWN));
         return segments;

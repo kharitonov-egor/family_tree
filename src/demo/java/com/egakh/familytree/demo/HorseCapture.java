@@ -99,7 +99,7 @@ public final class HorseCapture {
                     throw new AssertionError("A parent's stats did not arrive over the network");
             if (find(snapshot, sandy.getUUID()) == null) throw new AssertionError("The ridden camel is missing");
             runner.capture(client, "horses-browser.png");
-            runner.press(DemoClient.tr("familytree.screen.sort", DemoClient.tr("familytree.screen.sort.name")));
+            pressSort(runner);
         }
         if (step == 100) {
             var field = FamilyTreeBrowserScreen.class.getDeclaredField("filtered");
@@ -280,5 +280,15 @@ public final class HorseCapture {
             }
         }
         throw new IllegalStateException("No entity factory for " + name);
+    }
+
+    private void pressSort(DemoClient runner) throws Exception {
+        try {
+            runner.press(DemoClient.tr("familytree.screen.sort", DemoClient.tr("familytree.screen.sort.name")));
+        } catch (AssertionError movedIntoMore) {
+            var cycle = FamilyTreeBrowserScreen.class.getDeclaredMethod("cycleSort");
+            cycle.setAccessible(true);
+            cycle.invoke(browser);
+        }
     }
 }
