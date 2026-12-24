@@ -1,6 +1,6 @@
 # Download progress
 
-Latest sample, 2026-12-23 UTC. Modrinth has 3,757 cumulative downloads and 19 followers. The 10,000-download target needs 6,243 more downloads.
+Latest sample, 2026-12-24 UTC. Modrinth has 3,919 cumulative downloads and 19 followers. The 10,000-download target needs 6,081 more downloads.
 
 Download change over seven days: 656.
 
