@@ -18,7 +18,7 @@ One jar covers every version below. Each one marked Yes passed the checks under 
 
 | Minecraft | Paper | Spigot |
 | --- | --- | --- |
-| 26.4.1 | Yes, beta build 90 | Not tested |
+| 26.4.1 | Yes, beta build 90 | Yes, build 4680 |
 | 26.4 | Yes, alpha build 70 | Not tested |
 | 26.3 | Yes | Yes |
 | 26.2 | Yes | Not tested |
@@ -31,7 +31,7 @@ One jar covers every version below. Each one marked Yes passed the checks under 
 | 1.21.1 | Yes | Not tested |
 | 1.20.1 | Yes | Yes |
 
-PaperMC still marked Paper 26.4 as an alpha when build 70 passed, on December 15, 2026. Purpur 26.3 and Purpur 26.4 build 2665 passed the same checks, and Purpur calls that 26.4 build experimental. On December 24, 2026, Paper 26.4.1 build 90, a beta, and Purpur 26.4.1 build 2668, experimental, passed them too. Leaf and other Paper forks run Paper's code and API, so they should work like Paper, but weren't tested. Patches between the listed versions, such as 1.21.6 or 26.1.1, use the same API and probably work, but weren't tested. Folia is not supported, and Folia refuses to load the plugin. Servers that load both mods and plugins, such as Arclight and Mohist, should use the mod instead.
+PaperMC still marked Paper 26.4 as an alpha when build 70 passed, on December 15, 2026. Purpur 26.3 and Purpur 26.4 build 2665 passed the same checks, and Purpur calls that 26.4 build experimental. On December 24, 2026, Paper 26.4.1 build 90, a beta, Purpur 26.4.1 build 2668, experimental, and Spigot 26.4.1 build 4680 passed them too. Leaf and other Paper forks run Paper's code and API, so they should work like Paper, but weren't tested. Patches between the listed versions, such as 1.21.6 or 26.1.1, use the same API and probably work, but weren't tested. Folia is not supported, and Folia refuses to load the plugin. Servers that load both mods and plugins, such as Arclight and Mohist, should use the mod instead.
 
 ## Architecture decision
 
@@ -244,7 +244,7 @@ Results on December 15, 2026, on 26.4:
 
 The integrations check ran with PlaceholderAPI 2.12.3, BlueMap 5.31, and LuckPerms 5.5.95. Fabric has no PlaceholderAPI, so nine checks don't apply there. Spigot 26.4 wasn't tested.
 
-On December 24, 2026, the smoke run and the client check passed with the 1.7.1 build on Paper 26.4.1 build 90, a beta, and Purpur 26.4.1 build 2668, experimental. The published 1.7.0 plugin also passed the client check on that Paper build. The two jars differ only in `plugin.yml`'s version. The integrations check wasn't run on 26.4.1, and Spigot 26.4.1 wasn't tested.
+On December 24, 2026, the smoke run and the client check passed with the 1.7.1 build on Paper 26.4.1 build 90, a beta, Purpur 26.4.1 build 2668, experimental, and Spigot 26.4.1 build 4680. On Spigot the client check passed two of three runs. In the first, a tamed wolf stood between the player and a sheep and took the name tag clicks. The published 1.7.0 plugin also passed the client check on that Paper build. The two jars differ only in `plugin.yml`'s version. The integrations check wasn't run on 26.4.1.
 
 ## Publishing
 
