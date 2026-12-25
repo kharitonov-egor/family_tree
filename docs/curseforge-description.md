@@ -60,22 +60,23 @@ Server owners get a commented settings file, `familytree.*` permission nodes for
 - Machine-translated into 14 languages.
 - **Send feedback** on the Getting started and Settings screens sends nothing until you press Send.
 
-## New in 1.7.0
+## New in 1.7
 
 - The tree screen fits the default GUI scale, with a **More...** drawer for tools that don't fit.
 - A shorter browser header, horse coats, and a search box that starts unfocused, so **H** closes the browser.
 - `/familytree help` lists the commands you may run. Getting started and Settings are split into sections.
 - Mount stats you can read against grass and dark coats.
 - Framed trees shift up to 2 blocks to find room, and hang in glow frames.
+- 1.7.1 runs on Minecraft 26.4.1.
 
 ## Versions
 
 | Loader | Minecraft |
 | --- | --- |
-| Fabric or Quilt, with Fabric API | 1.20.1, 1.21.1, 1.21.4 to 1.21.11, 26.1.1 to 26.4 |
-| NeoForge | 1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.2, 26.3 beta, 26.4 beta |
+| Fabric or Quilt, with Fabric API | 1.20.1, 1.21.1, 1.21.4 to 1.21.11, 26.1.1 to 26.4.1 |
+| NeoForge | 1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.2, 26.3 beta, 26.4 and 26.4.1 beta |
 | Forge | 1.20.1 |
-| Paper, Purpur, or Spigot plugin | 11 tested versions from 1.20.1 to 26.4 |
+| Paper, Purpur, or Spigot plugin | 12 tested versions from 1.20.1 to 26.4.1 |
 
 Quilt can't load the 26.4 file yet. The [plugin guide](https://github.com/kharitonov-egor/family_tree/blob/main/docs/plugin.md#supported-servers) lists which server versions passed its checks.
 
@@ -85,4 +86,4 @@ Use the same Family Tree version on the server and on modded clients.
 
 AI coding assistants, mainly Claude, wrote most of Family Tree's code, directed by the author. Releases pass automated tests on every supported Minecraft version, and checks in real clients and on real servers, before they go out.
 
-[Commands](https://github.com/kharitonov-egor/family_tree/blob/main/docs/commands.md) · [Release notes](https://github.com/kharitonov-egor/family_tree/releases/tag/v1.7.0) · [Report a bug](https://github.com/kharitonov-egor/family_tree/issues) · [Source](https://github.com/kharitonov-egor/family_tree) · MIT licensed
+[Commands](https://github.com/kharitonov-egor/family_tree/blob/main/docs/commands.md) · [Release notes](https://github.com/kharitonov-egor/family_tree/releases/tag/v1.7.1) · [Report a bug](https://github.com/kharitonov-egor/family_tree/issues) · [Source](https://github.com/kharitonov-egor/family_tree) · MIT licensed

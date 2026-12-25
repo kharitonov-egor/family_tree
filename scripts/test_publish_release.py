@@ -15,6 +15,7 @@ import urllib.error
 import publish_common
 import publish_hangar
 import publish_release
+import release_manifest
 
 MODRINTH = 'https://api.modrinth.com/v2/'
 CURSEFORGE = 'https://minecraft.curseforge.com/api/'
@@ -373,6 +374,13 @@ class ModrinthVersions(PublisherTest):
         self.web.modrinth([modrinth_version(self.files[0], ['fabric', 'quilt'])])
         self.assertIn('--quilt', self.refused('--publish', '--targets', 'modrinth'))
         self.assertEqual(self.web.uploads(), [])
+
+
+class GameVersionRanges(unittest.TestCase):
+    def test_a_later_patch_follows_its_target_and_a_preview_stays_exact(self):
+        self.assertEqual(release_manifest.runs_on('fabric', '26.4'), ['26.4', '26.4.1'])
+        self.assertEqual(release_manifest.runs_on('fabric', '1.21.8'), ['1.21.6', '1.21.7', '1.21.8'])
+        self.assertEqual(release_manifest.runs_on('fabric', '26.4-rc-1'), ['26.4-rc-1'])
 
 
 class Quilt(unittest.TestCase):

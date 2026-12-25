@@ -23,6 +23,8 @@ def integrationVersions = [
         '26.4'   : [jade: '26.4.2+neoforge', journeymap: '26.4-6.0.12+neoforge', xaero: 'neoforge-26.4-26.6.6'],
 ][mcVersion]
 if (integrationVersions == null) throw new GradleException("No integration versions mapped for Minecraft ${mcVersion}")
+// The 26.4 jar also declares 26.4.1. ALSO_RUNS_ON in release_manifest.py must match.
+def minecraftRange = ['26.4': '26.4,26.4.1'][mcVersion] ?: mcVersion
 version = "${sharedProperties.mod_version}+${mcVersion}-neoforge"
 layout.buildDirectory = file("build/${mcVersion}")
 group = sharedProperties.maven_group
@@ -118,8 +120,9 @@ compileJava.dependsOn 'prepareSharedSources'
 sourcesJar.dependsOn 'prepareSharedSources'
 processResources {
     inputs.property 'version', project.version
+    inputs.property 'minecraftRange', minecraftRange
     filesMatching('META-INF/neoforge.mods.toml') {
-        expand version: project.version, minecraft: mcVersion,
+        expand version: project.version, minecraft: minecraftRange,
                 neoforge: neoVersions[mcVersion],
                 logoProperty: mcVersion.startsWith('1.') ? 'logoFile' : 'iconFile',
                 neoUpper: ['1.21.1': '21.2', '1.21.4': '21.5', '1.21.5': '21.6', '1.21.8': '21.9', '1.21.10': '21.11',
