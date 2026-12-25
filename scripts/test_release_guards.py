@@ -6,7 +6,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
+import check_mc_release
 import publish_curseforge
 import release_manifest
 
@@ -30,6 +32,22 @@ def release_folder(root, commit):
 
 def snapshot(folder):
     return {path.name: path.read_bytes() for path in sorted(folder.iterdir())}
+
+
+class ReleaseIssue(unittest.TestCase):
+    def test_only_a_supported_release_without_files_or_an_issue_gets_one(self):
+        report = {'minecraft': '26.4.1', 'released': True, 'fabric_api': ['0.170.1+26.4.1']}
+        title = 'Support Minecraft 26.4.1'
+        for changes, files, titles, opens in (
+                ({}, [], set(), True),
+                ({}, ['1.7.1+26.4.1'], set(), False),
+                ({}, [], {title}, False),
+                ({'fabric_api': []}, [], set(), False),
+                ({'released': False}, [], set(), False)):
+            with self.subTest(changes=changes, files=files, titles=titles), \
+                    mock.patch.object(check_mc_release, 'modrinth_versions', return_value=files):
+                reason = check_mc_release.reason_to_skip(report | changes, title, titles)
+                self.assertEqual(reason is None, opens, reason)
 
 
 class ReleaseManifestGuard(unittest.TestCase):
