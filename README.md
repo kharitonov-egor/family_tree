@@ -42,10 +42,10 @@ Choose the file that matches both your Minecraft version and mod loader.
 | 26.2 | NeoForge 26.2.0.88 or newer within 26.2 | 25 or newer | None |
 | 26.3 | Fabric | 25 or newer | Fabric API for 26.3 |
 | 26.3 | NeoForge 26.3.0.37-beta or newer within 26.3 | 25 or newer | Built on a beta loader |
-| 26.4 | Fabric | 25 or newer | Fabric API for 26.4 |
-| 26.4 | NeoForge 26.4.0.34-beta or newer within 26.4 | 25 or newer | Beta loader |
+| 26.4, 26.4.1 | Fabric, one file for both | 25 or newer | Fabric API for your version |
+| 26.4, 26.4.1 | NeoForge 26.4.0.34-beta or newer within 26.4, one file for both | 25 or newer | Beta loader |
 
-The Fabric file for 26.4 needs Fabric Loader 0.20.1 or newer.
+The Fabric file for 26.4 and 26.4.1 needs Fabric Loader 0.20.1 or newer.
 
 Put the matching jar in `mods/`. Fabric builds use Fabric Loader 0.19.3 for testing. They also run on Quilt Loader 0.30.1 or newer with Fabric API, except the 26.4 file. Quilt Loader 0.30.2 reports itself as Fabric Loader 0.19.5, and Fabric API for 26.4 needs 0.20. NeoForge and Forge builds do not need Fabric API.
 
@@ -208,11 +208,13 @@ These mods are optional. Family Tree doesn't bundle them and starts without them
 
 | Mod | What Family Tree adds | Tested with |
 | --- | --- | --- |
-| [Jade](https://modrinth.com/mod/jade) | Looking at a tracked animal shows its Family Tree name, parents, generation, and horse stats beside its parents' | Jade 26.4.2 on Fabric 26.4 and NeoForge 26.4, 26.3.5 on Fabric 26.3, 19.3.2 on Fabric 1.21.8, 15.10.6 on NeoForge 1.21.1, 17.3.0 on NeoForge 1.21.4, 11.13.3 on Forge 1.20.1 |
-| [WTHIT](https://modrinth.com/mod/wthit) | The same tooltip lines | WTHIT 22.1.0 on Fabric 26.4, 18.2.2 on Fabric 1.21.11, 12.10.2 on NeoForge 1.21.1 |
-| [JourneyMap](https://modrinth.com/mod/journeymap) | **Waypoint** in the tree screen adds a waypoint at the pet | JourneyMap 6.0.12 on Fabric 26.4 and NeoForge 26.4, 6.0.10 on Fabric 26.3, 6.0.0-beta.52 on Fabric 1.21.8, 6.0.9 on NeoForge 1.21.1, 6.0.0-beta.47 on NeoForge 1.21.4, 6.0.7 on Forge 1.20.1 |
-| [Xaero's Minimap](https://modrinth.com/mod/xaeros-minimap) | **Waypoint** shares the pet's position in chat. Xaero's **Add** link opens its waypoint form, filled in with the pet's name and position | Xaero's Minimap 26.6.6 on NeoForge 26.4, 26.6.4 on Fabric 26.4, 26.6.2 on Fabric 26.3, 26.6.0 on Fabric 1.21.8, NeoForge 1.21.1, and Forge 1.20.1, 26.5.0 on NeoForge 1.21.4 |
-| [Mod Menu](https://modrinth.com/mod/modmenu) | Its Configure button opens Family Tree's settings | Mod Menu 22.0.0-rc.1 on Fabric 26.4, 21.0.0 on Fabric 26.3, 17.0.1 on Fabric 1.21.11, 15.0.2 on Fabric 1.21.8 |
+| [Jade](https://modrinth.com/mod/jade) | Looking at a tracked animal shows its Family Tree name, parents, generation, and horse stats beside its parents' | Jade 26.4.3 on Fabric 26.4.1 and NeoForge 26.4.1, 26.4.2 on Fabric 26.4 and NeoForge 26.4, 26.3.5 on Fabric 26.3, 19.3.2 on Fabric 1.21.8, 15.10.6 on NeoForge 1.21.1, 17.3.0 on NeoForge 1.21.4, 11.13.3 on Forge 1.20.1 |
+| [WTHIT](https://modrinth.com/mod/wthit) | The same tooltip lines | WTHIT 22.1.0 on Fabric 26.4 and 26.4.1, 18.2.2 on Fabric 1.21.11, 12.10.2 on NeoForge 1.21.1 |
+| [JourneyMap](https://modrinth.com/mod/journeymap) | **Waypoint** in the tree screen adds a waypoint at the pet | JourneyMap 6.0.12 on Fabric and NeoForge 26.4 and 26.4.1, 6.0.10 on Fabric 26.3, 6.0.0-beta.52 on Fabric 1.21.8, 6.0.9 on NeoForge 1.21.1, 6.0.0-beta.47 on NeoForge 1.21.4, 6.0.7 on Forge 1.20.1 |
+| [Xaero's Minimap](https://modrinth.com/mod/xaeros-minimap) | **Waypoint** shares the pet's position in chat. Xaero's **Add** link opens its waypoint form, filled in with the pet's name and position | Xaero's Minimap 26.6.6 on NeoForge 26.4 and 26.4.1.3-beta, 26.6.4 on Fabric 26.4 and 26.4.1, 26.6.2 on Fabric 26.3, 26.6.0 on Fabric 1.21.8, NeoForge 1.21.1, and Forge 1.20.1, 26.5.0 on NeoForge 1.21.4 |
+| [Mod Menu](https://modrinth.com/mod/modmenu) | Its Configure button opens Family Tree's settings | Mod Menu 22.0.0-rc.3 on Fabric 26.4.1, 22.0.0-rc.1 on Fabric 26.4, 21.0.0 on Fabric 26.3, 17.0.1 on Fabric 1.21.11, 15.0.2 on Fabric 1.21.8 |
+
+On NeoForge 26.4.1.4-beta and newer, Xaero's Minimap 26.6.6 crashes the game when a player joins, with or without Family Tree. NeoForge 26.4.1.3-beta works.
 
 NeoForge's and Forge's mod list Config button opens the same settings. Family Tree compiles against Jade, WTHIT, Mod Menu, and the JourneyMap API for most targets where those mods exist. WTHIT has no build for NeoForge 26.4, and Family Tree's 26.3 files don't support it. JourneyMap's builds for 1.21.4 to 1.21.10 and 26.1.1 are 6.0.0 betas with an older API, which Family Tree also supports.
 
@@ -250,7 +252,7 @@ Owners and server operators can locate or edit their pets. Linking two parents r
 
 ## Paper and Spigot servers
 
-Servers that run Paper, Spigot, or Purpur can use the Family Tree plugin instead of the mod. It is one jar, tested on eleven Minecraft versions from 1.20.1 to 26.4, and players install nothing. [Family Tree for Paper and Spigot](docs/plugin.md) covers installing it, the tested versions, and how it differs from the mod.
+Servers that run Paper, Spigot, or Purpur can use the Family Tree plugin instead of the mod. It is one jar, tested on twelve Minecraft versions from 1.20.1 to 26.4.1, and players install nothing. [Family Tree for Paper and Spigot](docs/plugin.md) covers installing it, the tested versions, and how it differs from the mod.
 
 - It records the same animals, with the same `/familytree` commands, chest menus, permission nodes, settings, and 15 languages.
 - It keeps history in the mod's `familytree.dat`, so a world keeps its families when it moves between the mod and the plugin.
@@ -266,7 +268,7 @@ Existing Family Tree history and custom names remain. 1.4.0 adds no saved fields
 
 `/familytree prune` now removes nothing until you repeat it with `confirm`. If you go back to 1.3.0, it keeps every record, but it rewrites `config/familytree-server.properties` without the 1.4.0 settings and ignores permission nodes. Don't go back while Family Tree reports an unreadable history, because 1.3.0 would save an empty history over it. Minecraft world version restrictions still apply, so each build is for worlds of its own Minecraft version, not for downgrading a newer world.
 
-[Latest release notes](docs/releases/1.7.0.md) | [1.6.0 release notes](docs/releases/1.6.0.md) | [1.5.0 release notes](docs/releases/1.5.0.md) | [1.4.1 release notes](docs/releases/1.4.1.md) | [1.4.0 release notes](docs/releases/1.4.0.md) | [1.3.0 release notes](docs/releases/1.3.0.md) | [1.2.0 release notes](docs/releases/1.2.0.md) | [1.1.0 release notes](docs/releases/1.1.0.md) | [1.0.0 release notes](docs/releases/1.0.0.md)
+[Latest release notes](docs/releases/1.7.1.md) | [1.7.0 release notes](docs/releases/1.7.0.md) | [1.6.0 release notes](docs/releases/1.6.0.md) | [1.5.0 release notes](docs/releases/1.5.0.md) | [1.4.1 release notes](docs/releases/1.4.1.md) | [1.4.0 release notes](docs/releases/1.4.0.md) | [1.3.0 release notes](docs/releases/1.3.0.md) | [1.2.0 release notes](docs/releases/1.2.0.md) | [1.1.0 release notes](docs/releases/1.1.0.md) | [1.0.0 release notes](docs/releases/1.0.0.md)
 
 ## Build and test
 
@@ -293,6 +295,6 @@ See [runtime validation](docs/testing.md) for the separate server smoke tests an
 
 Version 1.4.0 adds the breeding planner, the relatives key, the Paper, Purpur, and Spigot plugin, permission nodes, and commented server settings that reload without a restart. It also builds Fabric for the 26.4 snapshot for testing. It preserves existing history, keeps unreadable records in the save, and stops saving instead of overwriting a history file it can't read. Operator pruning asks for confirmation and writes a backup before deleting records.
 
-[Release notes](docs/releases/1.7.0.md), [runtime checks](docs/testing.md), and [public download counts](docs/metrics/README.md) describe the release and progress toward 10,000 Modrinth downloads. Run `python scripts/download_counts.py` to update the public counters. The daily GitHub workflow does the same. Repeat downloads and upgrades count toward platform totals.
+[Release notes](docs/releases/1.7.1.md), [runtime checks](docs/testing.md), and [public download counts](docs/metrics/README.md) describe the release and progress toward 10,000 Modrinth downloads. Run `python scripts/download_counts.py` to update the public counters. The daily GitHub workflow does the same. Repeat downloads and upgrades count toward platform totals.
 
 Build all targets with JDK 25, JDK 21, and JDK 17 installed using `./gradlew buildAll --no-parallel`. Commit the tested source, then run `python scripts/release_manifest.py` to verify jar metadata, Java targets, license, icon, and hashes. Publish the copies under `build/releases/<version>/`.

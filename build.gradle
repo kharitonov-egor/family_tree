@@ -52,16 +52,19 @@ def fabricApiVersions = [
         '26.2'  : '0.154.1+26.2',
         '26.3'  : '0.161.0+26.3',
         '26.4'  : '0.169.2+26.4',
+        // Only -Pminecraft_26_4=26.4.1 uses this one, to run the 26.4 target's checks on 26.4.1.
+        '26.4.1': '0.170.1+26.4.1',
 ]
-def fabricApiVersion = fabricApiVersions[target]
+def fabricApiVersion = fabricApiVersions[mcVersion] ?: fabricApiVersions[target]
 if (fabricApiVersion == null) {
     throw new GradleException("No Fabric API version mapped for Minecraft ${mcVersion} — add it to build.gradle")
 }
-// The 1.21.8 and 1.21.10 jars also declare earlier patches they ran on. ALSO_RUNS_ON in release_manifest.py must match.
-def minecraftRanges = ['1.21.8': '>=1.21.6 <=1.21.8', '1.21.10': '>=1.21.9 <=1.21.10']
+// These jars also declare other patches they ran on. ALSO_RUNS_ON in release_manifest.py must match. The keys are game
+// versions, so a 26.4 preview stays exact.
+def minecraftRanges = ['1.21.8': '>=1.21.6 <=1.21.8', '1.21.10': '>=1.21.9 <=1.21.10', '26.4': '>=26.4 <=26.4.1']
 // Fabric Loader reads 26.1-snapshot-1 as 26.1-alpha.1 and 26.1-pre-1 as 26.1-pre.1.
 def fabricGameVersion = mcVersion.replaceFirst(/-snapshot-(\d+)$/, '-alpha.$1').replaceFirst(/-(pre|rc)-(\d+)$/, '-$1.$2')
-def minecraftDep = minecraftRanges[target] ?: "=${fabricGameVersion}"
+def minecraftDep = minecraftRanges[mcVersion] ?: "=${fabricGameVersion}"
 // Fabric API for 26.4 requires Loader 0.20.0. Other targets keep the tested minimum from gradle.properties.
 def loaderVersion = ['26.4': '0.20.1'][target] ?: project.loader_version
 // A mod under test can need a newer Fabric API or Loader than the release declares. Demo runs take -PdemoLoader and

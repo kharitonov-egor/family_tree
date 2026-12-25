@@ -126,6 +126,13 @@ public final class HorseCapture {
         if (step == 205) server.execute(() -> {
             var entity = server.overworld().getEntity(foal);
             if (entity == null) throw new AssertionError("The foal is gone before the appraisal check");
+            // The nearest mount gets the line, so a parent that wanders in front of the foal would hide its stats.
+            int x = -5;
+            for (var other : List.of(comet, dusk, sandy)) {
+                other.setNoAi(true);
+                other.teleportTo(x, 101, -3);
+                x += 5;
+            }
             server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), String.format(java.util.Locale.ROOT,
                     "tp @a %.2f 101 %.2f", entity.getX(), Math.max(1.5, entity.getZ() - 3)));
         });

@@ -18,8 +18,9 @@ NEOFORGE = {'1.21.1': '21.1.252', '1.21.4': '21.4.161', '1.21.5': '21.5.101', '1
             '1.21.10': '21.10.64', '1.21.11': '21.11.48', '26.2': '26.2.0.88', '26.3': '26.3.0.37-beta',
             '26.4': '26.4.0.34-beta'}
 FORGE = {'1.20.1': '47.1.0'}
-# Earlier patches the Fabric 1.21.8 and 1.21.10 jars ran on. build.gradle declares the same ranges.
-ALSO_RUNS_ON = {'1.21.8': ['1.21.6', '1.21.7'], '1.21.10': ['1.21.9']}
+# Other patches these jars ran on. Each loader's build.gradle declares the same ranges.
+ALSO_RUNS_ON = {'fabric': {'1.21.8': ['1.21.6', '1.21.7'], '1.21.10': ['1.21.9'], '26.4': ['26.4.1']},
+                'neoforge': {'26.4': ['26.4.1']}}
 # Fabric targets Quilt can't load, so --quilt leaves their files alone. Quilt Loader 0.30.2 and 0.31.0-beta.6 report
 # themselves as Fabric Loader 0.19.5, and Fabric API for 26.4 needs 0.20. Remove a target once a Quilt server starts
 # with its jar.
@@ -28,7 +29,7 @@ NO_QUILT = ['26.4']
 # stays out of releases unless --snapshots asks for it. Snapshots then publish as alpha, the others as beta.
 GAME_VERSION_PROPERTIES = {'26.4': 'minecraft_26_4'}
 # The one plugin jar runs on these servers. List a version only after docs/plugin.md's checks pass on it.
-PLUGIN_GAME_VERSIONS = ['1.20.1', '1.21.1', '1.21.4', '1.21.5', '1.21.8', '1.21.10', '1.21.11', '26.1.2', '26.2', '26.3', '26.4']
+PLUGIN_GAME_VERSIONS = ['1.20.1', '1.21.1', '1.21.4', '1.21.5', '1.21.8', '1.21.10', '1.21.11', '26.1.2', '26.2', '26.3', '26.4', '26.4.1']
 # CraftBukkit without Spigot lacks the chat API the plugin uses, so the bukkit loader is not listed.
 PLUGIN_LOADERS = ['paper', 'spigot', 'purpur']
 PLUGIN_LANGUAGES = ['en_us', 'zh_cn', 'zh_tw', 'ru_ru', 'uk_ua', 'es_mx', 'es_es', 'pt_br', 'de_de', 'fr_fr',
@@ -50,6 +51,12 @@ def game_version(loader, target, properties):
     if loader == 'fabric' and target in GAME_VERSION_PROPERTIES:
         return properties[GAME_VERSION_PROPERTIES[target]]
     return target
+
+
+def runs_on(loader, mc):
+    """Every game version a jar declares, oldest first."""
+    versions = [mc, *ALSO_RUNS_ON.get(loader, {}).get(mc, [])]
+    return sorted(versions, key=lambda version: [int(part) for part in version.split('-')[0].split('.')])
 
 
 def release_type(loader, mc):
@@ -90,11 +97,11 @@ def main():
                 assert not example_files(names), f'{path}: example data packs'
                 assert not any(name.startswith('journeymap/') for name in names), f'{path}: JourneyMap API stubs'
                 assert jar.read('LICENSE_familytree') == (ROOT / 'LICENSE').read_bytes()
-                game_versions = (ALSO_RUNS_ON.get(mc, []) if loader == 'fabric' else []) + [mc]
+                game_versions = runs_on(loader, mc)
                 if loader == 'fabric':
                     metadata = json.loads(jar.read('fabric.mod.json'))
                     assert metadata['version'] == release_version
-                    predicate = '=' + fabric_game_version(mc) if len(game_versions) == 1 else f'>={game_versions[0]} <={mc}'
+                    predicate = '=' + fabric_game_version(mc) if len(game_versions) == 1 else f'>={game_versions[0]} <={game_versions[-1]}'
                     assert metadata['depends']['minecraft'] == predicate
                     dependencies = [{'project_id': 'P7dR8mSH', 'dependency_type': 'required'}]
                     minimum_loader = metadata['depends']['fabricloader']
@@ -102,7 +109,8 @@ def main():
                     metadata = tomllib.loads(jar.read('META-INF/neoforge.mods.toml').decode())
                     assert metadata['mods'][0]['version'] == release_version
                     assert metadata['mods'][0].get('logoFile', metadata['mods'][0].get('iconFile')) == 'assets/familytree/icon.png'
-                    assert any(item['modId'] == 'minecraft' and item['versionRange'] == '[' + mc + ']'
+                    version_range = '[' + ','.join(dict.fromkeys([game_versions[0], game_versions[-1]])) + ']'
+                    assert any(item['modId'] == 'minecraft' and item['versionRange'] == version_range
                                for item in metadata['dependencies']['familytree'])
                     dependencies = []
                     minimum_loader = NEOFORGE[mc]

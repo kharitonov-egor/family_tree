@@ -37,7 +37,7 @@ Family Tree checks these nodes through fabric-permissions-api on Fabric and thro
 | `familytree.reload` | operators | `/familytree reload` |
 | `familytree.settings` | operators | `/familytree settings` |
 
-A player who owns a pet needs only the action's node to act on it. Acting on someone else's pet needs the action's node and `familytree.others.manage`. Browsing never grants editing or coordinates. A player whose nodes deny a subcommand still sees it in tab completion, and running it names the missing node. Denying `familytree.use` goes further and removes `/familytree` from the player's commands. NeoForge 26.4 can't do that: Minecraft 26.4 stopped telling a command's requirement which player is asking, and NeoForge has no replacement yet. There a denied player still sees `/familytree` in tab completion and `/help`, and running it names the node. `/familytree reload` resends the command list to everyone online. The command list that `/familytree` and `/familytree help` print shows only the subcommands the player may run.
+A player who owns a pet needs only the action's node to act on it. Acting on someone else's pet needs the action's node and `familytree.others.manage`. Browsing never grants editing or coordinates. A player whose nodes deny a subcommand still sees it in tab completion, and running it names the missing node. Denying `familytree.use` goes further and removes `/familytree` from the player's commands. NeoForge 26.4 can't do that: Minecraft 26.4 stopped telling a command's requirement which player is asking, and NeoForge had no replacement until 26.4.1.4-beta, which Family Tree doesn't use yet. On NeoForge 26.4 and 26.4.1 a denied player still sees `/familytree` in tab completion and `/help`, and running it names the node. `/familytree reload` resends the command list to everyone online. The command list that `/familytree` and `/familytree help` print shows only the subcommands the player may run.
 
 With LuckPerms, for example:
 
@@ -186,6 +186,7 @@ Alice, an operator with the client mod, and Bob, on an unmodded client, look at 
 | NeoForge 1.21.11, 21.11.48 | NeoForge with Family Tree, vanilla 1.21.11 | LuckPerms 5.5.21, spark 1.10.170 | Passed |
 | NeoForge 26.3, 26.3.0.100 | NeoForge with Family Tree, vanilla 26.3 | LuckPerms 5.5.87 | Passed the node grant and deny checks |
 | NeoForge 26.4, 26.4.0.34-beta | NeoForge with Family Tree, vanilla 26.4, one after the other | LuckPerms 5.5.95 | Passed the node grant and deny checks |
+| NeoForge 26.4.1, 26.4.1.5-beta | vanilla 26.4.1 | LuckPerms 5.5.98 | Passed the node grant and deny checks |
 | Forge 1.20.1, 47.4.28, Java 17 | Forge with Family Tree, vanilla 1.20.1 | LuckPerms 5.4.102, spark 1.10.53, Canary 0.3.3, FerriteCore 6.0.1, ModernFix 5.27.91, Chunky 1.3.146, ServerCore 1.5.2, No Chat Reports 2.2.3, Clumps 12.0.0.4 | Passed |
 
 Every full run on Fabric 1.21.11, NeoForge 1.21.1, and Forge 1.20.1 checked:

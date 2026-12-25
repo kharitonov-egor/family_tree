@@ -18,6 +18,7 @@ One jar covers every version below. Each one marked Yes passed the checks under 
 
 | Minecraft | Paper | Spigot |
 | --- | --- | --- |
+| 26.4.1 | Yes, beta build 90 | Yes, build 4680 |
 | 26.4 | Yes, alpha build 70 | Not tested |
 | 26.3 | Yes | Yes |
 | 26.2 | Yes | Not tested |
@@ -30,7 +31,7 @@ One jar covers every version below. Each one marked Yes passed the checks under 
 | 1.21.1 | Yes | Not tested |
 | 1.20.1 | Yes | Yes |
 
-PaperMC still marked Paper 26.4 as an alpha when build 70 passed, on December 15, 2026. Purpur 26.3 and Purpur 26.4 build 2665 passed the same checks, and Purpur calls that 26.4 build experimental. Leaf and other Paper forks run Paper's code and API, so they should work like Paper, but weren't tested. Patches between the listed versions, such as 1.21.6 or 26.1.1, use the same API and probably work, but weren't tested. Folia is not supported, and Folia refuses to load the plugin. Servers that load both mods and plugins, such as Arclight and Mohist, should use the mod instead.
+PaperMC still marked Paper 26.4 as an alpha when build 70 passed, on December 15, 2026. Purpur 26.3 and Purpur 26.4 build 2665 passed the same checks, and Purpur calls that 26.4 build experimental. On December 24, 2026, Paper 26.4.1 build 90, a beta, Purpur 26.4.1 build 2668, experimental, and Spigot 26.4.1 build 4680 passed them too. Leaf and other Paper forks run Paper's code and API, so they should work like Paper, but weren't tested. Patches between the listed versions, such as 1.21.6 or 26.1.1, use the same API and probably work, but weren't tested. Folia is not supported, and Folia refuses to load the plugin. Servers that load both mods and plugins, such as Arclight and Mohist, should use the mod instead.
 
 ## Architecture decision
 
@@ -65,7 +66,7 @@ bStats' global Bukkit charts on October 31, 2026 counted about 187,000 servers:
 
 ### Options
 
-**Bukkit API only.** One jar covers Spigot, Paper, Purpur, and Leaf, about 90% of the servers above, across 1.20.1 to 26.4. New Minecraft versions usually keep working without a rebuild. The cost is reuse: the mod's event hooks, menus, and text are written against Minecraft classes, so the plugin needs its own versions of them.
+**Bukkit API only.** One jar covers Spigot, Paper, Purpur, and Leaf, about 90% of the servers above, across 1.20.1 to 26.4.1. New Minecraft versions usually keep working without a rebuild. The cost is reuse: the mod's event hooks, menus, and text are written against Minecraft classes, so the plugin needs its own versions of them.
 
 **Paper with paperweight-userdev.** The plugin would compile the Stonecutter-generated shared source against Mojang-mapped Paper internals for each Minecraft version, and reuse the save code, menus, commands, and packet handlers. Each version would need its own Paper dev bundle, which downloads and remaps a server jar before the first build. That means at least nine extra builds and one jar per Minecraft version, and a jar built against Paper's internals doesn't load on Spigot. The mixins that record breeding, taming, and name tags don't apply on Paper either, so those would become Bukkit event listeners anyway. CraftBukkit also patches the container and command layers the shared menus and commands depend on.
 
@@ -242,6 +243,8 @@ Results on December 15, 2026, on 26.4:
 | Fabric 26.4 with the mod | `runSmoke` covers it | Pass | Pass, 43 checks |
 
 The integrations check ran with PlaceholderAPI 2.12.3, BlueMap 5.31, and LuckPerms 5.5.95. Fabric has no PlaceholderAPI, so nine checks don't apply there. Spigot 26.4 wasn't tested.
+
+On December 24, 2026, the smoke run and the client check passed with the 1.7.1 build on Paper 26.4.1 build 90, a beta, Purpur 26.4.1 build 2668, experimental, and Spigot 26.4.1 build 4680. On Spigot the client check passed two of three runs. In the first, a tamed wolf stood between the player and a sheep and took the name tag clicks. The published 1.7.0 plugin also passed the client check on that Paper build. The two jars differ only in `plugin.yml`'s version. On December 25, 2026, the integrations check passed on that Paper build with PlaceholderAPI 2.12.3, BlueMap 5.31, and LuckPerms 5.5.98.
 
 ## Publishing
 

@@ -15,6 +15,8 @@ jobs:
   build:
     name: ${{ matrix.minecraft }} (${{ join(matrix.loaders, ', ') }})
     runs-on: ubuntu-latest
+    env:
+      TARGET: ${{ matrix.target || matrix.minecraft }}
     strategy:
       fail-fast: false
       matrix:
@@ -31,6 +33,8 @@ jobs:
           - {minecraft: '26.2', loaders: [fabric, neoforge]}
           - {minecraft: '26.3', loaders: [fabric, neoforge]}
           - {minecraft: '26.4', loaders: [fabric, neoforge]}
+          # The 26.4 jars also run on 26.4.1, so this compiles and tests their source there. Releases use the jars above.
+          - {minecraft: '26.4.1', target: '26.4', loaders: [fabric, neoforge], flags: '-Pminecraft_26_4=26.4.1 -PneoForgeVersion=26.4.1.5-beta'}
           - {minecraft: 'paper', loaders: [plugin]}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -72,17 +76,17 @@ jobs:
           cp .github/gradle/gradle.properties ~/.gradle/
           cp .github/gradle/settings.xml ~/.m2/
           # An exact cache match already holds every dependency, so the build needs no network.
-          echo "GRADLE_FLAGS=--console=plain --no-parallel ${{ steps.cache.outputs.cache-hit == 'true' && '--offline' || '' }}" >> "$GITHUB_ENV"
+          echo "GRADLE_FLAGS=--console=plain --no-parallel ${{ steps.cache.outputs.cache-hit == 'true' && '--offline' || '' }} ${{ matrix.flags }}" >> "$GITHUB_ENV"
       # Also generates the sources the NeoForge and Forge builds compile. --continue generates them even if Fabric fails.
       - name: Fabric
         if: contains(matrix.loaders, 'fabric')
-        run: ./gradlew :${{ matrix.minecraft }}:build --continue $GRADLE_FLAGS
+        run: ./gradlew :$TARGET:build --continue $GRADLE_FLAGS
       - name: NeoForge
         if: ${{ !cancelled() && contains(matrix.loaders, 'neoforge') }}
-        run: ./gradlew -p neoforge build -Pminecraft=${{ matrix.minecraft }} -PsharedSourcesReady $GRADLE_FLAGS
+        run: ./gradlew -p neoforge build -Pminecraft=$TARGET -PsharedSourcesReady $GRADLE_FLAGS
       - name: Forge
         if: ${{ !cancelled() && contains(matrix.loaders, 'forge') }}
-        run: ./gradlew -p forge build -Pminecraft=${{ matrix.minecraft }} -PsharedSourcesReady $GRADLE_FLAGS
+        run: ./gradlew -p forge build -Pminecraft=$TARGET -PsharedSourcesReady $GRADLE_FLAGS
       - name: Plugin
         if: contains(matrix.loaders, 'plugin')
         run: ./gradlew -p paper build $GRADLE_FLAGS
@@ -90,7 +94,7 @@ jobs:
         if: steps.cache.outputs.cache-hit != 'true'
         run: ./gradlew --stop
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always()
+        if: ${{ always() && !matrix.target }}
         with:
           name: familytree-${{ matrix.minecraft }}
           path: |

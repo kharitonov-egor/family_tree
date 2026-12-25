@@ -5,14 +5,17 @@ import com.egakh.familytree.permissions.FamilyTreePermission;
 import com.egakh.familytree.permissions.ServerPetAccess;
 import com.egakh.familytree.platform.PermissionBackend;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import net.neoforged.neoforge.server.permission.PermissionAPI;
 import net.neoforged.neoforge.server.permission.events.PermissionGatherEvent;
 import net.neoforged.neoforge.server.permission.handler.DefaultPermissionHandler;
 import net.neoforged.neoforge.server.permission.nodes.PermissionNode;
 import net.neoforged.neoforge.server.permission.nodes.PermissionTypes;
 
+import java.lang.reflect.Proxy;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Set;
@@ -30,7 +33,32 @@ public final class NeoForgePermissions implements PermissionBackend {
     public NeoForgePermissions() {
         for (FamilyTreePermission permission : FamilyTreePermission.values())
             nodes.put(permission, new PermissionNode<>(FamilyTreeMod.MOD_ID, permission.path(), PermissionTypes.BOOLEAN,
-                    (player, id, context) -> player != null && ServerPetAccess.fallback(player, permission)));
+                    defaultResolver(permission)));
+    }
+
+    /**
+     * NeoForge 26.4.1.4-beta changed the first parameter of {@code resolve} from ServerPlayer to PermissionSetSupplier,
+     * which wraps the player. A lambda implements only the signature it was compiled against, and the 26.4 jar runs on
+     * both. The second parameter is the player's UUID in either.
+     */
+    @SuppressWarnings("unchecked")
+    private static PermissionNode.PermissionResolver<Boolean> defaultResolver(FamilyTreePermission permission) {
+        return (PermissionNode.PermissionResolver<Boolean>) Proxy.newProxyInstance(
+                NeoForgePermissions.class.getClassLoader(), new Class<?>[]{PermissionNode.PermissionResolver.class},
+                (proxy, method, arguments) -> switch (method.getName()) {
+                    case "resolve" -> {
+                        ServerPlayer player = arguments[0] instanceof ServerPlayer direct ? direct : online((UUID) arguments[1]);
+                        yield player != null && ServerPetAccess.fallback(player, permission);
+                    }
+                    case "equals" -> proxy == arguments[0];
+                    case "hashCode" -> System.identityHashCode(proxy);
+                    default -> "Family Tree default for " + permission.node();
+                });
+    }
+
+    private static ServerPlayer online(UUID id) {
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        return id == null || server == null ? null : server.getPlayerList().getPlayer(id);
     }
 
     public void register(PermissionGatherEvent.Nodes event) {
