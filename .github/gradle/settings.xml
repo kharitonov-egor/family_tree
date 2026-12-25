@@ -1,0 +1,10 @@
+<!-- Google's copy of Maven Central. Central answers GitHub's shared runner addresses with 429. -->
+<settings>
+  <mirrors>
+    <mirror>
+      <id>google-maven-central</id>
+      <mirrorOf>central</mirrorOf>
+      <url>https://maven-central.storage-download.googleapis.com/maven2/</url>
+    </mirror>
+  </mirrors>
+</settings>

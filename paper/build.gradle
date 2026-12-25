@@ -25,8 +25,8 @@ repositories {
     maven { url = 'https://hub.spigotmc.org/nexus/content/repositories/snapshots/' }
     maven { url = 'https://hub.spigotmc.org/nexus/content/groups/public/' }
     exclusiveContent {
-        forRepository { maven { url = 'https://repo.extendedclip.com/releases/' } }
-        filter { includeGroup 'me.clip' }
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
     }
     exclusiveContent {
         forRepository { maven { url = 'https://jitpack.io' } }
@@ -36,7 +36,7 @@ repositories {
 
 // Optional plugins, never bundled. PlaceholderAPI 2.11.6 runs on 1.20.1. BlueMap API 2.6.2 is the newest that a
 // Java 17 build can read; later API versions keep its methods, so the same calls work with newer BlueMap releases.
-def placeholderApi = 'me.clip:placeholderapi:2.11.6'
+def placeholderApi = 'maven.modrinth:placeholderapi:2.11.6'
 def blueMapApi = 'com.github.BlueMap-Minecraft:BlueMapAPI:v2.6.2'
 
 // Minecraft-free classes from the mod, compiled unchanged against the plugin's own AnimalRecord and HorseStats.
