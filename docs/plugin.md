@@ -244,7 +244,7 @@ Results on December 15, 2026, on 26.4:
 
 The integrations check ran with PlaceholderAPI 2.12.3, BlueMap 5.31, and LuckPerms 5.5.95. Fabric has no PlaceholderAPI, so nine checks don't apply there. Spigot 26.4 wasn't tested.
 
-On December 24, 2026, the smoke run and the client check passed with the 1.7.1 build on Paper 26.4.1 build 90, a beta, Purpur 26.4.1 build 2668, experimental, and Spigot 26.4.1 build 4680. On Spigot the client check passed two of three runs. In the first, a tamed wolf stood between the player and a sheep and took the name tag clicks. The published 1.7.0 plugin also passed the client check on that Paper build. The two jars differ only in `plugin.yml`'s version. The integrations check wasn't run on 26.4.1.
+On December 24, 2026, the smoke run and the client check passed with the 1.7.1 build on Paper 26.4.1 build 90, a beta, Purpur 26.4.1 build 2668, experimental, and Spigot 26.4.1 build 4680. On Spigot the client check passed two of three runs. In the first, a tamed wolf stood between the player and a sheep and took the name tag clicks. The published 1.7.0 plugin also passed the client check on that Paper build. The two jars differ only in `plugin.yml`'s version. On December 25, 2026, the integrations check passed on that Paper build with PlaceholderAPI 2.12.3, BlueMap 5.31, and LuckPerms 5.5.98.
 
 ## Publishing
 
