@@ -45,8 +45,15 @@ jobs:
       - name: Fingerprint the build files
         id: files
         run: |
-          files='${{ matrix.minecraft == 'paper' && 'paper/*.gradle' || '*.gradle neoforge/*.gradle forge/*.gradle' }}'
-          hash=$( (grep -v '^mod_version=' gradle.properties; cat $files gradle/wrapper/gradle-wrapper.properties .github/gradle/* .github/workflows/build.yml) | sha256sum | cut -c1-16)
+          files='gradle/wrapper/gradle-wrapper.properties .github/gradle/* .github/workflows/build.yml'
+          for loader in ${{ join(matrix.loaders, ' ') }}; do
+            case $loader in
+              fabric) files+=' *.gradle' ;;
+              plugin) files+=' paper/*.gradle' ;;
+              *) files+=" $loader/*.gradle" ;;
+            esac
+          done
+          hash=$( (grep -v '^mod_version=' gradle.properties; cat $files) | sha256sum | cut -c1-16)
           echo "hash=$hash" >> "$GITHUB_OUTPUT"
       # One entry per game version, saved only after a green build and only when the files above change.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
