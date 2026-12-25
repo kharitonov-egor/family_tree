@@ -26,6 +26,7 @@ MODRINTH = 'https://api.modrinth.com/v2/project/{}/version?game_versions={}'
 OPTIONAL = {'jade': 'Jade', 'wthit': 'WTHIT', 'modmenu': 'Mod Menu', 'journeymap': 'JourneyMap',
             'xaeros-minimap': "Xaero's Minimap"}
 FAMILY_TREE = 'CVQKDAe7'
+FABRIC_API = 'P7dR8mSH'
 
 
 def fetch(url):
@@ -66,8 +67,8 @@ def check(minecraft):
     report = {'minecraft': minecraft, 'released': released,
               'release_time': ids[minecraft]['releaseTime'] if released else None,
               'latest_preview': latest_preview,
-              'fabric_api': modrinth_versions('P7dR8mSH', minecraft) if released else [],
-              'fabric_api_for_preview': modrinth_versions('P7dR8mSH', latest_preview) if latest_preview else [],
+              'fabric_api': modrinth_versions(FABRIC_API, minecraft) if released else [],
+              'fabric_api_for_preview': modrinth_versions(FABRIC_API, latest_preview) if latest_preview else [],
               'neoforge': neoforge_versions(minecraft),
               'optional': {}}
     if released:
@@ -77,68 +78,56 @@ def check(minecraft):
     return report
 
 
-def unlisted_releases():
+def releases_by_time():
+    versions = json.loads(fetch(MOJANG))['versions']
+    return {version['id']: version['releaseTime'] for version in versions if version['type'] == 'release'}
+
+
+def newer_than_ours(releases):
     files = json.loads(fetch(f'https://api.modrinth.com/v2/project/{FAMILY_TREE}/version?loaders=%5B%22fabric%22%5D'))
-    listed = {version for file in files for version in file['game_versions']}
-    releases = [version for version in json.loads(fetch(MOJANG))['versions'] if version['type'] == 'release']
-    newest = max(version['releaseTime'] for version in releases if version['id'] in listed)
-    return [version['id'] for version in releases if version['releaseTime'] > newest]
+    newest = max(releases[version] for file in files for version in file['game_versions'] if version in releases)
+    return [version for version, released in releases.items() if released > newest]
 
 
-def issue_titles():
+def issue_title(minecraft):
+    return f'Support Minecraft {minecraft}'
+
+
+def existing_issue_titles():
     listing = subprocess.run(['gh', 'issue', 'list', '--state', 'all', '--limit', '1000', '--json', 'title'],
                              check=True, capture_output=True, text=True)
     return {issue['title'] for issue in json.loads(listing.stdout)}
 
 
-def reason_to_skip(report, title, titles):
-    if not report['released']:
+def reason_to_skip(minecraft, releases, titles):
+    if minecraft not in releases:
         return 'it is not released'
-    if modrinth_versions(FAMILY_TREE, report['minecraft'], 'fabric'):
+    if modrinth_versions(FAMILY_TREE, minecraft, 'fabric'):
         return 'our Modrinth files list it'
-    if not report['fabric_api']:
+    if not modrinth_versions(FABRIC_API, minecraft):
         return 'Fabric API has no build for it yet'
-    if title in titles:
+    if issue_title(minecraft) in titles:
         return 'it already has an issue'
     return None
 
 
-def open_issues(versions, dry_run):
-    if not versions:
-        print('none: our Modrinth files list the newest Minecraft release')
+def open_issues(minecraft, dry_run):
+    releases = releases_by_time()
+    candidates = [minecraft] if minecraft else newer_than_ours(releases)
+    if not candidates:
+        print('none, our Modrinth files list the newest Minecraft release')
         return
-    titles = issue_titles()
-    for minecraft in versions:
-        report = check(minecraft)
-        title = f'Support Minecraft {minecraft}'
-        reason = reason_to_skip(report, title, titles)
+    titles = existing_issue_titles()
+    for version in candidates:
+        reason = reason_to_skip(version, releases, titles)
         if reason:
-            print(f'{minecraft}: none, {reason}')
+            print(f'{version}: none, {reason}')
             continue
-        print(f'{minecraft}: open 1 issue, "{title}"')
+        print(f'{version}: open 1 issue, "{issue_title(version)}"')
         if not dry_run:
-            body = '```\n' + '\n'.join(describe(report)) + '\n```\n`docs/releases/26.4-runbook.md` records the last port.'
-            subprocess.run(['gh', 'issue', 'create', '--title', title, '--body', body], check=True)
-
-
-def describe(report):
-    mc = report['minecraft']
-    lines = []
-    if report['released']:
-        lines.append(f'Minecraft {mc} was released at {report["release_time"]}.')
-        lines.append(f'Fabric API for {mc}: {report["fabric_api"][0] if report["fabric_api"] else "none yet"}')
-    else:
-        lines.append(f'Minecraft {mc} is not released. Latest preview: {report["latest_preview"] or "none"}.')
-        if report['latest_preview']:
-            found = report['fabric_api_for_preview']
-            lines.append(f'Fabric API for {report["latest_preview"]}: {found[0] if found else "none yet"}')
-    stable = [version for version in report['neoforge'] if '-' not in version]
-    lines.append(f'NeoForge for {mc}: ' + (f'{report["neoforge"][-1]} (newest), {stable[-1] if stable else "no non-beta build"} (newest non-beta)'
-                                           if report['neoforge'] else 'none yet'))
-    for name, loaders in report['optional'].items():
-        listed = ', '.join(f'{loader} {found[0]}' for loader, found in loaders.items() if found)
-        lines.append(f'{name}: {listed or "none yet"}')
-    return lines
+            body = (f'Minecraft {version} was released at {releases[version]} and Fabric API supports it. Run '
+                    f'`python scripts/check_mc_release.py {version}` to see NeoForge and the optional mods.')
+            subprocess.run(['gh', 'issue', 'create', '--title', issue_title(version), '--body', body], check=True)
 
 
 def main():
@@ -150,13 +139,31 @@ def main():
     args = parser.parse_args()
     try:
         if args.open_issue:
-            open_issues([args.minecraft] if args.minecraft else unlisted_releases(), args.dry_run)
+            open_issues(args.minecraft, args.dry_run)
             return 0
         report = check(args.minecraft or '26.4')
     except Exception as error:
         print(f'Lookup failed: {error}', file=sys.stderr)
         return 3
-    print(json.dumps(report, indent=2) if args.json else '\n'.join(describe(report)))
+    if args.json:
+        print(json.dumps(report, indent=2))
+    else:
+        mc = report['minecraft']
+        if report['released']:
+            print(f'Minecraft {mc} was released at {report["release_time"]}.')
+        else:
+            print(f'Minecraft {mc} is not released. Latest preview: {report["latest_preview"] or "none"}.')
+            if report['latest_preview']:
+                found = report['fabric_api_for_preview']
+                print(f'Fabric API for {report["latest_preview"]}: {found[0] if found else "none yet"}')
+        if report['released']:
+            print(f'Fabric API for {mc}: {report["fabric_api"][0] if report["fabric_api"] else "none yet"}')
+        stable = [version for version in report['neoforge'] if '-' not in version]
+        print(f'NeoForge for {mc}: ' + (f'{report["neoforge"][-1]} (newest), {stable[-1] if stable else "no non-beta build"} (newest non-beta)'
+                                         if report['neoforge'] else 'none yet'))
+        for name, loaders in report['optional'].items():
+            listed = ', '.join(f'{loader} {found[0]}' for loader, found in loaders.items() if found)
+            print(f'{name}: {listed or "none yet"}')
     if not report['released']:
         return 2
     return 0 if report['fabric_api'] else 1
