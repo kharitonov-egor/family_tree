@@ -313,7 +313,7 @@ public final class FamilyTreeCommand {
         FamilyTreeState state = readable(source);
         if (state == null) return 0;
         List<AnimalRecord> all = state.all().stream()
-                .filter(record -> ServerPetAccess.canView(source, record))
+                .filter(ServerPetAccess.viewable(source))
                 .sorted(Comparator.comparing(AnimalRecord::name, String.CASE_INSENSITIVE_ORDER))
                 .toList();
 
@@ -344,7 +344,8 @@ public final class FamilyTreeCommand {
         ServerText.success(source, () -> formatLine(match, currentDay).withStyle(ChatFormatting.YELLOW), false);
 
         java.util.Map<java.util.UUID, AnimalRecord> visible = new java.util.HashMap<>();
-        for (AnimalRecord r : state.all()) if (ServerPetAccess.canView(source, r)) visible.put(r.id(), r);
+        java.util.function.Predicate<AnimalRecord> viewable = ServerPetAccess.viewable(source);
+        for (AnimalRecord r : state.all()) if (viewable.test(r)) visible.put(r.id(), r);
         int generation = Genealogy.generationOf(match.id(), visible);
         ServerText.success(source, () -> Component.translatable("familytree.command.info.generation", generation), false);
         Component variant = VariantText.infoLine(match);
@@ -365,13 +366,13 @@ public final class FamilyTreeCommand {
 
         if (match.parentA() != null) {
             AnimalRecord pa = state.get(match.parentA());
-            if (ServerPetAccess.canView(source, pa)) {
+            if (viewable.test(pa)) {
                 ServerText.success(source, () -> Component.translatable("familytree.command.info.parent_a", pa.name()), false);
             }
         }
         if (match.parentB() != null) {
             AnimalRecord pb = state.get(match.parentB());
-            if (ServerPetAccess.canView(source, pb)) {
+            if (viewable.test(pb)) {
                 ServerText.success(source, () -> Component.translatable("familytree.command.info.parent_b", pb.name()), false);
             }
         }
@@ -402,8 +403,8 @@ public final class FamilyTreeCommand {
         FamilyTreeState state = readable(source);
         if (state == null || busy(source, FamilyTreePackets::allowLocate)) return 0;
         String name = PetNames.unquote(typed);
-        PetNames.Lookup lookup = PetNames.find(state.all(), typed, record -> ServerPetAccess.canView(source, record),
-                record -> ServerPetAccess.canManage(source, record));
+        PetNames.Lookup lookup = PetNames.find(state.all(), typed, ServerPetAccess.viewable(source),
+                ServerPetAccess.manageable(source));
         if (lookup.outcome() == PetNames.Outcome.NOT_ALLOWED) {
             ServerText.failure(source, Component.translatable("familytree.access.denied"));
             return 0;
@@ -489,7 +490,7 @@ public final class FamilyTreeCommand {
             return 0;
         }
         PetLifecycleListeners.ScanResult result = PetLifecycleListeners.scanLoadedPets(source.getServer(),
-                record -> ServerPetAccess.canView(source, record));
+                ServerPetAccess.viewable(source));
         ServerText.success(source, () -> Component.translatable("familytree.command.scan.result",
                 result.imported(), result.refreshed()), false);
         return result.totalTouched();
@@ -685,7 +686,7 @@ public final class FamilyTreeCommand {
                                      java.util.function.Function<java.util.UUID, String> retry) {
         java.util.function.Predicate<AnimalRecord> visible = ServerPetAccess.viewable(source);
         PetNames.Lookup lookup = PetNames.find(state.all(), name, visible,
-                manage ? pet -> ServerPetAccess.canManage(source, pet) : visible);
+                manage ? ServerPetAccess.manageable(source) : visible);
         switch (lookup.outcome()) {
             case FOUND -> {
                 return lookup.pet();

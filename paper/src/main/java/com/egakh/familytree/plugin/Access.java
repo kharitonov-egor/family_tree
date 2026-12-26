@@ -57,7 +57,13 @@ public final class Access {
 
     /** Ownership or familytree.others.manage. Each action also checks its own node. */
     public boolean canManage(CommandSender sender, AnimalRecord pet) {
-        Player player = sender instanceof Player p ? p : null;
-        return PetAccess.canManage(pet, player == null ? null : player.getUniqueId(), manageAll(sender));
+        return manageable(sender).test(pet);
+    }
+
+    /** {@link #canManage} for many pets at once. It asks for the permission here, not once per pet. */
+    public Predicate<AnimalRecord> manageable(CommandSender sender) {
+        UUID manager = sender instanceof Player player ? player.getUniqueId() : null;
+        boolean all = manageAll(sender);
+        return pet -> PetAccess.canManage(pet, manager, all);
     }
 }

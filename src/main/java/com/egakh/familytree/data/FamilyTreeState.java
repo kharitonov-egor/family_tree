@@ -6,6 +6,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Dynamic;
 import com.egakh.familytree.FamilyTreeMod;
+import com.egakh.familytree.naming.UsedNames;
 import com.egakh.familytree.util.AnimalCategory;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
@@ -57,6 +58,7 @@ public class FamilyTreeState extends SavedData {
     private int countedLearnedVersion;
     private final Set<UUID> farmLimitNotified = ConcurrentHashMap.newKeySet();
     private long cleanupRetryNanos;
+    private UsedNames usedNames;
 
     public FamilyTreeState() {}
 
@@ -75,9 +77,21 @@ public class FamilyTreeState extends SavedData {
     public void put(AnimalRecord record) {
         if (readOnly) return;
         AnimalRecord previous = records.put(record.id(), record);
-        if (previous != null) unnamedFarmRecords = -1;
-        else if (unnamedFarmRecords >= 0 && FarmRecords.unnamedFarm(record)) unnamedFarmRecords++;
+        if (previous != null) {
+            usedNames = null;
+            unnamedFarmRecords = -1;
+        } else {
+            if (usedNames != null) usedNames.add(record.name());
+            if (unnamedFarmRecords >= 0 && FarmRecords.unnamedFarm(record)) unnamedFarmRecords++;
+        }
         setDirty();
+    }
+
+    /** Built on first use, then kept current by every edit here. A lookup costs the same in a history of any size. */
+    public UsedNames usedNames() {
+        UsedNames names = usedNames;
+        if (names == null) usedNames = names = new UsedNames(records.values());
+        return names;
     }
 
     public int unnamedFarmRecords() {
@@ -111,13 +125,16 @@ public class FamilyTreeState extends SavedData {
         AnimalRecord r = records.get(id);
         if (r == null) return;
         boolean counted = unnamedFarmRecords >= 0 && FarmRecords.unnamedFarm(r);
+        String name = r.name();
         mutator.accept(r);
+        if (usedNames != null) usedNames.replace(name, r.name());
         if (unnamedFarmRecords >= 0 && counted != FarmRecords.unnamedFarm(r)) unnamedFarmRecords += counted ? -1 : 1;
         setDirty();
     }
 
     /** Renames from the screen edit a record directly, outside {@link #update}. */
     public void recordEdited() {
+        usedNames = null;
         unnamedFarmRecords = -1;
         setDirty();
     }
@@ -131,6 +148,7 @@ public class FamilyTreeState extends SavedData {
             }
         }
         if (removed > 0) {
+            usedNames = null;
             unnamedFarmRecords = -1;
             setDirty();
         }
@@ -142,6 +160,7 @@ public class FamilyTreeState extends SavedData {
         int removed = 0;
         for (UUID id : ids) if (records.remove(id) != null) removed++;
         if (removed > 0) {
+            usedNames = null;
             unnamedFarmRecords = -1;
             setDirty();
         }

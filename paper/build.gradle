@@ -73,6 +73,7 @@ def sharedJava = [
         'menu/MenuText.java',
         'naming/NameGenerator.java',
         'naming/PetRenaming.java',
+        'naming/UsedNames.java',
         'network/RequestLimiter.java',
         'permissions/ParentLinks.java',
         'permissions/FamilyTreePermission.java',
