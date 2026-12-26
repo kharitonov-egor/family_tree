@@ -1,6 +1,7 @@
 package com.egakh.familytree.plugin;
 
 import com.egakh.familytree.breeding.DataRules;
+import com.egakh.familytree.data.HistoryWriter;
 import com.egakh.familytree.permissions.FamilyTreePermission;
 import com.egakh.familytree.plugin.command.FamilyTreeCommand;
 import com.egakh.familytree.plugin.integration.placeholderapi.FamilyTreeExpansion;
@@ -8,7 +9,6 @@ import com.egakh.familytree.plugin.map.PluginMapMarkers;
 import com.egakh.familytree.plugin.menu.MenuManager;
 import com.egakh.familytree.plugin.network.ClientBridge;
 import com.egakh.familytree.plugin.storage.FamilyTreeStore;
-import com.egakh.familytree.plugin.storage.SaveQueue;
 import com.egakh.familytree.plugin.storage.StoreFiles;
 import com.egakh.familytree.plugin.text.Messages;
 import com.egakh.familytree.plugin.text.TextRenderer;
@@ -30,11 +30,9 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.world.WorldSaveEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 
 /** Family Tree on Spigot, Paper, and Paper forks. See docs/plugin.md. */
@@ -54,7 +52,7 @@ public final class FamilyTreePlugin extends JavaPlugin implements Listener {
     private ClientBridge bridge;
     private com.egakh.familytree.plugin.network.Appraisals appraisals;
     private FamilyTreeCommand command;
-    private SaveQueue saves;
+    private HistoryWriter saves;
     private PluginMapMarkers mapMarkers;
     private Runnable removePlaceholders;
 
@@ -74,7 +72,7 @@ public final class FamilyTreePlugin extends JavaPlugin implements Listener {
         Path levelRoot = levelRoot(main.getWorldFolder().toPath());
         files = StoreFiles.forLevel(levelRoot, Files.isDirectory(levelRoot.resolve("dimensions/minecraft/overworld")));
         store = files.load(getLogger());
-        saves = new SaveQueue(files, getLogger());
+        saves = new HistoryWriter(files.file(), !store.fromPreviousSave());
         getLogger().info("Family Tree loaded " + store.all().size() + " records from " + files.file()
                 + (store.readOnly() ? " (read-only)" : "") + ". Text: " + renderer.description() + ".");
 
@@ -126,11 +124,10 @@ public final class FamilyTreePlugin extends JavaPlugin implements Listener {
     private void saveBeforeStop() {
         if (saves == null) return;
         save();
-        try {
-            if (!saves.finish(30, TimeUnit.SECONDS)) getLogger().severe("Family Tree could not finish saving within 30 seconds");
-        } catch (InterruptedException interrupted) {
-            Thread.currentThread().interrupt();
-        }
+        HistoryWriter.awaitAll();
+        if (!saves.failed()) return;
+        save();
+        HistoryWriter.awaitAll();
     }
 
     /** Paper 26.x reports the overworld's dimension folder as the main world's folder. The level root holds level.dat. */
@@ -185,21 +182,13 @@ public final class FamilyTreePlugin extends JavaPlugin implements Listener {
         }
     }
 
-    /** Encodes on the main thread, then writes on the save thread after any older write still queued. */
+    /** Copies the history on the main thread. The save thread encodes and writes the copy. */
     public void save() {
-        if (saves == null || !store.dirty()) return;
-        byte[] bytes;
-        try {
-            bytes = StoreFiles.encode(store, dataVersion());
-        } catch (IOException | RuntimeException failure) {
-            getLogger().log(Level.SEVERE, "Could not encode Family Tree history", failure);
-            return;
-        }
+        if (saves == null || !store.dirty() && !saves.failed()) return;
+        FamilyTreeStore.Snapshot history = store.snapshot();
+        int dataVersion = dataVersion();
         store.markSaved();
-        FamilyTreeStore saved = store;
-        saves.submit(bytes, () -> {
-            if (isEnabled()) getServer().getScheduler().runTask(this, saved::markDirty);
-        });
+        saves.save(() -> StoreFiles.encode(history, dataVersion));
     }
 
     @SuppressWarnings("deprecation")

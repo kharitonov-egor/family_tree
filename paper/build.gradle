@@ -63,6 +63,7 @@ def sharedJava = [
         'command/PruneRequest.java',
         'data/BackupFiles.java',
         'data/FarmRecords.java',
+        'data/HistoryWriter.java',
         'menu/FamilyIndex.java',
         'integration/bluemap/BlueMapLayer.java',
         'map/MapChoice.java',

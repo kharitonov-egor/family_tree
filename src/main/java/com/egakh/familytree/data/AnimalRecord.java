@@ -11,7 +11,7 @@ import net.minecraft.network.codec.StreamCodec;
 import java.util.Optional;
 import java.util.UUID;
 
-public final class AnimalRecord {
+public final class AnimalRecord implements Cloneable {
 
     public record LastSeen(double x, double y, double z, String dimension, long worldDay) {
         public static final Codec<LastSeen> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -86,6 +86,15 @@ public final class AnimalRecord {
         this.variantId = variantId;
         this.lastSeen = lastSeen;
         this.deathCause = deathCause;
+    }
+
+    /** Every value a record holds is immutable, so another thread can encode the copy while the game changes the record. */
+    public AnimalRecord copy() {
+        try {
+            return (AnimalRecord) clone();
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 
     public UUID id() { return id; }
