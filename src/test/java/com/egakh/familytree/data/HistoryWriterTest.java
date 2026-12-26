@@ -1,11 +1,13 @@
 package com.egakh.familytree.data;
 
+import org.apache.logging.log4j.LoggingException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.stream.Stream;
@@ -48,6 +50,23 @@ class HistoryWriterTest {
         writer.save(() -> "new".getBytes());
         HistoryWriter.awaitAll();
         assertFalse(writer.failed());
+        assertEquals("new", Files.readString(file));
+    }
+
+    @Test void aFailureThatCannotBeLoggedDoesNotStopLaterSaves() throws IOException {
+        Path file = write("familytree.dat", "whole");
+        HistoryWriter writer = new HistoryWriter(file, true);
+        writer.save(() -> {
+            throw new IllegalStateException() {
+                @Override public String getMessage() {
+                    throw new LoggingException("no memory left to log");
+                }
+            };
+        });
+        assertTimeoutPreemptively(Duration.ofSeconds(10), HistoryWriter::awaitAll);
+        assertTrue(writer.failed());
+        writer.save(() -> "new".getBytes());
+        assertTimeoutPreemptively(Duration.ofSeconds(10), HistoryWriter::awaitAll);
         assertEquals("new", Files.readString(file));
     }
 

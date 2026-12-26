@@ -95,9 +95,18 @@ public final class HistoryWriter {
                 failed = false;
             } catch (Throwable failure) {
                 failed = true;
-                FamilyTreeMod.LOGGER.error("Could not save Family Tree history to {}. The last save there is unchanged, "
-                        + "and the next save tries again.", file, failure);
+                report(failure);
             }
+        }
+    }
+
+    /** Out of memory, logging can fail as well. The thread must live on, or later saves and a server stop wait forever. */
+    private void report(Throwable failure) {
+        try {
+            FamilyTreeMod.LOGGER.error("Could not save Family Tree history to {}. The last save there is unchanged. "
+                    + "While the server runs, the next save tries again.", file, failure);
+        } catch (Throwable cannotLog) {
+            return;
         }
     }
 

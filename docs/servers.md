@@ -181,7 +181,9 @@ Family Tree writes its history on its own thread and replaces `familytree.dat` i
 
 Deleting `familytree.dat` while the server is stopped starts an empty history, even with `familytree.dat_old` still there. To go back one save, stop the server and copy `familytree.dat_old` over `familytree.dat`. `/save-all flush` returns after the history is on disk, so a backup can copy the world then. On the plugin only a server stop waits for it.
 
-If a write fails, the log says so and the next save tries again.
+If a write fails, the log says so and the next save tries again. If the write at a server stop fails, the save before it can be the one you start with.
+
+Family Tree 1.7.1 and older never update `familytree.dat_old`. After a downgrade it keeps its old date until this version saves again.
 
 ## Tested servers
 
