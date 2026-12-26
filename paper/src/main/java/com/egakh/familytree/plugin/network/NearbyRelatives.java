@@ -6,7 +6,6 @@ import com.egakh.familytree.plugin.network.Payloads.RelativesResult;
 import com.egakh.familytree.util.CloseRelation;
 import com.egakh.familytree.util.Kinship;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -60,29 +59,30 @@ public final class NearbyRelatives {
     }
 
     /**
-     * The target, the candidates, and every visible ancestor of them: all that Kinship walks to relate them. A link to a
+     * The target, the candidates, and their parents. A close relative is at most two steps away, so nothing older can
+     * add one, and each parent's own links already name the grandparents. A link to a
      * record the viewer can't view is dropped, so two animals related only through someone else's hidden pet stay unlit.
      * A parent with no record at all stays linked, as Kinship expects.
      */
     private static Map<UUID, AnimalRecord> ancestry(AnimalRecord target, Collection<AnimalRecord> candidates,
                                                     Function<UUID, AnimalRecord> lookup, Function<UUID, AnimalRecord> visible) {
         Map<UUID, AnimalRecord> lineage = new HashMap<>();
-        ArrayDeque<AnimalRecord> pending = new ArrayDeque<>(candidates);
-        pending.add(target);
-        while (!pending.isEmpty()) {
-            AnimalRecord record = pending.pop();
-            if (lineage.containsKey(record.id())) continue;
-            UUID[] parents = {record.parentA(), record.parentB()};
-            for (int i = 0; i < parents.length; i++) {
-                if (parents[i] == null) continue;
-                AnimalRecord parent = visible.apply(parents[i]);
-                if (parent != null) {
-                    if (!lineage.containsKey(parent.id())) pending.push(parent);
-                } else if (lookup.apply(parents[i]) != null) {
-                    parents[i] = null;
+        List<AnimalRecord> level = new ArrayList<>(candidates);
+        level.add(target);
+        for (int step = 0; step < 2; step++) {
+            List<AnimalRecord> older = new ArrayList<>();
+            for (AnimalRecord record : level) {
+                if (lineage.containsKey(record.id())) continue;
+                UUID[] parents = {record.parentA(), record.parentB()};
+                for (int i = 0; i < parents.length; i++) {
+                    if (parents[i] == null) continue;
+                    AnimalRecord parent = visible.apply(parents[i]);
+                    if (parent != null) older.add(parent);
+                    else if (lookup.apply(parents[i]) != null) parents[i] = null;
                 }
+                lineage.put(record.id(), withParents(record, parents[0], parents[1]));
             }
-            lineage.put(record.id(), withParents(record, parents[0], parents[1]));
+            level = older;
         }
         return lineage;
     }

@@ -10,6 +10,7 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalDouble;
 import java.util.Set;
 import java.util.UUID;
 
@@ -49,20 +50,32 @@ public final class Kinship {
     }
 
     private final Map<UUID, AnimalRecord> records;
-    private final Map<UUID, Integer> generations;
+    private Map<UUID, Integer> generations;
     private final Map<Long, Double> memo = new HashMap<>();
     private final Map<UUID, Long> indices = new HashMap<>();
 
     public Kinship(Map<UUID, AnimalRecord> records) {
         this.records = records;
-        this.generations = Genealogy.computeGenerations(records);
     }
 
     public Relation relation(UUID first, UUID second) {
         if (first == null || second == null) return Relation.unrelated();
         if (first.equals(second)) return new Relation(Kind.SAME, 0, 0, Half.UNKNOWN, List.of(first));
-        Ancestry a = ancestry(first), b = ancestry(second);
+        for (int steps = 6; steps <= 24; steps *= 2) {
+            Relation near = nearest(first, second, steps);
+            if (near != null) return near;
+        }
+        return nearest(first, second, Integer.MAX_VALUE);
+    }
+
+    /**
+     * The relation through ancestors up to {@code steps} away. Null when an older ancestor could still change it, or when
+     * a route of 1 up and 3 down ties with one of 3 up and 1 down: the full search has always settled that by map order.
+     */
+    private Relation nearest(UUID first, UUID second, int steps) {
+        Ancestry a = ancestry(first, steps), b = ancestry(second, steps);
         int bestUp = -1, bestDown = -1;
+        boolean tied = false;
         for (var entry : a.distance.entrySet()) {
             Integer down = b.distance.get(entry.getKey());
             if (down == null) continue;
@@ -70,8 +83,10 @@ public final class Kinship {
             if (bestUp < 0 || better(up, down, bestUp, bestDown)) {
                 bestUp = up;
                 bestDown = down;
-            }
+                tied = false;
+            } else if (up == bestDown && down == bestUp && up != down) tied = true;
         }
+        if (!(a.whole && b.whole) && (tied || bestUp < 0 || bestUp + bestDown > steps + 1)) return null;
         if (bestUp < 0) return Relation.unrelated();
         List<UUID> common = new ArrayList<>();
         for (var entry : a.distance.entrySet())
@@ -113,7 +128,7 @@ public final class Kinship {
         Relation relation = relation(first, second);
         Set<UUID> path = new LinkedHashSet<>();
         if (relation.kind() == Kind.UNRELATED) return path;
-        Ancestry a = ancestry(first), b = ancestry(second);
+        Ancestry a = ancestry(first, Integer.MAX_VALUE), b = ancestry(second, Integer.MAX_VALUE);
         for (UUID ancestor : relation.commonAncestors()) {
             walk(a, first, ancestor, path);
             walk(b, second, ancestor, path);
@@ -133,6 +148,13 @@ public final class Kinship {
     /** The inbreeding coefficient of a foal from these two parents, which equals their coefficient of coancestry. */
     public double foalInbreeding(UUID parentA, UUID parentB) {
         return coancestry(parentA, parentB);
+    }
+
+    /** {@link #foalInbreeding} without the memory of earlier pairs: far less work for one pair, more for a whole herd's. */
+    public double pairInbreeding(UUID parentA, UUID parentB) {
+        if (parentA == null || parentB == null) return 0;
+        OptionalDouble value = PairCoancestry.of(records, parentA, parentB);
+        return value.isPresent() ? value.getAsDouble() : coancestry(parentA, parentB);
     }
 
     public double inbreeding(UUID animal) {
@@ -214,22 +236,29 @@ public final class Kinship {
     }
 
     private int generation(UUID id) {
+        if (generations == null) generations = Genealogy.computeGenerations(records);
         return generations.getOrDefault(id, 0);
     }
 
-    private record Ancestry(Map<UUID, Integer> distance, Map<UUID, UUID> via) {}
+    /** {@code whole} when the search ran out of ancestors before it ran out of steps. */
+    private record Ancestry(Map<UUID, Integer> distance, Map<UUID, UUID> via, boolean whole) {}
 
     /** Breadth-first, so each ancestor keeps its shortest distance and the child that leads back to the start. */
-    private Ancestry ancestry(UUID start) {
+    private Ancestry ancestry(UUID start, int steps) {
         Map<UUID, Integer> distance = new HashMap<>();
         Map<UUID, UUID> via = new HashMap<>();
         ArrayDeque<UUID> queue = new ArrayDeque<>();
         distance.put(start, 0);
         queue.add(start);
+        boolean whole = true;
         while (!queue.isEmpty()) {
             UUID id = queue.poll();
             AnimalRecord record = records.get(id);
             if (record == null) continue;
+            if (distance.get(id) == steps) {
+                whole = false;
+                continue;
+            }
             for (UUID parent : new UUID[]{record.parentA(), record.parentB()}) {
                 if (parent == null || distance.containsKey(parent)) continue;
                 distance.put(parent, distance.get(id) + 1);
@@ -237,7 +266,7 @@ public final class Kinship {
                 queue.add(parent);
             }
         }
-        return new Ancestry(distance, via);
+        return new Ancestry(distance, via, whole);
     }
 
     private final List<UUID> animals = new ArrayList<>();

@@ -9,6 +9,8 @@ import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.command.RemoteConsoleCommandSender;
 import org.bukkit.entity.Player;
 
+import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
@@ -42,9 +44,15 @@ public final class Access {
     }
 
     public boolean canView(CommandSender sender, AnimalRecord pet) {
+        return viewable(sender).test(pet);
+    }
+
+    /** {@link #canView} for many pets at once. It asks for the permission here, not once per pet. */
+    public Predicate<AnimalRecord> viewable(CommandSender sender) {
         Player player = sender instanceof Player p ? p : null;
         boolean all = player == null ? operator(sender) : viewAll(player);
-        return PetAccess.canView(pet, player == null ? null : player.getUniqueId(), all);
+        UUID viewer = player == null ? null : player.getUniqueId();
+        return pet -> PetAccess.canView(pet, viewer, all);
     }
 
     /** Ownership or familytree.others.manage. Each action also checks its own node. */

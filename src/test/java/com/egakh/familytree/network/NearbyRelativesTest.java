@@ -143,6 +143,19 @@ class NearbyRelativesTest {
         assertTrue(reads.get() < 20, "read " + reads.get() + " records");
     }
 
+    @Test void aDeepLineageAddsNoReads() {
+        AnimalRecord ancestor = null;
+        for (int i = 0; i < 2_000; i++) ancestor = pet("Ancestor " + i, ALEX, ancestor, null, Double.NaN);
+        AnimalRecord grandsire = pet("Grandsire", ALEX, ancestor, null, 4);
+        AnimalRecord sire = pet("Sire", ALEX, grandsire, null, Double.NaN);
+        AnimalRecord pup = pet("Pup", ALEX, sire, null, 2);
+        java.util.concurrent.atomic.AtomicInteger reads = new java.util.concurrent.atomic.AtomicInteger();
+        RelativesResult result = NearbyRelatives.answer(REQUEST, pup.id(), ALEX, false,
+                id -> { reads.incrementAndGet(); return records.get(id); }, loaded);
+        assertEquals(Map.of("Grandsire", CloseRelation.GRANDPARENT), byName(result));
+        assertTrue(reads.get() < 20, "read " + reads.get() + " records");
+    }
+
     @Test void shortensLongNames() {
         AnimalRecord sire = pet("S".repeat(200), ALEX, null, null, 1);
         AnimalRecord pup = pet("P".repeat(200), ALEX, sire, null, 2);
