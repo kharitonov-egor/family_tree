@@ -183,7 +183,7 @@ Deleting `familytree.dat` while the server is stopped starts an empty history, e
 
 If a write fails, the log says so and the next save tries again. If the write at a server stop fails, the save before it can be the one you start with.
 
-Family Tree 1.7.1 and older never update `familytree.dat_old`. After a downgrade it keeps its old date until this version saves again.
+Family Tree 1.7.1 and older never update `familytree.dat_old`. After a downgrade it keeps its old date until a newer version saves again.
 
 ## Tested servers
 

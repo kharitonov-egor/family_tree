@@ -49,9 +49,9 @@ public final class HistoryWriter {
             waiting = content;
             if (!BUSY.add(this)) return;
         }
-        Thread thread = new Thread(this::writeWaiting, "Family Tree save");
-        thread.setDaemon(false);
         try {
+            Thread thread = new Thread(this::writeWaiting, "Family Tree save");
+            thread.setDaemon(false);
             thread.start();
         } catch (OutOfMemoryError noThread) {
             writeWaiting();
