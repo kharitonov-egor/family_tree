@@ -1,5 +1,6 @@
 package com.egakh.familytree.plugin.track;
 
+import com.egakh.familytree.data.AnimalRecord;
 import com.egakh.familytree.plugin.FamilyTreePlugin;
 import org.bukkit.Material;
 import org.bukkit.entity.AbstractHorse;
@@ -12,6 +13,7 @@ import org.bukkit.entity.Tameable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityBreedEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityTameEvent;
@@ -89,7 +91,22 @@ public final class TrackingListener implements Listener {
             tracker.onMountRidden(horse, rider);
     }
 
-    @EventHandler(priority = EventPriority.MONITOR)
+    /**
+     * A rollback or a pet plugin can bring a dead animal back with its UUID, into a chunk that is already loaded.
+     * Minecraft may still reject the animal after this event, so the check waits a tick.
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onReturn(CreatureSpawnEvent event) {
+        LivingEntity entity = event.getEntity();
+        AnimalRecord record = plugin.store().get(entity.getUniqueId());
+        if (record == null || !record.deceased()) return;
+        plugin.later(() -> {
+            if (entity.isValid()) tracker.onLoad(entity);
+        });
+    }
+
+    /** Paper lets another plugin cancel a death. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDeath(EntityDeathEvent event) {
         LivingEntity entity = event.getEntity();
         if (!(entity instanceof Animals) || !plugin.store().contains(entity.getUniqueId())) return;

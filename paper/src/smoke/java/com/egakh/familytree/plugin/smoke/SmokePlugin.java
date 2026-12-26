@@ -12,10 +12,12 @@ import org.bukkit.entity.Animals;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Sheep;
+import org.bukkit.event.Cancellable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityBreedEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
@@ -40,7 +42,7 @@ public final class SmokePlugin extends JavaPlugin implements Listener {
     private World world;
     private Location base;
     private AbstractHorse horseA, horseB, camel, trapHorse;
-    private Sheep wildA, wildB, keptC, wildD;
+    private Sheep wildA, wildB, keptC, wildD, protectedSheep;
     private Animals frogA, frogB;
 
     @Override
@@ -121,9 +123,55 @@ public final class SmokePlugin extends JavaPlugin implements Listener {
             waitFor("the wild sheep breed too", 600, () -> breedEvents.stream().anyMatch(event -> event.contains(wildA.getUniqueId().toString())), () -> {
                 check("a lamb of wild sheep without a player stays out",
                         store().all().stream().noneMatch(record -> wildA.getUniqueId().equals(record.parentA()) || wildA.getUniqueId().equals(record.parentB())));
-                suffocate();
+                cancelDeath();
             });
         });
+    }
+
+    /** Only Paper lets another plugin cancel a death. */
+    private void cancelDeath() {
+        protectedSheep = recordedSheep(2);
+        if (Cancellable.class.isAssignableFrom(EntityDeathEvent.class)) {
+            protectedSheep.setHealth(0);
+            check("a sheep whose death another plugin cancels stays alive in the history",
+                    protectedSheep.isValid() && !store().get(protectedSheep.getUniqueId()).deceased());
+        } else log("this server can't cancel a death");
+        Sheep wronglyDead = recordedSheep(3);
+        store().update(wronglyDead.getUniqueId(), record -> record.markDeceased(5, 5, null));
+        familyTree.tracker().scanLoadedPets(record -> true);
+        check("a living sheep an old save calls dead is alive after a scan", !store().get(wronglyDead.getUniqueId()).deceased());
+        returnFromDeath();
+    }
+
+    /** The sheep comes back with its UUID, as from a rollback or a pet plugin, into a chunk that is already loaded. */
+    private void returnFromDeath() {
+        Sheep sheep = recordedSheep(4);
+        UUID id = sheep.getUniqueId();
+        sheep.setHealth(0);
+        familyTree.tracker().ensureRecord(store(), sheep);
+        check("a dying sheep stays dead in the history", store().get(id).deceased());
+        waitFor("the dead sheep leaves the world", 200, () -> Bukkit.getEntity(id) == null, () -> {
+            Location at = sheep.getLocation();
+            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "summon minecraft:sheep " + at.getX() + " " + at.getY() + " " + at.getZ()
+                    + " {UUID:[I;" + (int) (id.getMostSignificantBits() >> 32) + "," + (int) id.getMostSignificantBits()
+                    + "," + (int) (id.getLeastSignificantBits() >> 32) + "," + (int) id.getLeastSignificantBits() + "]}");
+            getServer().getScheduler().runTaskLater(this, () -> {
+                check("a sheep that returns with its UUID is alive in the history",
+                        Bukkit.getEntity(id) != null && !store().get(id).deceased());
+                suffocate();
+            }, 5L);
+        });
+    }
+
+    private Sheep recordedSheep(int offset) {
+        Sheep sheep = sheep(base.clone().add(offset, 0, 10), DyeColor.LIME);
+        familyTree.tracker().addAnimal(store(), sheep, OWNER, "Owner");
+        return sheep;
+    }
+
+    @EventHandler
+    public void onDeath(EntityDeathEvent event) {
+        if (event.getEntity().equals(protectedSheep) && event instanceof Cancellable death) death.setCancelled(true);
     }
 
     private void suffocate() {

@@ -85,10 +85,11 @@ public final class SmokeChecks {
             PetLifecycleListeners.onDeath(child, world.damageSources().fall());
             require(baby.deceased() && baby.deathCause() != null, "Death history missing");
             require(state.all().size() >= oldCount + 3, "Old history disappeared");
+            String revivals = revivalChecks(world, state);
             horseChecks(world, state);
             String animals = animalChecks(server, world, state) + "; " + frameChecks(world);
             Files.writeString(Path.of("smoke-result.txt"), "PASS: old history=" + oldCount
-                    + "; automatic discovery; breeding mixin; owner inheritance; permissions; rename; death record"
+                    + "; automatic discovery; breeding mixin; owner inheritance; permissions; rename; death record; " + revivals
                     + "; horse discovery, breeding, and owner inheritance; horse stats at birth and unload; llama strength"
                     + "; unclaimed camel and skeleton horse ignored; a horse tamed without tameWithName; " + animals + loaderChecks.apply(server) + "\n");
         } catch (Throwable failure) {
@@ -97,6 +98,42 @@ public final class SmokeChecks {
         } finally {
             server.halt(false);
         }
+    }
+
+    /** A pet that comes back with its own UUID is alive again. A dying animal, and a copy Minecraft rejects, are not. */
+    private static String revivalChecks(ServerLevel world, FamilyTreeState state) throws Exception {
+        Animal wolf = create(world, "WOLF"), returned = create(world, "WOLF");
+        tame(wolf);
+        wolf.setPos(8, 64, 2);
+        world.addFreshEntity(wolf);
+        returned.restoreFrom(wolf);
+        wolf.setHealth(0);
+        wolf.die(world.damageSources().fall());
+        PetLifecycleListeners.ensureRecord(world, state, wolf);
+        String results = "dying wolf " + status(state, wolf);
+        require(!world.addFreshEntity(returned), "Minecraft accepted a second wolf with the same UUID");
+        results += ", rejected copy " + status(state, wolf);
+        wolf.remove(Entity.RemovalReason.KILLED);
+        require(world.addFreshEntity(returned), "The returning wolf did not join the world");
+        results += ", returned wolf " + status(state, returned);
+
+        Animal wronglyDead = create(world, "WOLF"), stillDying = create(world, "WOLF");
+        stillDying.setHealth(0);
+        for (Animal loaded : List.of(wronglyDead, stillDying)) {
+            state.put(new AnimalRecord(loaded.getUUID(), "minecraft:wolf", "Old save", false, null, null, 1, 1,
+                    true, 5L, 5L, null, null, null, null, new AnimalRecord.DeathCause(null, "fall")));
+            loaded.setPos(8, 64, 4);
+            require(world.addFreshEntity(loaded), "A wolf from an old save did not join the world");
+        }
+        results += ", living wolf from an old save " + status(state, wronglyDead)
+                + ", dying wolf after a restart " + status(state, stillDying);
+        require(results.equals("dying wolf dead, rejected copy dead, returned wolf alive, living wolf from an old save alive"
+                + ", dying wolf after a restart dead"), "Wrong life status: " + results);
+        return results;
+    }
+
+    private static String status(FamilyTreeState state, Animal animal) {
+        return state.get(animal.getUUID()).deceased() ? "dead" : "alive";
     }
 
     private static void horseChecks(ServerLevel world, FamilyTreeState state) throws Exception {
