@@ -169,6 +169,20 @@ Markers update every `mapMarkerSeconds`, 60 by default. A loaded animal's marker
 
 To set it up, install BlueMap, set it up as its documentation says, then set `mapMarkers=true` and run `/familytree reload`. BlueMap 5 needs Java 21, also on Minecraft 1.20.1. Family Tree compiles against BlueMap API 2.6.2 and calls only methods that API 2.8.3, the newest, still has.
 
+## History files and crashes
+
+Family Tree writes its history on its own thread and replaces `familytree.dat` in one step, so a killed server or a full disk leaves the last complete save. `docs/plugin.md` lists where the file is. These can sit beside it:
+
+| File | What it is |
+|---|---|
+| `familytree.dat_old` | The save before the current one. If `familytree.dat` is damaged, the next start loads this one, keeps the damaged file as `familytree.dat.unreadable-<date>_<time>`, and writes both names to the log. |
+| `familytree.dat.tmp` | A save that a crash cut short. The next save overwrites it. |
+| `familytree.dat_old-<date>_<time>` | An older history that Family Tree set aside because `familytree.dat` was gone. |
+
+Deleting `familytree.dat` while the server is stopped starts an empty history, even with `familytree.dat_old` still there. To go back one save, stop the server and copy `familytree.dat_old` over `familytree.dat`. `/save-all flush` returns after the history is on disk, so a backup can copy the world then. On the plugin only a server stop waits for it.
+
+If a write fails, the log says so and the next save tries again.
+
 ## Tested servers
 
 Each loader ran a real dedicated server with two offline clients joined at once: Alice with the client mod and Bob with an unmodded client. The server console summoned owned wolves and horses, set two animals in love for each player, and let vanilla AI breed them. LuckPerms nodes were set from the console while both players were online.

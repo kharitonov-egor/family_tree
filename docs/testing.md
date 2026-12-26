@@ -678,6 +678,19 @@ These ran on 2026-12-19 on commit 51b0859. It has the same source as the release
 - The plugin smoke passed on Paper 26.3 build 277 and Paper 1.20.1 build 196, seeded with the 21 records from the save check. The plugin kept every record, `parents_cleared` included.
 - Not run for this release: 1.4.x clients, NeoForge and Forge clients, and the SWEM runner on the merged code, because this machine has no SWEM jars.
 
+## Crashes during a save
+
+Measured on Linux with 1.7.1 and with the background writer that followed it. A scratch program loaded 5,000 records through Minecraft 26.1.1's own `SavedDataStorage`, saved them, and got `kill -9` at a random moment. A second start then read the file.
+
+- 200 kills spread over the whole save: 1.7.1 lost the history 115 times, the new writer 0 times.
+- `strace` killed the new writer at each of its 12 writes, fsyncs, and renames, on a healthy world and on one that had just recovered from `familytree.dat_old`. Every start read a whole save.
+- `ulimit -f 300`, standing in for a full disk: 1.7.1 left 307,200 of 596,470 bytes and lost the history. The new writer left the old file as it was.
+- A Fabric 1.21.1 server with 20,000 records, killed five times during `/save-all`: 1.7.1 lost 4, the new writer 0. A copy taken right after `/save-all flush` held the new save.
+- `familytree.dat` cut in half beside a good `familytree.dat_old`, on Fabric 1.21.1 and Paper 1.21.1: both loaded 20,000 records, kept the broken file, and restarted cleanly. With `familytree.dat` deleted, both started empty.
+- Server thread per save at 20,000 records, 20 saves after the first: Fabric 1.21.1 went from a median of 369 ms to 1.1 ms, the plugin from 186 ms to 2.7 ms. The first save after a start took up to 10 ms.
+
+A power cut and Windows weren't tested. To repeat the kills, save from a separate JVM and kill that process. Killing a thread proves nothing.
+
 ## Page media
 
 The Modrinth and CurseForge pages, the README, and the launch clips use media from two captures. `docs/media.json` lists every gallery item with its caption, and `python scripts/publish_modrinth.py --media docs/media.json --prune-gallery --update-page` uploads it, deletes gallery items missing from it, and fills the `media:<key>` links in `modrinth_description.md` with the gallery's CDN URLs. `python scripts/curseforge_description.py` writes the CurseForge copy with GitHub-hosted images and GIF animations.
