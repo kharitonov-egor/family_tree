@@ -32,6 +32,7 @@ public final class FamilyTreeStore {
     private final List<Object> rejected = new ArrayList<>();
     private boolean readOnly;
     private Path unreadableFile;
+    private boolean fromPreviousSave;
     private boolean dirty;
     private int unnamedFarmRecords = -1;
     private int countedLearnedVersion;
@@ -54,6 +55,12 @@ public final class FamilyTreeStore {
         FamilyTreeStore store = locked();
         store.unreadableFile = file;
         return store;
+    }
+
+    /** Marks a history read from the save before a broken one, which the next save has to replace. */
+    void readFromPreviousSave() {
+        fromPreviousSave = true;
+        dirty = true;
     }
 
     /** Decodes the {@code data} compound of a saved file. */
@@ -98,15 +105,32 @@ public final class FamilyTreeStore {
         return store;
     }
 
-    /** The {@code data} compound, in the mod's layout. Unreadable records follow the readable ones unchanged. */
+    /** The history at one moment. The save thread encodes it while the main thread keeps changing the store. */
+    public record Snapshot(List<AnimalRecord> records, List<Nbt.Compound> originals, List<Object> rejected) {
+        /** The {@code data} compound, in the mod's layout. Unreadable records follow the readable ones unchanged. */
+        public Nbt.Compound encodeData() {
+            Nbt.Compound data = new Nbt.Compound();
+            data.put("data_version", CURRENT_DATA_VERSION);
+            Nbt.ListTag list = new Nbt.ListTag();
+            for (int i = 0; i < records.size(); i++) list.add(RecordNbt.encode(records.get(i), originals.get(i)));
+            for (Object entry : rejected) list.add(entry);
+            data.put("records", list);
+            return data;
+        }
+    }
+
+    public Snapshot snapshot() {
+        List<AnimalRecord> copies = new ArrayList<>(records.size());
+        List<Nbt.Compound> read = new ArrayList<>(records.size());
+        for (AnimalRecord record : records.values()) {
+            copies.add(record.copy());
+            read.add(originals.get(record.id()));
+        }
+        return new Snapshot(copies, read, List.copyOf(rejected));
+    }
+
     public Nbt.Compound encodeData() {
-        Nbt.Compound data = new Nbt.Compound();
-        data.put("data_version", CURRENT_DATA_VERSION);
-        Nbt.ListTag list = new Nbt.ListTag();
-        for (AnimalRecord record : records.values()) list.add(RecordNbt.encode(record, originals.get(record.id())));
-        for (Object entry : rejected) list.add(entry);
-        data.put("records", list);
-        return data;
+        return snapshot().encodeData();
     }
 
     public AnimalRecord get(UUID id) {
@@ -205,6 +229,7 @@ public final class FamilyTreeStore {
 
     public boolean readOnly() { return readOnly; }
     public Path unreadableFile() { return unreadableFile; }
+    public boolean fromPreviousSave() { return fromPreviousSave; }
     public int preservedRecordCount() { return rejected.size(); }
     public boolean dirty() { return dirty && !readOnly; }
     public void markDirty() { dirty = true; }

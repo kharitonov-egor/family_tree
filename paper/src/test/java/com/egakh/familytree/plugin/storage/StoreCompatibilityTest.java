@@ -172,7 +172,7 @@ class StoreCompatibilityTest {
         assertTrue(imported.dirty());
         assertTrue(Files.exists(temp.resolve("data/familytree.dat.migration-backup")));
         imported.removeMatching(record -> true);
-        modern.write(StoreFiles.encode(imported, 5023));
+        SaveSafetyTest.save(modern, imported);
         assertTrue(modern.load(LOGGER).all().isEmpty(), "an empty modern store must not import deleted history again");
     }
 
@@ -182,8 +182,11 @@ class StoreCompatibilityTest {
         assertTrue(store.all().isEmpty());
         store.put(new AnimalRecord(new UUID(7, 8), "minecraft:sheep", "Sheep 1A2B3C", true, null, null,
                 3, 4, false, null, null, new UUID(9, 9), "Alex", "pink", null, null));
-        files.write(StoreFiles.encode(store, 3955));
-        Nbt.Compound root = StoreFiles.read(files.file());
+        SaveSafetyTest.save(files, store);
+        Nbt.Compound root;
+        try (InputStream in = Files.newInputStream(files.file())) {
+            root = Nbt.readCompressed(in);
+        }
         assertEquals(3955, root.get("DataVersion"));
         FamilyTreeStore reloaded = files.load(LOGGER);
         AnimalRecord sheep = reloaded.get(new UUID(7, 8));
