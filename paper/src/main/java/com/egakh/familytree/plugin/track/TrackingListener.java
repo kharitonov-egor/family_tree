@@ -92,7 +92,7 @@ public final class TrackingListener implements Listener {
     }
 
     /**
-     * A rollback or a pet plugin can bring a dead animal back with its UUID, into a chunk that is already loaded.
+     * {@code /summon} or a plugin that restores saved entity data can put a dead animal back into a loaded chunk.
      * Minecraft may still reject the animal after this event, so the check waits a tick.
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
