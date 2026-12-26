@@ -687,7 +687,8 @@ Measured on Linux with 1.7.1 and with the background writer that followed it. A 
 - `ulimit -f 300`, standing in for a full disk: 1.7.1 left 307,200 of 596,470 bytes and lost the history. The new writer left the old file as it was.
 - A Fabric 1.21.1 server with 20,000 records, killed five times during `/save-all`: 1.7.1 lost 4, the new writer 0. A copy taken right after `/save-all flush` held the new save.
 - `familytree.dat` cut in half beside a good `familytree.dat_old`, on Fabric 1.21.1 and Paper 1.21.1: both loaded 20,000 records, kept the broken file, and restarted cleanly. With `familytree.dat` deleted, both started empty.
-- Server thread per save at 20,000 records, 20 saves after the first: Fabric 1.21.1 went from a median of 369 ms to 1.1 ms, the plugin from 186 ms to 2.7 ms. The first save after a start took up to 10 ms.
+- Going back and forth: the released 1.7.1, the new build again, and the plugin on Paper 1.21.1 each opened and saved the new writer's 20,008 records on 1.21.1. None lost a record or reported a read error.
+- Server thread per save at 20,000 records, 20 saves after the first: Fabric 1.21.1 went from a median of 369 ms to 1.1 ms, the plugin from 186 ms to 2.7 ms. The first save after a start took up to 11 ms.
 
 A power cut and Windows weren't tested. To repeat the kills, save from a separate JVM and kill that process. Killing a thread proves nothing.
 

@@ -15,14 +15,17 @@ import static org.junit.jupiter.api.Assertions.*;
 class HistoryWriterTest {
     @TempDir Path world;
 
-    @Test void stoppingWaitsForTheQueuedSaveAndKeepsTheOneBefore() throws IOException {
+    @Test void stoppingWaitsForTheQueuedSaveAndKeepsTheOneBefore() throws Exception {
         Path file = world.resolve("data/familytree.dat");
         HistoryWriter writer = new HistoryWriter(file, true);
+        CountDownLatch started = new CountDownLatch(1);
         CountDownLatch slowDisk = new CountDownLatch(1);
         writer.save(() -> {
+            started.countDown();
             slowDisk.await();
             return "first".getBytes();
         });
+        started.await();
         writer.save(() -> "replaced while waiting".getBytes());
         writer.save(() -> "last".getBytes());
         slowDisk.countDown();
