@@ -165,9 +165,11 @@ public final class FamilyTreeStore {
         AnimalRecord record = records.get(id);
         if (record == null) return;
         boolean counted = unnamedFarmRecords >= 0 && FarmRecords.unnamedFarm(record);
+        UsedNames names = usedNames;
         String name = record.name();
         mutator.accept(record);
-        if (usedNames != null) usedNames.replace(name, record.name());
+        if (names == null) usedNames = null;
+        else names.replace(name, record.name());
         if (unnamedFarmRecords >= 0 && counted != FarmRecords.unnamedFarm(record)) unnamedFarmRecords += counted ? -1 : 1;
         dirty = true;
     }

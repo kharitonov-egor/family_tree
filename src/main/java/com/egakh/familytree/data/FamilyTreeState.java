@@ -125,9 +125,11 @@ public class FamilyTreeState extends SavedData {
         AnimalRecord r = records.get(id);
         if (r == null) return;
         boolean counted = unnamedFarmRecords >= 0 && FarmRecords.unnamedFarm(r);
+        UsedNames names = usedNames;
         String name = r.name();
         mutator.accept(r);
-        if (usedNames != null) usedNames.replace(name, r.name());
+        if (names == null) usedNames = null;
+        else names.replace(name, r.name());
         if (unnamedFarmRecords >= 0 && counted != FarmRecords.unnamedFarm(r)) unnamedFarmRecords += counted ? -1 : 1;
         setDirty();
     }

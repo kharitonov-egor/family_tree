@@ -4,6 +4,7 @@ import com.egakh.familytree.data.AnimalRecord;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.PriorityQueue;
 import java.util.UUID;
 import java.util.function.Predicate;
 
@@ -63,6 +64,23 @@ public final class PetNames {
         return records.stream().filter(allowed)
                 .filter(pet -> exact == null ? pet.matchesName(name) : pet.id().equals(exact))
                 .sorted(Comparator.comparing(AnimalRecord::id)).toList();
+    }
+
+    /** The first {@code limit} pets of a stable sort by name, ignoring case, without sorting the others. */
+    public static List<AnimalRecord> firstByName(List<AnimalRecord> pets, int limit) {
+        record Place(AnimalRecord pet, int position) {}
+        Comparator<Place> order = Comparator.comparing((Place place) -> place.pet().name(), String.CASE_INSENSITIVE_ORDER)
+                .thenComparingInt(Place::position);
+        PriorityQueue<Place> first = new PriorityQueue<>(order.reversed());
+        for (int i = 0; i < pets.size(); i++) {
+            Place place = new Place(pets.get(i), i);
+            if (first.size() == limit) {
+                if (order.compare(place, first.peek()) > 0) continue;
+                first.remove();
+            }
+            first.add(place);
+        }
+        return first.stream().sorted(order).map(Place::pet).toList();
     }
 
     public enum Outcome { FOUND, AMBIGUOUS, NOT_ALLOWED, UNKNOWN }

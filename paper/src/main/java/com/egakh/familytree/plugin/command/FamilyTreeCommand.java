@@ -38,7 +38,6 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -303,8 +302,7 @@ public final class FamilyTreeCommand implements TabExecutor {
     private void runList(CommandSender sender) {
         FamilyTreeStore state = readable(sender);
         if (state == null) return;
-        List<AnimalRecord> all = state.all().stream().filter(access().viewable(sender))
-                .sorted(Comparator.comparing(AnimalRecord::name, String.CASE_INSENSITIVE_ORDER)).toList();
+        List<AnimalRecord> all = state.all().stream().filter(access().viewable(sender)).toList();
         if (all.isEmpty()) {
             chat().send(sender, "familytree.screen.empty");
             return;
@@ -312,7 +310,7 @@ public final class FamilyTreeCommand implements TabExecutor {
         chat().send(sender, "familytree.command.list.header");
         long currentDay = WorldClock.currentWorldDay();
         int limit = plugin.settings().listLimit();
-        for (AnimalRecord record : all.subList(0, Math.min(limit, all.size()))) chat().send(sender, formatLine(sender, record, currentDay));
+        for (AnimalRecord record : PetNames.firstByName(all, limit)) chat().send(sender, formatLine(sender, record, currentDay));
         if (all.size() > limit) chat().send(sender, chat().tr(sender, "familytree.command.list.more", all.size() - limit).color(Text.Color.GRAY));
     }
 

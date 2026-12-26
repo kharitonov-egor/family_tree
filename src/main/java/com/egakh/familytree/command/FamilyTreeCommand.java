@@ -49,7 +49,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 
-import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
@@ -314,7 +313,6 @@ public final class FamilyTreeCommand {
         if (state == null) return 0;
         List<AnimalRecord> all = state.all().stream()
                 .filter(ServerPetAccess.viewable(source))
-                .sorted(Comparator.comparing(AnimalRecord::name, String.CASE_INSENSITIVE_ORDER))
                 .toList();
 
         if (all.isEmpty()) {
@@ -325,7 +323,7 @@ public final class FamilyTreeCommand {
         ServerText.success(source, () -> Component.translatable("familytree.command.list.header"), false);
         long currentDay = TimeUtil.currentWorldDay(source.getLevel());
         int limit = FamilyTreeServerSettings.current().listLimit();
-        for (AnimalRecord r : all.subList(0, Math.min(limit, all.size()))) {
+        for (AnimalRecord r : PetNames.firstByName(all, limit)) {
             Component line = formatLine(r, currentDay);
             ServerText.success(source, () -> line, false);
         }

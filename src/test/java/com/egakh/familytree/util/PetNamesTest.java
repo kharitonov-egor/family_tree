@@ -5,7 +5,9 @@ import com.egakh.familytree.text.LangTables;
 import com.ibm.icu.text.Bidi;
 import org.junit.jupiter.api.Test;
 
+import java.util.Comparator;
 import java.util.List;
+import java.util.Random;
 import java.util.UUID;
 import java.util.function.Predicate;
 
@@ -23,6 +25,20 @@ class PetNamesTest {
     private static AnimalRecord pet(String name, UUID owner) {
         return new AnimalRecord(UUID.randomUUID(), "minecraft:wolf", name, false,
                 null, null, 0, 0, false, null, null, owner, "Owner", null, null, null);
+    }
+
+    @Test
+    void theFirstNamesMatchAFullSortIncludingTies() {
+        Random random = new Random(5);
+        String[] names = {"Moss", "moss", "MOSS", "Ivy", "ivy 2", "\u00c9clair", "\u0130ris", ""};
+        for (int herd = 0; herd < 1_000; herd++) {
+            List<AnimalRecord> pets = random.ints(random.nextInt(60), 0, names.length).mapToObj(i -> pet(names[i], alex)).toList();
+            int limit = 1 + random.nextInt(70);
+            List<AnimalRecord> sorted = pets.stream()
+                    .sorted(Comparator.comparing(AnimalRecord::name, String.CASE_INSENSITIVE_ORDER)).limit(limit).toList();
+            assertEquals(sorted.stream().map(AnimalRecord::id).toList(),
+                    PetNames.firstByName(pets, limit).stream().map(AnimalRecord::id).toList());
+        }
     }
 
     private Predicate<AnimalRecord> owns(UUID player) {
