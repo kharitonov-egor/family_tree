@@ -171,34 +171,60 @@ final class PairCoancestry {
         return batches;
     }
 
-    /** Rows are the first animal's ancestors and columns the second's, so a shared ancestor has one of each. */
+    /**
+     * Rows are the first animal's ancestors and columns the second's, so a shared ancestor has one of each. A row gets
+     * the columns of later batches only when a child needs it, which keeps the work inside one row at a time.
+     */
     private double sweep(int first, int second) {
         dropLoneFounders();
         List<int[]> batches = batches(first, second);
         int[] row = new int[count], column = new int[count];
         int rows = assign(batches, row, FIRST_SIDE), columns = assign(batches, column, SECOND_SIDE);
         double[][] values = new double[rows + 1][columns + 1];
+        int[] filled = new int[rows + 1];
+        List<Columns> added = new ArrayList<>(batches.size());
         for (int[] batch : batches) {
-            int[] target = new int[batch.length], left = new int[batch.length], right = new int[batch.length];
-            int size = 0;
-            for (int animal : batch) {
-                if ((side[animal] & SECOND_SIDE) == 0) continue;
-                target[size] = column[animal];
-                left[size] = slot(column, parentA[animal], columns);
-                right[size++] = slot(column, parentB[animal], columns);
-            }
-            for (double[] line : values) replaceColumns(line, target, left, right, 0, size);
+            Columns born = columns(batch, column, columns);
+            added.add(born);
             int younger = 0;
             for (int animal : batch) {
                 if ((side[animal] & SECOND_SIDE) != 0) younger++;
                 if ((side[animal] & FIRST_SIDE) == 0) continue;
-                double[] line = values[row[animal]], a = values[slot(row, parentA[animal], rows)];
-                average(line, a, values[slot(row, parentB[animal], rows)]);
-                replaceColumns(line, target, left, right, younger, size);
-                if (side[animal] == BOTH_SIDES) line[column[animal]] = (1 + a[slot(column, parentB[animal], columns)]) / 2;
+                int slot = row[animal], a = slot(row, parentA[animal], rows), b = slot(row, parentB[animal], rows);
+                fill(values[a], filled, a, added);
+                fill(values[b], filled, b, added);
+                average(values[slot], values[a], values[b]);
+                born.fill(values[slot], younger);
+                if (side[animal] == BOTH_SIDES)
+                    values[slot][column[animal]] = (1 + values[a][slot(column, parentB[animal], columns)]) / 2;
+                filled[slot] = added.size();
             }
         }
+        fill(values[row[first]], filled, row[first], added);
         return values[row[first]][column[second]];
+    }
+
+    private static void fill(double[] line, int[] filled, int slot, List<Columns> added) {
+        while (filled[slot] < added.size()) added.get(filled[slot]++).fill(line, 0);
+    }
+
+    private Columns columns(int[] batch, int[] column, int zero) {
+        int[] target = new int[batch.length], left = new int[batch.length], right = new int[batch.length];
+        int size = 0;
+        for (int animal : batch) {
+            if ((side[animal] & SECOND_SIDE) == 0) continue;
+            target[size] = column[animal];
+            left[size] = slot(column, parentA[animal], zero);
+            right[size++] = slot(column, parentB[animal], zero);
+        }
+        return new Columns(target, left, right, size);
+    }
+
+    /** One batch's columns, each the average of its parents' columns. */
+    private record Columns(int[] target, int[] left, int[] right, int size) {
+        void fill(double[] line, int from) {
+            for (int i = from; i < size; i++) line[target[i]] = (line[left[i]] + line[right[i]]) / 2;
+        }
     }
 
     /** An unknown parent reads the slot past the last one, which stays zero. */
@@ -220,10 +246,6 @@ final class PairCoancestry {
             }
         }
         return size;
-    }
-
-    private static void replaceColumns(double[] line, int[] target, int[] left, int[] right, int from, int to) {
-        for (int i = from; i < to; i++) line[target[i]] = (line[left[i]] + line[right[i]]) / 2;
     }
 
     private static void average(double[] target, double[] a, double[] b) {

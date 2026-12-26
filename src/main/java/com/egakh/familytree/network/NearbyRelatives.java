@@ -65,9 +65,9 @@ public final class NearbyRelatives {
 
     /**
      * The target, the candidates, and their parents. A close relative is at most two steps away, so nothing older can
-     * add one, and each parent's own links already name the grandparents. A parent
-     * the viewer can't see is cut from the copy Kinship gets, so it never links two animals. A parent ID without any
-     * record stays, as it does in the Family Tree screens.
+     * add one, and each parent's own links already name the grandparents. A parent the viewer can't see is cut from the
+     * copy Kinship gets, so it never links two animals. A parent ID without any record stays, as it does in the Family
+     * Tree screens.
      */
     private static Map<UUID, AnimalRecord> ancestry(AnimalRecord target, Collection<AnimalRecord> candidates,
                                                     Function<UUID, AnimalRecord> lookup, Function<UUID, AnimalRecord> visible) {
