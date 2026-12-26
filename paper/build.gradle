@@ -90,6 +90,7 @@ def sharedJava = [
         'util/HorseStatUnits.java',
         'util/Kinship.java',
         'util/Onboarding.java',
+        'util/PairCoancestry.java',
         'util/PetNames.java',
         'util/PetRelations.java',
         'util/UuidFile.java',
@@ -102,6 +103,7 @@ def sharedTests = [
         'map/MapOptInsTest.java',
         'map/PetMarkersTest.java',
         'util/KinshipPedigreeTest.java',
+        'util/PairCoancestryTest.java',
         'util/ReviewKinshipProofTest.java',
 ]
 def sharedSources = layout.buildDirectory.dir('generated/shared/java')

@@ -63,6 +63,21 @@ class KinshipTest {
     }
 
     @Test
+    void findsAncestorsBeyondTheFirstSearch() {
+        AnimalRecord sire = horse("Sire", (UUID) null, null), dam = horse("Dam", (UUID) null, null);
+        AnimalRecord left = horse("Left 1", sire, dam), right = horse("Right 1", sire, dam);
+        assertRelation(Kind.SIBLING, 1, 1, Half.FULL, left, right);
+        for (int step = 2; step <= 30; step++) {
+            left = horse("Left " + step, left, horse("Mate", (UUID) null, null));
+            assertRelation(Kind.NIECE_OR_NEPHEW, step, 1, Half.FULL, left, right);
+            assertRelation(Kind.DESCENDANT, step, 0, Half.UNKNOWN, left, sire);
+        }
+        for (int step = 2; step <= 9; step++) right = horse("Right " + step, right, horse("Mate", (UUID) null, null));
+        assertRelation(Kind.COUSIN, 30, 9, Half.FULL, left, right);
+        assertRelation(Kind.UNRELATED, -1, -1, Half.UNKNOWN, left, horse("Stranger", (UUID) null, null));
+    }
+
+    @Test
     void namesRelativesAcrossAGeneratedPedigree() {
         AnimalRecord g1 = horse("G1", (UUID) null, null), g2 = horse("G2", (UUID) null, null);
         AnimalRecord g3 = horse("G3", (UUID) null, null), g4 = horse("G4", (UUID) null, null);

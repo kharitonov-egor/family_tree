@@ -47,7 +47,7 @@ public final class BreedingPlan {
                 && BreedingPair.canBreed(first.speciesId(), second.speciesId());
         this.foalSpecies = canBreed ? BreedingPair.foalSpecies(first.speciesId(), second.speciesId()) : List.of();
         this.relation = first == null || second == null ? null : kinship.relation(first.id(), second.id());
-        this.inbreeding = first == null || second == null ? 0 : kinship.foalInbreeding(first.id(), second.id());
+        this.inbreeding = first == null || second == null ? 0 : kinship.pairInbreeding(first.id(), second.id());
         List<StatForecast> forecasts = new ArrayList<>();
         List<AnimalRecord> missing = new ArrayList<>();
         Map<Stat, StatRule> ruled = canBreed ? rules.stats(foalSpecies) : Map.of();

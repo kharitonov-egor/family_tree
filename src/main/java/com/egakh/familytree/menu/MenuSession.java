@@ -541,9 +541,11 @@ final class MenuSession {
             return;
         }
         Map<UUID, AnimalRecord> shown = new HashMap<>();
+        var state = state();
+        boolean all = viewAll();
         for (UUID id : index.visible()) {
-            AnimalRecord record = view(id);
-            if (record != null) shown.put(id, record);
+            AnimalRecord record = state.get(id);
+            if (PetAccess.canView(record, player.getUUID(), all)) shown.put(id, record);
         }
         Menus.openBook(player, PlanBook.build(language(), new BreedingPlan(pet, mate, new Kinship(shown), BreedingRules.server())));
     }

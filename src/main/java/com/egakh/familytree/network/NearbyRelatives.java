@@ -7,7 +7,6 @@ import com.egakh.familytree.util.CloseRelation;
 import com.egakh.familytree.util.Kinship;
 import net.minecraft.network.chat.Component;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -30,7 +29,7 @@ public final class NearbyRelatives {
 
     /**
      * {@code nearby} maps each animal loaded within {@link #RANGE} blocks of the viewer to its squared distance.
-     * {@code lookup} finds any record by ID. Only the visible ancestors of the target and the nearby animals are read,
+     * {@code lookup} finds any record by ID. Only the target, the nearby animals, and their parents are read,
      * so the cost follows the number of animals in range rather than the size of the history.
      */
     public static RelativesResult answer(UUID requestId, UUID targetId, UUID viewer, boolean viewAll,
@@ -65,22 +64,26 @@ public final class NearbyRelatives {
     }
 
     /**
-     * The target, the candidates, and every visible ancestor of them: all that Kinship walks to relate them. A parent
+     * The target, the candidates, and their parents. A close relative is at most two steps away, so nothing older can
+     * add one, and each parent's own links already name the grandparents. A parent
      * the viewer can't see is cut from the copy Kinship gets, so it never links two animals. A parent ID without any
      * record stays, as it does in the Family Tree screens.
      */
     private static Map<UUID, AnimalRecord> ancestry(AnimalRecord target, Collection<AnimalRecord> candidates,
                                                     Function<UUID, AnimalRecord> lookup, Function<UUID, AnimalRecord> visible) {
         Map<UUID, AnimalRecord> lineage = new HashMap<>();
-        ArrayDeque<AnimalRecord> pending = new ArrayDeque<>(candidates);
-        pending.add(target);
-        while (!pending.isEmpty()) {
-            AnimalRecord record = pending.pop();
-            if (lineage.containsKey(record.id())) continue;
-            UUID parentA = shownParent(record.parentA(), lookup, visible, lineage, pending);
-            UUID parentB = shownParent(record.parentB(), lookup, visible, lineage, pending);
-            boolean cut = !Objects.equals(parentA, record.parentA()) || !Objects.equals(parentB, record.parentB());
-            lineage.put(record.id(), cut ? withParents(record, parentA, parentB) : record);
+        List<AnimalRecord> level = new ArrayList<>(candidates);
+        level.add(target);
+        for (int step = 0; step < 2; step++) {
+            List<AnimalRecord> parents = new ArrayList<>();
+            for (AnimalRecord record : level) {
+                if (lineage.containsKey(record.id())) continue;
+                UUID parentA = shownParent(record.parentA(), lookup, visible, parents);
+                UUID parentB = shownParent(record.parentB(), lookup, visible, parents);
+                boolean cut = !Objects.equals(parentA, record.parentA()) || !Objects.equals(parentB, record.parentB());
+                lineage.put(record.id(), cut ? withParents(record, parentA, parentB) : record);
+            }
+            level = parents;
         }
         return lineage;
     }
@@ -100,11 +103,11 @@ public final class NearbyRelatives {
     }
 
     private static UUID shownParent(UUID parent, Function<UUID, AnimalRecord> lookup, Function<UUID, AnimalRecord> visible,
-                                    Map<UUID, AnimalRecord> lineage, ArrayDeque<AnimalRecord> pending) {
+                                    List<AnimalRecord> parents) {
         if (parent == null) return null;
         AnimalRecord found = visible.apply(parent);
         if (found != null) {
-            if (!lineage.containsKey(parent)) pending.push(found);
+            parents.add(found);
             return parent;
         }
         return lookup.apply(parent) == null ? parent : null;
