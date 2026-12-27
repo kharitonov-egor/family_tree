@@ -10,6 +10,7 @@ import com.egakh.familytree.util.AnimalCategory;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -22,8 +23,9 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.SavedDataStorage;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
@@ -49,6 +51,8 @@ public class FamilyTreeState extends SavedData {
     private boolean initialized;
     private boolean readOnly;
     private Path unreadableFile;
+    private boolean fromPreviousSave;
+    private HistoryWriter writer;
     private int unnamedFarmRecords = -1;
     private int countedLearnedVersion;
     private final Set<UUID> farmLimitNotified = ConcurrentHashMap.newKeySet();
@@ -191,18 +195,22 @@ public class FamilyTreeState extends SavedData {
 
         @Override public <T> DataResult<T> encode(FamilyTreeState state, DynamicOps<T> ops, T prefix) {
             if (state.protectedData != null) return DataResult.success(state.protectedData.convert(ops).getValue());
-            List<T> encoded = new ArrayList<>();
-            for (AnimalRecord record : state.records.values()) {
-                var result = AnimalRecord.CODEC.encodeStart(ops, record);
-                if (result.error().isPresent()) return DataResult.error(() -> result.error().get().message());
-                encoded.add(result.getOrThrow());
-            }
-            for (Dynamic<?> rejected : state.rejectedRecords) encoded.add(rejected.convert(ops).getValue());
-            return DataResult.success(ops.createMap(java.util.stream.Stream.of(
-                    Pair.of(ops.createString("data_version"), ops.createInt(CURRENT_DATA_VERSION)),
-                    Pair.of(ops.createString("records"), ops.createList(encoded.stream())))));
+            return encodeRecords(state.records.values(), state.rejectedRecords, ops);
         }
     };
+
+    private static <T> DataResult<T> encodeRecords(Collection<AnimalRecord> records, List<Dynamic<?>> rejectedRecords, DynamicOps<T> ops) {
+        List<T> encoded = new ArrayList<>();
+        for (AnimalRecord record : records) {
+            var result = AnimalRecord.CODEC.encodeStart(ops, record);
+            if (result.error().isPresent()) return DataResult.error(() -> result.error().get().message());
+            encoded.add(result.getOrThrow());
+        }
+        for (Dynamic<?> rejected : rejectedRecords) encoded.add(rejected.convert(ops).getValue());
+        return DataResult.success(ops.createMap(java.util.stream.Stream.of(
+                Pair.of(ops.createString("data_version"), ops.createInt(CURRENT_DATA_VERSION)),
+                Pair.of(ops.createString("records"), ops.createList(encoded.stream())))));
+    }
 
     public boolean readOnly() { return readOnly; }
     public int preservedRecordCount() { return rejectedRecords.size(); }
@@ -210,9 +218,37 @@ public class FamilyTreeState extends SavedData {
     /** The history file Family Tree could not read. While it is set, nothing is recorded or written over it. */
     public Path unreadableFile() { return unreadableFile; }
 
+    /**
+     * Minecraft asks this on the server thread at each save and writes the file in place when the answer is true, which
+     * a crash can cut off. So a changed history goes to {@link HistoryWriter} here, and the answer is false.
+     */
     @Override
     public boolean isDirty() {
-        return unreadableFile == null && super.isDirty();
+        if (unreadableFile != null) return false;
+        if (writer == null) return super.isDirty();
+        if (!readOnly && (super.isDirty() || writer.failed())) {
+            setDirty(false);
+            writer.save(snapshot());
+        }
+        return false;
+    }
+
+    synchronized void writeTo(Path file) {
+        if (writer == null) writer = new HistoryWriter(file, !fromPreviousSave);
+    }
+
+    private HistoryWriter.Content snapshot() {
+        List<AnimalRecord> copies = new ArrayList<>(records.size());
+        for (AnimalRecord record : records.values()) copies.add(record.copy());
+        List<Dynamic<?>> rejected = List.copyOf(rejectedRecords);
+        return () -> {
+            CompoundTag root = new CompoundTag();
+            root.put("data", encodeRecords(copies, rejected, NbtOps.INSTANCE).getOrThrow());
+            NbtUtils.addCurrentDataVersion(root);
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            NbtIo.writeCompressed(root, bytes);
+            return bytes.toByteArray();
+        };
     }
 
     public Path backup(MinecraftServer server) throws IOException {
@@ -269,12 +305,14 @@ public class FamilyTreeState extends SavedData {
         //?} else {
         /*FamilyTreeState state = storage.computeIfAbsent(FamilyTreeState::load, FamilyTreeState::new, LEGACY_STATE_KEY);
         *///?}
-        FamilyTreeState legacyState = afterMinecraft(state, savedFile(server),
+        Path saved = savedFile(server);
+        FamilyTreeState legacyState = afterMinecraft(state, saved,
                 server.getWorldPath(LevelResource.ROOT).resolve("data").resolve(LEGACY_STATE_KEY + ".dat"));
         if (legacyState != state) {
             storage.set(TYPE, legacyState);
             legacyState.setDirty();
         }
+        legacyState.writeTo(saved);
         return legacyState;
     }
 
@@ -306,16 +344,25 @@ public class FamilyTreeState extends SavedData {
     /**
      * Minecraft hands back a fresh state when the file is missing and also when reading it failed, and saves that
      * empty state over the file. When the file exists, read it here; 26.x worlds without it import the older file.
-     * If neither read works, {@code fresh} is locked so it never writes, and the next start tries again.
+     * A file that is cut off falls back to the save before it. If nothing can be read, {@code fresh} is locked so it
+     * never writes, and the next start tries again.
      */
     static FamilyTreeState loadWithoutMinecraft(Path saved, Path legacy, FamilyTreeState fresh) {
         Path source = Files.exists(saved) ? saved : legacy;
         if (!Files.exists(source)) return null;
         try {
-            FamilyTreeState loaded = readFile(source);
+            byte[] bytes = Files.readAllBytes(source);
+            FamilyTreeState loaded;
+            try {
+                loaded = parse(bytes, source);
+            } catch (IOException | RuntimeException broken) {
+                loaded = previousSave(source, broken);
+                if (loaded == null) throw broken;
+                return loaded;
+            }
             if (loaded.readOnly()) throw new IOException("Family Tree can't use the data version or layout in " + source);
             Path backup = source.resolveSibling(source.getFileName() + ".migration-backup");
-            if (!Files.exists(backup)) Files.copy(source, backup);
+            if (!Files.exists(backup)) HistoryWriter.copy(source, backup);
             // Fabric 1.21.1 and 1.21.4 take this path on every start: vanilla calls update on the null DataFixTypes and fails.
             if (source.equals(saved)) FamilyTreeMod.LOGGER.info("Family Tree read its history from {}. A copy is kept at {}", source, backup);
             else FamilyTreeMod.LOGGER.info("Imported legacy Family Tree data. Original file preserved at {}", backup);
@@ -326,9 +373,32 @@ public class FamilyTreeState extends SavedData {
         }
     }
 
-    static FamilyTreeState readFile(Path file) throws IOException {
+    /**
+     * The save before {@code source}, or null when it can't be used. Only for a file whose bytes were read and make no
+     * sense: one that is busy or from a newer version may hold more than the save before it, so it stays locked.
+     */
+    private static FamilyTreeState previousSave(Path source, Exception broken) {
+        Path previous = HistoryWriter.previous(source);
+        if (!Files.exists(previous)) return null;
+        Path copy = BackupFiles.keepUnreadable(source, LocalDateTime.now());
+        if (copy == null) return null;
+        try {
+            FamilyTreeState loaded = parse(Files.readAllBytes(previous), previous);
+            if (loaded.readOnly()) return null;
+            loaded.fromPreviousSave = true;
+            FamilyTreeMod.LOGGER.error("Family Tree could not read its history at {}, so it loaded {} pets from the save before it, {}, "
+                    + "written {}. Later changes are missing. The broken file is kept at {}.", source, loaded.records.size(), previous,
+                    Files.getLastModifiedTime(previous), copy, broken);
+            return loaded;
+        } catch (IOException | RuntimeException alsoBroken) {
+            broken.addSuppressed(alsoBroken);
+            return null;
+        }
+    }
+
+    private static FamilyTreeState parse(byte[] bytes, Path file) throws IOException {
         CompoundTag root;
-        try (InputStream in = Files.newInputStream(file)) {
+        try (ByteArrayInputStream in = new ByteArrayInputStream(bytes)) {
             root = NbtIo.readCompressed(in, net.minecraft.nbt.NbtAccounter.unlimitedHeap());
         }
         CompoundTag data = root.get("records") == null && root.get("data_version") == null ? root.getCompoundOrEmpty("data") : root;

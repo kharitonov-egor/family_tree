@@ -6,7 +6,7 @@ import java.util.UUID;
  * The plugin's copy of the mod's record, with the same fields and methods but without Minecraft's codecs.
  * {@code storage.RecordNbt} and {@code network.Payloads} read and write it in the mod's formats.
  */
-public final class AnimalRecord {
+public final class AnimalRecord implements Cloneable {
 
     public record LastSeen(double x, double y, double z, String dimension, long worldDay) {}
 
@@ -55,6 +55,15 @@ public final class AnimalRecord {
         this.variantId = variantId;
         this.lastSeen = lastSeen;
         this.deathCause = deathCause;
+    }
+
+    /** Every value a record holds is immutable, so another thread can encode the copy while the game changes the record. */
+    public AnimalRecord copy() {
+        try {
+            return (AnimalRecord) clone();
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 
     public UUID id() { return id; }
