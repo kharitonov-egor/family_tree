@@ -10,7 +10,8 @@ import java.util.Locale;
  * class stays free of Minecraft classes and the plugin compiles it too.
  */
 public enum CloseRelation {
-    /** Closest first. The network sends the ordinal, so add new relations at the end. */
+    /** Closest first. The network sends the ordinal, so add new relations at the end. {@code NearbyRelatives} reads only two
+     * steps back, here and in the plugin, so an older relation needs a longer search there. */
     PARENT, CHILD, SIBLING, HALF_SIBLING, GRANDPARENT, GRANDCHILD;
 
     /** What {@code relation}'s first animal is to its second, or null when the highlight leaves it out. */

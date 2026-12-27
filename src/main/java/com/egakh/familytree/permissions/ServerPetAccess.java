@@ -8,6 +8,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
 
+import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Predicate;
 
@@ -82,9 +83,15 @@ public final class ServerPetAccess {
     }
 
     public static boolean canView(CommandSourceStack source, AnimalRecord pet) {
+        return viewable(source).test(pet);
+    }
+
+    /** {@link #canView} for many pets at once. It asks for the permission here, not once per pet. */
+    public static Predicate<AnimalRecord> viewable(CommandSourceStack source) {
         ServerPlayer player = source.getPlayer();
         boolean all = player == null ? operator(source) : viewAll(player);
-        return PetAccess.canView(pet, player == null ? null : player.getUUID(), all);
+        UUID viewer = player == null ? null : player.getUUID();
+        return pet -> PetAccess.canView(pet, viewer, all);
     }
 
     /** Ownership or familytree.others.manage. Each action also checks its own node. */

@@ -356,7 +356,8 @@ public final class FamilyTreeCommand implements TabExecutor {
         AnimalRecord second = find(state, secondName, sender, false, id -> "/familytree breed " + Args.quoteIfNeeded(firstName) + " " + id);
         if (second == null) return;
         Map<UUID, AnimalRecord> visible = new HashMap<>();
-        for (AnimalRecord record : state.all()) if (access().canView(sender, record)) visible.put(record.id(), record);
+        Predicate<AnimalRecord> viewable = access().viewable(sender);
+        for (AnimalRecord record : state.all()) if (viewable.test(record)) visible.put(record.id(), record);
         BreedingPlan plan = new BreedingPlan(first, second, new Kinship(visible), BreedingRules.server());
         for (Text line : PlanLines.chat(chat().language(sender), plan)) chat().send(sender, line);
     }
@@ -628,7 +629,7 @@ public final class FamilyTreeCommand implements TabExecutor {
      * this name, so each choice of an ambiguous name can be clicked.
      */
     private AnimalRecord find(FamilyTreeStore state, String name, CommandSender sender, boolean manage, Function<UUID, String> retry) {
-        Predicate<AnimalRecord> visible = pet -> access().canView(sender, pet);
+        Predicate<AnimalRecord> visible = access().viewable(sender);
         PetNames.Lookup lookup = PetNames.find(state.all(), name, visible, manage ? pet -> access().canManage(sender, pet) : visible);
         switch (lookup.outcome()) {
             case FOUND -> {

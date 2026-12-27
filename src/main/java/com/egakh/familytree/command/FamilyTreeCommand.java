@@ -390,7 +390,8 @@ public final class FamilyTreeCommand {
                 id -> "/familytree breed " + StringArgumentType.escapeIfRequired(firstName) + " " + id);
         if (second == null) return 0;
         java.util.Map<java.util.UUID, AnimalRecord> visible = new java.util.HashMap<>();
-        for (AnimalRecord record : state.all()) if (ServerPetAccess.canView(source, record)) visible.put(record.id(), record);
+        java.util.function.Predicate<AnimalRecord> viewable = ServerPetAccess.viewable(source);
+        for (AnimalRecord record : state.all()) if (viewable.test(record)) visible.put(record.id(), record);
         BreedingPlan plan = new BreedingPlan(first, second, new Kinship(visible), BreedingRules.server());
         for (Component line : PlanText.lines(plan)) ServerText.success(source, () -> line, false);
         return plan.canBreed ? 1 : 0;
@@ -682,7 +683,7 @@ public final class FamilyTreeCommand {
      */
     private static AnimalRecord find(CommandSourceStack source, FamilyTreeState state, String name, boolean manage,
                                      java.util.function.Function<java.util.UUID, String> retry) {
-        java.util.function.Predicate<AnimalRecord> visible = pet -> ServerPetAccess.canView(source, pet);
+        java.util.function.Predicate<AnimalRecord> visible = ServerPetAccess.viewable(source);
         PetNames.Lookup lookup = PetNames.find(state.all(), name, visible,
                 manage ? pet -> ServerPetAccess.canManage(source, pet) : visible);
         switch (lookup.outcome()) {

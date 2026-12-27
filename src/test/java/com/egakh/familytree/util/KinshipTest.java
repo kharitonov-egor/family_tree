@@ -8,9 +8,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 
@@ -60,6 +63,81 @@ class KinshipTest {
         for (Object arg : contents.getArgs()) if (arg instanceof Component inner && inner.getContents() instanceof TranslatableContents)
             out.append("(").append(describeKeys(inner)).append(")");
         return out.toString();
+    }
+
+    /** The search before it stopped early: every ancestor of both, with ties settled by map order. */
+    private Relation fullSearch(UUID first, UUID second) {
+        Map<UUID, Integer> a = distances(first), b = distances(second);
+        int up = -1, down = -1;
+        for (var entry : a.entrySet()) {
+            Integer other = b.get(entry.getKey());
+            if (other == null) continue;
+            int total = entry.getValue() + other, best = up + down;
+            if (up < 0 || total < best || total == best && Math.abs(entry.getValue() - other) < Math.abs(up - down)) {
+                up = entry.getValue();
+                down = other;
+            }
+        }
+        int nearestUp = up, nearestDown = down;
+        List<UUID> common = a.keySet().stream().filter(id -> a.get(id) == nearestUp && b.getOrDefault(id, -2) == nearestDown).sorted().toList();
+        return new Relation(null, up, down, null, common);
+    }
+
+    private Map<UUID, Integer> distances(UUID start) {
+        Map<UUID, Integer> distance = new HashMap<>();
+        distance.put(start, 0);
+        ArrayDeque<UUID> queue = new ArrayDeque<>(List.of(start));
+        while (!queue.isEmpty()) {
+            UUID id = queue.poll();
+            AnimalRecord record = records.get(id);
+            if (record == null) continue;
+            for (UUID parent : new UUID[]{record.parentA(), record.parentB()})
+                if (parent != null && distance.putIfAbsent(parent, distance.get(id) + 1) == null) queue.add(parent);
+        }
+        return distance;
+    }
+
+    @Test
+    void stoppingEarlyNamesTheSameRelation() {
+        Random random = new Random(20261226);
+        for (int herd = 0; herd < 400; herd++) {
+            records.clear();
+            List<UUID> ids = new ArrayList<>();
+            int size = 30 + random.nextInt(300), window = 5 + random.nextInt(60);
+            for (int i = 0; i < size; i++) {
+                UUID id = new UUID(random.nextLong(), random.nextLong()), a = null, b = null;
+                if (i > 4) {
+                    a = ids.get(i - 1 - random.nextInt(Math.min(window, i)));
+                    b = random.nextInt(4) == 0 ? null : ids.get(i - 1 - random.nextInt(Math.min(window, i)));
+                }
+                ids.add(id);
+                records.put(id, new AnimalRecord(id, "minecraft:horse", "Horse", false, a, b, 0, 0, false,
+                        null, null, null, null, null, null, null));
+            }
+            Kinship kinship = new Kinship(records);
+            for (int pair = 0; pair < 60; pair++) {
+                UUID first = ids.get(random.nextInt(size)), second = ids.get(random.nextInt(size));
+                if (first.equals(second)) continue;
+                Relation expected = fullSearch(first, second), actual = kinship.relation(first, second);
+                assertEquals(List.of(expected.up(), expected.down(), expected.commonAncestors()),
+                        List.of(actual.up(), actual.down(), actual.commonAncestors()));
+            }
+        }
+    }
+
+    @Test
+    void findsAncestorsBeyondTheFirstSearch() {
+        AnimalRecord sire = horse("Sire", (UUID) null, null), dam = horse("Dam", (UUID) null, null);
+        AnimalRecord left = horse("Left 1", sire, dam), right = horse("Right 1", sire, dam);
+        assertRelation(Kind.SIBLING, 1, 1, Half.FULL, left, right);
+        for (int step = 2; step <= 30; step++) {
+            left = horse("Left " + step, left, horse("Mate", (UUID) null, null));
+            assertRelation(Kind.NIECE_OR_NEPHEW, step, 1, Half.FULL, left, right);
+            assertRelation(Kind.DESCENDANT, step, 0, Half.UNKNOWN, left, sire);
+        }
+        for (int step = 2; step <= 9; step++) right = horse("Right " + step, right, horse("Mate", (UUID) null, null));
+        assertRelation(Kind.COUSIN, 30, 9, Half.FULL, left, right);
+        assertRelation(Kind.UNRELATED, -1, -1, Half.UNKNOWN, left, horse("Stranger", (UUID) null, null));
     }
 
     @Test
