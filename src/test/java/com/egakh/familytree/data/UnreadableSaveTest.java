@@ -158,6 +158,52 @@ class UnreadableSaveTest {
         assertFalse(imported.readOnly());
     }
 
+    @Test void aCutOffSaveLoadsTheOneBeforeItAndKeepsTheBrokenFile() throws IOException {
+        Path saved = world.resolve("data/familytree.dat");
+        history(HistoryWriter.previous(saved), 5);
+        byte[] truncated = truncate(history(saved, 6));
+        Files.write(saved, truncated);
+        FamilyTreeState loaded = FamilyTreeState.loadWithoutMinecraft(saved, saved, new FamilyTreeState());
+        assertNotNull(loaded);
+        assertEquals(5, loaded.all().size());
+        assertFalse(loaded.readOnly());
+        assertArrayEquals(truncated, Files.readAllBytes(saved));
+        assertArrayEquals(truncated, Files.readAllBytes(copies(saved).get(0)));
+    }
+
+    @Test void aCutOffSaveWithABrokenOneBeforeItLocks() throws IOException {
+        Path saved = world.resolve("data/familytree.dat");
+        Path previous = HistoryWriter.previous(saved);
+        Files.write(previous, truncate(history(previous, 5)));
+        Files.write(saved, truncate(history(saved, 6)));
+        FamilyTreeState fresh = new FamilyTreeState();
+        assertNull(FamilyTreeState.loadWithoutMinecraft(saved, saved, fresh));
+        assertTrue(fresh.readOnly());
+    }
+
+    @Test void aSaveFromANewerVersionLocksInsteadOfGoingBackToTheOneBefore() throws IOException {
+        Path saved = world.resolve("data/familytree.dat");
+        history(HistoryWriter.previous(saved), 5);
+        CompoundTag data = new CompoundTag();
+        data.putInt("data_version", 2);
+        CompoundTag root = new CompoundTag();
+        root.put("data", data);
+        try (OutputStream out = Files.newOutputStream(saved)) {
+            NbtIo.writeCompressed(root, out);
+        }
+        FamilyTreeState fresh = new FamilyTreeState();
+        assertNull(FamilyTreeState.loadWithoutMinecraft(saved, saved, fresh));
+        assertTrue(fresh.readOnly());
+    }
+
+    @Test void aMissingSaveIsANewWorldEvenWithTheOneBeforeStillThere() throws IOException {
+        Path saved = world.resolve("data/familytree.dat");
+        history(HistoryWriter.previous(saved), 5);
+        FamilyTreeState fresh = new FamilyTreeState();
+        assertNull(FamilyTreeState.loadWithoutMinecraft(saved, saved, fresh));
+        assertFalse(fresh.readOnly());
+    }
+
     @Test void aNewWorldHasNothingToRead() {
         Path saved = world.resolve("data/familytree.dat");
         FamilyTreeState fresh = new FamilyTreeState();

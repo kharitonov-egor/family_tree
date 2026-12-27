@@ -4,6 +4,7 @@ import com.egakh.familytree.FamilyTreeMod;
 import com.egakh.familytree.appraisal.MountAppraisals;
 import com.egakh.familytree.breeding.BreedingRuleLoader;
 import com.egakh.familytree.command.FamilyTreeCommand;
+import com.egakh.familytree.data.HistoryWriter;
 import com.egakh.familytree.data.SaveNotice;
 import com.egakh.familytree.event.PetLifecycleListeners;
 import com.egakh.familytree.interaction.LinkingTool;
@@ -96,7 +97,7 @@ public final class FabricEntrypoint implements ModInitializer {
         });
         ServerLifecycleEvents.SERVER_STARTED.register(ServerMapMarkers::start);
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> ServerMapMarkers.stop());
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> { FamilyTreePackets.stop(); LinkingTool.stop(); });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> { HistoryWriter.awaitAll(); FamilyTreePackets.stop(); LinkingTool.stop(); });
         FamilyTreeMod.LOGGER.info("Family Tree initialized on Fabric");
     }
 

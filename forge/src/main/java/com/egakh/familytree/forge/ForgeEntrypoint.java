@@ -79,7 +79,7 @@ public final class ForgeEntrypoint {
                 com.egakh.familytree.map.ServerMapMarkers.start(event.getServer()));
         events.addListener((net.minecraftforge.event.server.ServerStoppingEvent event) ->
                 com.egakh.familytree.map.ServerMapMarkers.stop());
-        events.addListener((ServerStoppedEvent event) -> { FamilyTreePackets.stop(); LinkingTool.stop(); });
+        events.addListener((ServerStoppedEvent event) -> { com.egakh.familytree.data.HistoryWriter.awaitAll(); FamilyTreePackets.stop(); LinkingTool.stop(); });
         if (FMLEnvironment.dist == Dist.CLIENT) ForgeClient.initialize(FMLJavaModLoadingContext.get().getModEventBus());
         FamilyTreeMod.LOGGER.info("Family Tree initialized on Forge");
     }
