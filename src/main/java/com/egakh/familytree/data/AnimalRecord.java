@@ -141,6 +141,13 @@ public final class AnimalRecord implements Cloneable {
         this.deathCause = cause;
     }
 
+    public void markAlive() {
+        this.deceased = false;
+        this.deathWorldDay = null;
+        this.deathEpochMillis = null;
+        this.deathCause = null;
+    }
+
     public void updateLastSeen(double x, double y, double z, String dimension, long worldDay) {
         this.lastSeen = new LastSeen(x, y, z, dimension, worldDay);
     }

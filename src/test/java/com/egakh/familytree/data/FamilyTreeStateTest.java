@@ -71,6 +71,19 @@ class FamilyTreeStateTest {
         assertEquals(2, state.all().size());
     }
 
+    @Test void aReturnedFarmAnimalStaysCountedAndCleanupNoLongerPicksIt() {
+        var state = new FamilyTreeState();
+        AnimalRecord cow = farm("minecraft:cow");
+        state.put(cow);
+        assertEquals(1, state.unnamedFarmRecords());
+        state.update(cow.id(), record -> record.markDeceased(5, 6, null));
+        assertEquals(java.util.List.of(cow), FarmRecords.removable(state.all()));
+        state.update(cow.id(), AnimalRecord::markAlive);
+        assertEquals(1, state.unnamedFarmRecords());
+        assertEquals(1, state.recountUnnamedFarmRecords());
+        assertEquals(java.util.List.of(), FarmRecords.removable(state.all()));
+    }
+
     @Test void releaseOneTwoHistoryLoadsUnchangedNextToFarmAnimals() {
         var saved = com.google.gson.JsonParser.parseString("""
                 {"data_version":1,"records":[

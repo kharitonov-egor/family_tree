@@ -446,6 +446,12 @@ public final class PetLifecycleListeners {
         UUID id = entity.getUUID();
         PetFilter.category(entity);
         if (state.contains(id)) {
+            if (state.get(id).deceased() && isAlive(world, entity)) {
+                state.update(id, r -> {
+                    FamilyTreeMod.LOGGER.info("Family Tree recorded the death of {} on day {}, but it is alive, so its record is too.", id, r.deathWorldDay());
+                    r.markAlive();
+                });
+            }
             String species = PetFilter.species(entity);
             if (traits != null && !species.equals(state.get(id).speciesId())) state.update(id, r -> r.setSpeciesId(species));
             UUID owner = ownerOf(entity);
@@ -476,6 +482,16 @@ public final class PetLifecycleListeners {
         state.put(newRecord(world, state, entity, traits));
         adoptLineage(state, id, traits);
         stampLastSeen(world, state, entity);
+    }
+
+    /**
+     * NeoForge and Forge announce an animal before Minecraft rejects it for a UUID that is in use, so a copy that
+     * tries to join while the original is dying doesn't count. From 26.2 a dying animal can have health left.
+     */
+    private static boolean isAlive(ServerLevel world, Entity entity) {
+        Entity present = world.getEntity(entity.getUUID());
+        return (present == null || present == entity)
+                && entity instanceof LivingEntity living && living.isAlive() && !living.isDeadOrDying();
     }
 
     /**

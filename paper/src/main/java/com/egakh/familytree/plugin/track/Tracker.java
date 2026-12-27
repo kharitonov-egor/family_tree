@@ -356,6 +356,13 @@ public final class Tracker {
         UUID id = entity.getUniqueId();
         PetRules.category(entity);
         if (state.contains(id)) {
+            if (state.get(id).deceased() && !entity.isDead()) {
+                state.update(id, record -> {
+                    plugin.getLogger().info("Family Tree recorded the death of " + id + " on day " + record.deathWorldDay()
+                            + ", but it is alive, so its record is too.");
+                    record.markAlive();
+                });
+            }
             UUID owner = Entities.owner(entity);
             if (owner != null) {
                 String ownerName = Entities.ownerName(owner);

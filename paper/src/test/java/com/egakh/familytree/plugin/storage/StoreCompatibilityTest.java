@@ -94,6 +94,18 @@ class StoreCompatibilityTest {
         assertEquals("Thomas", written.get("name"));
     }
 
+    @Test void aReturnedPetLeavesNoDeathInTheFile() throws RecordNbt.InvalidRecord {
+        AnimalRecord cat = new AnimalRecord(UUID.randomUUID(), "minecraft:cat", "Tom", false, null, null,
+                1, 2, false, null, null, null, null, null, null, null);
+        Nbt.Compound before = RecordNbt.encode(cat, null);
+        cat.markDeceased(5, 6, new AnimalRecord.DeathCause("Creeper", "explosion"));
+        Nbt.Compound dead = RecordNbt.encode(cat, null);
+        AnimalRecord read = RecordNbt.decode(dead);
+        assertTrue(read.deceased());
+        read.markAlive();
+        assertEquals(before, RecordNbt.encode(read, dead));
+    }
+
     @Test void remembersParentsAPlayerRemoved() throws RecordNbt.InvalidRecord {
         AnimalRecord foal = new AnimalRecord(UUID.randomUUID(), "swem:swem_horse", "Burger", false,
                 UUID.randomUUID(), UUID.randomUUID(), 1, 2, false, null, null, null, null, null, null, null);

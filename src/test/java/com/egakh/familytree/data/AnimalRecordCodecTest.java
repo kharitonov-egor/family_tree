@@ -109,6 +109,23 @@ class AnimalRecordCodecTest {
         }
     }
 
+    @Test void aReturnedPetKeepsNoDeathInItsSaveOrPacket() {
+        AnimalRecord record = pet();
+        var expected = AnimalRecord.CODEC.encodeStart(JsonOps.INSTANCE, record).getOrThrow().getAsJsonObject();
+        for (String field : java.util.List.of("deceased", "death_world_day", "death_epoch", "death_cause"))
+            assertNotNull(expected.remove(field), field);
+        record.markAlive();
+        assertEquals(expected, AnimalRecord.CODEC.encodeStart(JsonOps.INSTANCE, record).getOrThrow());
+        FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            AnimalRecord.STREAM_CODEC.encode(buffer, record);
+            assertEquals(expected, AnimalRecord.CODEC.encodeStart(JsonOps.INSTANCE,
+                    AnimalRecord.STREAM_CODEC.decode(buffer)).getOrThrow());
+        } finally {
+            buffer.release();
+        }
+    }
+
     @Test void farmAnimalsAndTheirVariantsUseOnlyTheExistingFields() {
         var known = java.util.Set.of("id", "species", "name", "name_auto", "parent_a", "parent_b", "birth_world_day",
                 "birth_epoch", "deceased", "death_world_day", "death_epoch", "owner", "owner_name", "variant_id",
