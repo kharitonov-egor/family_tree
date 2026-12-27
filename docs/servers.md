@@ -179,7 +179,7 @@ Family Tree writes its history on its own thread and replaces `familytree.dat` i
 | `familytree.dat.tmp` | A save that a crash cut short. The next save overwrites it. |
 | `familytree.dat_old-<date>_<time>` | An older history that Family Tree set aside because `familytree.dat` was gone. |
 
-Deleting `familytree.dat` while the server is stopped starts an empty history, even with `familytree.dat_old` still there. To go back one save, stop the server and copy `familytree.dat_old` over `familytree.dat`. `/save-all flush` returns after the history is on disk, so a backup can copy the world then. On the plugin only a server stop waits for it.
+Deleting `familytree.dat` while the server is stopped starts an empty history, even with `familytree.dat_old` still there. A 26.x world upgraded from an older version imports its old `data/familytree.dat` again if that file is still there. To go back one save, stop the server and copy `familytree.dat_old` over `familytree.dat`. `/save-all flush` returns after the write finishes, so a backup can copy the world then. Check the log for a failed write, because the command doesn't report one. On the plugin only a server stop waits for it.
 
 If a write fails, the log says so and the next save tries again. If the write at a server stop fails, the save before it can be the one you start with.
 
