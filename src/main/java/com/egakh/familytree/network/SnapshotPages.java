@@ -20,8 +20,9 @@ public final class SnapshotPages {
         List<List<AnimalRecord>> parts = new ArrayList<>();
         List<AnimalRecord> current = new ArrayList<>();
         int bytes = HEADER_BYTES;
-        // Every string written borrows a buffer from this allocator. Unpooled's lends direct memory, which takes
-        // Netty 4.2.7 over 10 us to free on Java 25 when nothing has turned on native access.
+        // On every target but 1.20.1, each string written borrows a buffer from this one's allocator. Unpooled's
+        // allocator lends direct memory, which Netty 4.2.7 (1.21.11 and 26.1) takes over 10 us to free on Java 25
+        // if native access was off when Netty started.
         FriendlyByteBuf buffer = new FriendlyByteBuf(new UnpooledByteBufAllocator(false).heapBuffer());
         try {
             for (AnimalRecord record : records) {
