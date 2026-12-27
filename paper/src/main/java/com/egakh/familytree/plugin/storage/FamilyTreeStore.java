@@ -3,6 +3,7 @@ package com.egakh.familytree.plugin.storage;
 import com.egakh.familytree.data.AnimalRecord;
 import com.egakh.familytree.data.BackupFiles;
 import com.egakh.familytree.data.FarmRecords;
+import com.egakh.familytree.naming.UsedNames;
 import com.egakh.familytree.util.AnimalCategory;
 
 import java.io.IOException;
@@ -38,6 +39,7 @@ public final class FamilyTreeStore {
     private int countedLearnedVersion;
     private final Set<UUID> farmLimitNotified = ConcurrentHashMap.newKeySet();
     private long cleanupRetryNanos;
+    private UsedNames usedNames;
 
     public static FamilyTreeStore empty() {
         return new FamilyTreeStore();
@@ -148,8 +150,13 @@ public final class FamilyTreeStore {
     public void put(AnimalRecord record) {
         if (readOnly) return;
         AnimalRecord previous = records.put(record.id(), record);
-        if (previous != null) unnamedFarmRecords = -1;
-        else if (unnamedFarmRecords >= 0 && FarmRecords.unnamedFarm(record)) unnamedFarmRecords++;
+        if (previous != null) {
+            usedNames = null;
+            unnamedFarmRecords = -1;
+        } else {
+            if (usedNames != null) usedNames.add(record.name());
+            if (unnamedFarmRecords >= 0 && FarmRecords.unnamedFarm(record)) unnamedFarmRecords++;
+        }
         dirty = true;
     }
 
@@ -158,13 +165,18 @@ public final class FamilyTreeStore {
         AnimalRecord record = records.get(id);
         if (record == null) return;
         boolean counted = unnamedFarmRecords >= 0 && FarmRecords.unnamedFarm(record);
+        UsedNames names = usedNames;
+        String name = record.name();
         mutator.accept(record);
+        if (names == null) usedNames = null;
+        else names.replace(name, record.name());
         if (unnamedFarmRecords >= 0 && counted != FarmRecords.unnamedFarm(record)) unnamedFarmRecords += counted ? -1 : 1;
         dirty = true;
     }
 
     /** Renames edit a record directly, outside {@link #update}. */
     public void recordEdited() {
+        usedNames = null;
         unnamedFarmRecords = -1;
         dirty = true;
     }
@@ -179,6 +191,7 @@ public final class FamilyTreeStore {
             }
         }
         if (removed > 0) {
+            usedNames = null;
             unnamedFarmRecords = -1;
             dirty = true;
         }
@@ -195,10 +208,18 @@ public final class FamilyTreeStore {
             }
         }
         if (removed > 0) {
+            usedNames = null;
             unnamedFarmRecords = -1;
             dirty = true;
         }
         return removed;
+    }
+
+    /** Built on first use, then kept current by every edit here. A lookup costs the same in a history of any size. */
+    public UsedNames usedNames() {
+        UsedNames names = usedNames;
+        if (names == null) usedNames = names = new UsedNames(records.values());
+        return names;
     }
 
     public int unnamedFarmRecords() {

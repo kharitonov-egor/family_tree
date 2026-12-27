@@ -38,7 +38,6 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -303,8 +302,7 @@ public final class FamilyTreeCommand implements TabExecutor {
     private void runList(CommandSender sender) {
         FamilyTreeStore state = readable(sender);
         if (state == null) return;
-        List<AnimalRecord> all = state.all().stream().filter(record -> access().canView(sender, record))
-                .sorted(Comparator.comparing(AnimalRecord::name, String.CASE_INSENSITIVE_ORDER)).toList();
+        List<AnimalRecord> all = state.all().stream().filter(access().viewable(sender)).toList();
         if (all.isEmpty()) {
             chat().send(sender, "familytree.screen.empty");
             return;
@@ -312,7 +310,7 @@ public final class FamilyTreeCommand implements TabExecutor {
         chat().send(sender, "familytree.command.list.header");
         long currentDay = WorldClock.currentWorldDay();
         int limit = plugin.settings().listLimit();
-        for (AnimalRecord record : all.subList(0, Math.min(limit, all.size()))) chat().send(sender, formatLine(sender, record, currentDay));
+        for (AnimalRecord record : PetNames.firstByName(all, limit)) chat().send(sender, formatLine(sender, record, currentDay));
         if (all.size() > limit) chat().send(sender, chat().tr(sender, "familytree.command.list.more", all.size() - limit).color(Text.Color.GRAY));
     }
 
@@ -325,7 +323,8 @@ public final class FamilyTreeCommand implements TabExecutor {
         long currentDay = WorldClock.currentWorldDay();
         chat().send(sender, formatLine(sender, match, currentDay).color(Text.Color.YELLOW));
         Map<UUID, AnimalRecord> visible = new HashMap<>();
-        for (AnimalRecord record : state.all()) if (access().canView(sender, record)) visible.put(record.id(), record);
+        Predicate<AnimalRecord> viewable = access().viewable(sender);
+        for (AnimalRecord record : state.all()) if (viewable.test(record)) visible.put(record.id(), record);
         chat().send(sender, "familytree.command.info.generation", Genealogy.generationOf(match.id(), visible));
         Text variant = GameText.variantInfoLine(language, match);
         if (variant != null) {
@@ -342,9 +341,9 @@ public final class FamilyTreeCommand implements TabExecutor {
                     HorseStatUnits.chestSlots(stats.strength()));
         }
         AnimalRecord parentA = state.get(match.parentA());
-        if (parentA != null && access().canView(sender, parentA)) chat().send(sender, "familytree.command.info.parent_a", parentA.name());
+        if (parentA != null && viewable.test(parentA)) chat().send(sender, "familytree.command.info.parent_a", parentA.name());
         AnimalRecord parentB = state.get(match.parentB());
-        if (parentB != null && access().canView(sender, parentB)) chat().send(sender, "familytree.command.info.parent_b", parentB.name());
+        if (parentB != null && viewable.test(parentB)) chat().send(sender, "familytree.command.info.parent_b", parentB.name());
     }
 
     /** Kinship uses only the animals this sender may view, as the screens do. */
@@ -372,8 +371,8 @@ public final class FamilyTreeCommand implements TabExecutor {
         FamilyTreeStore state = readable(sender);
         if (state == null || busy(sender, plugin.cooldowns()::locate)) return;
         String name = PetNames.unquote(typed);
-        PetNames.Lookup lookup = PetNames.find(state.all(), typed, record -> access().canView(sender, record),
-                record -> access().canManage(sender, record));
+        PetNames.Lookup lookup = PetNames.find(state.all(), typed, access().viewable(sender),
+                access().manageable(sender));
         if (lookup.outcome() == PetNames.Outcome.NOT_ALLOWED) {
             chat().fail(sender, "familytree.access.denied");
             return;
@@ -521,7 +520,7 @@ public final class FamilyTreeCommand implements TabExecutor {
             chat().fail(sender, "familytree.command.cooldown");
             return;
         }
-        Tracker.ScanResult result = plugin.tracker().scanLoadedPets(record -> access().canView(sender, record));
+        Tracker.ScanResult result = plugin.tracker().scanLoadedPets(access().viewable(sender));
         chat().send(sender, "familytree.command.scan.result", result.imported(), result.refreshed());
     }
 
@@ -630,7 +629,7 @@ public final class FamilyTreeCommand implements TabExecutor {
      */
     private AnimalRecord find(FamilyTreeStore state, String name, CommandSender sender, boolean manage, Function<UUID, String> retry) {
         Predicate<AnimalRecord> visible = access().viewable(sender);
-        PetNames.Lookup lookup = PetNames.find(state.all(), name, visible, manage ? pet -> access().canManage(sender, pet) : visible);
+        PetNames.Lookup lookup = PetNames.find(state.all(), name, visible, manage ? access().manageable(sender) : visible);
         switch (lookup.outcome()) {
             case FOUND -> {
                 return lookup.pet();
@@ -719,8 +718,9 @@ public final class FamilyTreeCommand implements TabExecutor {
 
     private List<String> names(CommandSender sender, boolean manage, String prefix, boolean greedy) {
         Set<String> names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        Predicate<AnimalRecord> usable = manage ? access().manageable(sender) : access().viewable(sender);
         for (AnimalRecord pet : store().all()) {
-            if (!(manage ? access().canManage(sender, pet) : access().canView(sender, pet))) continue;
+            if (!usable.test(pet)) continue;
             String name = greedy ? pet.name() : Args.quoteIfNeeded(pet.name());
             if (name.toLowerCase(Locale.ROOT).startsWith(prefix) || pet.name().toLowerCase(Locale.ROOT).startsWith(prefix)) names.add(name);
             if (names.size() >= 100) break;

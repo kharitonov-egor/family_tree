@@ -1,12 +1,8 @@
 package com.egakh.familytree.naming;
 
-import com.egakh.familytree.data.AnimalRecord;
 import com.egakh.familytree.util.VariantRules;
 
-import java.util.Collection;
-import java.util.HashSet;
 import java.util.Locale;
-import java.util.Set;
 import java.util.UUID;
 
 public final class NameGenerator {
@@ -28,25 +24,20 @@ public final class NameGenerator {
 
     private NameGenerator() {}
 
-    public static String generate(UUID uuid, Collection<AnimalRecord> existingRecords) {
-        Set<String> usedNames = new HashSet<>();
-        for (AnimalRecord record : existingRecords) {
-            usedNames.add(record.name().toLowerCase(Locale.ROOT));
-        }
-
+    public static String generate(UUID uuid, UsedNames usedNames) {
         long mixed = uuid.getMostSignificantBits() ^ Long.rotateLeft(uuid.getLeastSignificantBits(), 1);
         int startIndex = Math.floorMod((int) (mixed ^ (mixed >>> 32)), BASE_NAMES.length);
 
         for (int offset = 0; offset < BASE_NAMES.length; offset++) {
             String candidate = BASE_NAMES[(startIndex + offset) % BASE_NAMES.length];
-            if (!usedNames.contains(candidate.toLowerCase(Locale.ROOT))) {
+            if (!usedNames.contains(candidate)) {
                 return candidate;
             }
         }
 
         String baseName = BASE_NAMES[startIndex];
         int suffix = 2;
-        while (usedNames.contains((baseName + suffix).toLowerCase(Locale.ROOT))) {
+        while (usedNames.contains(baseName + suffix)) {
             suffix++;
         }
         return baseName + suffix;

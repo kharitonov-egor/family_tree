@@ -96,8 +96,15 @@ public final class ServerPetAccess {
 
     /** Ownership or familytree.others.manage. Each action also checks its own node. */
     public static boolean canManage(CommandSourceStack source, AnimalRecord pet) {
+        return manageable(source).test(pet);
+    }
+
+    /** {@link #canManage} for many pets at once. It asks for the permission here, not once per pet. */
+    public static Predicate<AnimalRecord> manageable(CommandSourceStack source) {
         ServerPlayer player = source.getPlayer();
-        return PetAccess.canManage(pet, player == null ? null : player.getUUID(), manageAll(source));
+        UUID manager = player == null ? null : player.getUUID();
+        boolean all = manageAll(source);
+        return pet -> PetAccess.canManage(pet, manager, all);
     }
 
     public static boolean operator(CommandSourceStack source) {

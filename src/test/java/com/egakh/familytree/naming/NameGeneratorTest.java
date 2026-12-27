@@ -24,7 +24,7 @@ class NameGeneratorTest {
             farm.add(new AnimalRecord(id, "minecraft:cow", NameGenerator.farmName("minecraft:cow", id), true, null, null,
                     0, 0, false, null, null, null, null, null, null, null));
         }
-        String puppy = NameGenerator.generate(UUID.randomUUID(), farm);
+        String puppy = NameGenerator.generate(UUID.randomUUID(), new UsedNames(farm));
         assertFalse(puppy.matches(".*\\d.*"), "A pet name gained a number: " + puppy);
     }
 }
