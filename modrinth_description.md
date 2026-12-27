@@ -68,7 +68,7 @@ Server owners get a commented settings file, `familytree.*` permission nodes for
 - Mount stats you can read against grass and dark coats.
 - Framed trees shift up to 2 blocks to find room, and hang in glow frames.
 - 1.7.1 runs on Minecraft 26.4.1.
-- 1.7.2 keeps your history when the game or server dies during a save, brings back living pets that showed as dead, and is faster with thousands of animals.
+- 1.7.2 protects your history when the game or server dies during a save, brings back living pets that showed as dead, and is faster with thousands of animals.
 
 ## Versions
 
