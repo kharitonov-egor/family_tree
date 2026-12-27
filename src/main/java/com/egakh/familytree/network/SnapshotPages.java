@@ -2,7 +2,7 @@ package com.egakh.familytree.network;
 
 import com.egakh.familytree.data.AnimalRecord;
 import com.egakh.familytree.network.payloads.SnapshotPagePayload;
-import io.netty.buffer.Unpooled;
+import io.netty.buffer.UnpooledByteBufAllocator;
 import net.minecraft.network.FriendlyByteBuf;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,7 +20,9 @@ public final class SnapshotPages {
         List<List<AnimalRecord>> parts = new ArrayList<>();
         List<AnimalRecord> current = new ArrayList<>();
         int bytes = HEADER_BYTES;
-        FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
+        // Every string written borrows a buffer from this allocator. Unpooled's lends direct memory, which takes
+        // Netty 4.2.7 over 10 us to free on Java 25 when nothing has turned on native access.
+        FriendlyByteBuf buffer = new FriendlyByteBuf(new UnpooledByteBufAllocator(false).heapBuffer());
         try {
             for (AnimalRecord record : records) {
                 buffer.clear();
