@@ -68,6 +68,7 @@ Server owners get a commented settings file, `familytree.*` permission nodes for
 - Mount stats you can read against grass and dark coats.
 - Framed trees shift up to 2 blocks to find room, and hang in glow frames.
 - 1.7.1 runs on Minecraft 26.4.1.
+- 1.7.2 keeps your history when the game or server dies during a save, brings back living pets that showed as dead, and is faster with thousands of animals.
 
 ## Versions
 
@@ -86,4 +87,4 @@ Use the same Family Tree version on the server and on modded clients.
 
 AI coding assistants, mainly Claude, wrote most of Family Tree's code, directed by the author. Releases pass automated tests on every supported Minecraft version, and checks in real clients and on real servers, before they go out.
 
-[Commands](https://github.com/kharitonov-egor/family_tree/blob/main/docs/commands.md) · [Release notes](https://github.com/kharitonov-egor/family_tree/releases/tag/v1.7.1) · [Report a bug](https://github.com/kharitonov-egor/family_tree/issues) · [Source](https://github.com/kharitonov-egor/family_tree) · MIT licensed
+[Commands](https://github.com/kharitonov-egor/family_tree/blob/main/docs/commands.md) · [Release notes](https://github.com/kharitonov-egor/family_tree/releases/tag/v1.7.2) · [Report a bug](https://github.com/kharitonov-egor/family_tree/issues) · [Source](https://github.com/kharitonov-egor/family_tree) · MIT licensed
